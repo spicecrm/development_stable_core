@@ -1,0 +1,5 @@
+<div [system-overlay-loading-spinner]="!consentText" style="min-height: 80px">
+  @if (consentText) {
+  <div [innerHTML]="sanitizer.bypassSecurityTrustHtml(consentText)"></div>
+  }
+</div>

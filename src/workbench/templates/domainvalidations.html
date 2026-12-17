@@ -1,0 +1,18 @@
+<workbench-header titlelabel="LBL_DOMAIN_VALIDATION_MANAGER" icon="secondary_index">
+  {{domainmanager.domainfieldvalidations().length}}
+  <system-label label="LBL_ITEMS" />
+</workbench-header>
+<div class="slds-grid slds-wrap">
+  <div class="slds-size_1-of-1 slds-medium-size_1-of-3">
+    <domain-validations-list />
+  </div>
+  <div class="slds-size_1-of-1 slds-medium-size_2-of-3 slds-theme_default slds-border_left" system-to-bottom-noscroll>
+    <div system-to-bottom>
+      @if (currentValidation()) {
+      <ng-container *ngComponentOutlet="detailComponent(); inputs: detailInputs()" />
+      } @else {
+      <div class="slds-align_absolute-center slds-height_full"><system-label label="LBL_MAKE_SELECTION" /></div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,40 @@
+<system-modal size="small">
+    <system-modal-header (close)="close()"><system-label label="LBL_MANAGEMENTOBJECTIVES_NEW_PLAN"/></system-modal-header>
+    <system-modal-content>
+        @if (isLoading()) {
+            <system-spinner/>
+        } @else {
+            <div class="slds-form-element">
+                <label class="slds-form-element__label"><abbr class="slds-required">*</abbr><system-label label="LBL_NAME"/></label>
+                <div class="slds-form-element__control">
+                    <system-input-text [ngModel]="name()" (ngModelChange)="name.set($event)"/>
+                </div>
+            </div>
+            <div class="slds-grid slds-gutters_x-small slds-m-top_small">
+                <div class="slds-col slds-form-element">
+                    <label class="slds-form-element__label"><abbr class="slds-required">*</abbr><system-label label="LBL_DATE_START"/></label>
+                    <div class="slds-form-element__control">
+                        <system-input-date system-input-date-formatted [ngModel]="dateStart()" (ngModelChange)="setPeriod($event)"/>
+                    </div>
+                </div>
+                <div class="slds-col slds-form-element">
+                    <label class="slds-form-element__label"><abbr class="slds-required">*</abbr><system-label label="LBL_DATE_END"/></label>
+                    <div class="slds-form-element__control">
+                        <system-input-date system-input-date-formatted [ngModel]="dateEnd()" (ngModelChange)="setDateEnd($event)"/>
+                    </div>
+                </div>
+            </div>
+            @if (latestPlan()) {
+                <div class="slds-form-element slds-m-top_small">
+                    <system-checkbox [ngModel]="isCopying()" (ngModelChange)="isCopying.set($event)">
+                        <system-label label="LBL_MANAGEMENTOBJECTIVES_COPY_FROM"/> {{latestPlan().name}}
+                    </system-checkbox>
+                </div>
+            }
+        }
+    </system-modal-content>
+    <system-modal-footer>
+        <button class="slds-button slds-button_neutral" (click)="close()"><system-label label="LBL_CANCEL"/></button>
+        <button class="slds-button slds-button_brand" [disabled]="!canSave()" (click)="save()"><system-label label="LBL_CREATE"/></button>
+    </system-modal-footer>
+</system-modal>

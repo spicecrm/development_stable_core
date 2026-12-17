@@ -1,0 +1,9 @@
+<div (system-to-bottom)="handleScroll()">
+  @for (task of modellist.listData.list; track task) {
+  <tasks-manager-task [task]="task" [focus]="focus" (taskselected)="selectTask($event)" [ngClass]="{'slds-theme_shade': focus == task.id }"></tasks-manager-task>
+  } @if (modellist.isLoading) {
+  <div class="slds-p-around_medium slds-align_absolute-center">
+    <system-spinner></system-spinner>
+  </div>
+  }
+</div>

@@ -1,0 +1,34 @@
+@if (displayaggregates && hasAggregates) {
+<div class="slds-p-vertical_x-small slds-m-top_x-small">
+  <activity-timeline-aggregates [module]="module" labellength="short"></activity-timeline-aggregates>
+</div>
+} @if (hasActivities) {
+<ul [ngClass]="{'slds-hide': loading}" class="slds-timeline slds-p-vertical_small">
+  @for (activity of activities; track activity) {
+  <li>
+    <activitytimeline-item-container [activity]="activity" [module]="module"></activitytimeline-item-container>
+  </li>
+  }
+</ul>
+} @else {
+<!--div class="slds-p-vertical_medium">
+  <system-illustration-no-records *ngIf="!loading"><system-label label="LBL_NO_ENTRIES"></system-label></system-illustration-no-records>
+</div-->
+@if (!loading) {
+<div class="slds-p-vertical_small slds-text-color_weak slds-align_absolute-center">
+  <system-label label="LBL_NO_ENTRIES" />
+</div>
+} } @if (loading || loadingmore) {
+<ul class="slds-timeline">
+  <li>
+    <activitytimeline-stencil></activitytimeline-stencil>
+  </li>
+  <li style="opacity: 0.6">
+    <activitytimeline-stencil></activitytimeline-stencil>
+  </li>
+  <li style="opacity: 0.3">
+    <activitytimeline-stencil></activitytimeline-stencil>
+  </li>
+</ul>
+}
+<!-- displays if no records are found-->

@@ -1,0 +1,25 @@
+<div class="slds-feed__item-comments">
+  <div class="slds-media slds-comment">
+    <div class="slds-media__figure">
+      <spice-note-avatar [image]="currentUserImage"/>
+    </div>
+    <div class="slds-media__body">
+      <spice-note-publisher [busy]="isSaving()" (publish$)="addNote($event)"/>
+    </div>
+  </div>
+</div>
+<div class="slds-feed slds-p-top_small">
+  @if (notes.isLoading()) {
+  <div class="slds-p-around_small slds-align_absolute-center">
+    <system-spinner/>
+  </div>
+  } @else {
+  <ul class="slds-feed__list">
+    @for (note of notes.notes(); track note.id) {
+    <li class="slds-feed__item">
+      <spice-note [note]="note"/>
+    </li>
+    }
+  </ul>
+  }
+</div>

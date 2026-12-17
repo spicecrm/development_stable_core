@@ -1,0 +1,18 @@
+<div class="slds-p-around_small">
+  @if (config().component) {
+  <button type="button" class="slds-button slds-button_icon slds-float_right slds-m-left_x-small" system-title="LBL_CLOSE" (click)="close()">
+    <system-button-icon icon="close"/>
+  </button>
+  @if (isLoading()) {
+  <div class="slds-align_absolute-center slds-p-around_large"><system-spinner/></div>
+  } @else {
+  <system-dynamic-component [component]="config().component" [componentconfig]="config()"/>
+  }
+  } @else {
+  <object-record-panel [componentconfig]="panelConfig()" [isLoading]="isLoading()">
+    <button type="button" class="slds-button slds-button_icon slds-shrink-none slds-m-left_x-small" system-title="LBL_CLOSE" (click)="close()">
+      <system-button-icon icon="close"/>
+    </button>
+  </object-record-panel>
+  }
+</div>

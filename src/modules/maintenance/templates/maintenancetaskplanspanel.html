@@ -1,0 +1,64 @@
+<div class="slds-form-element slds-p-horizontal_x-small slds-p-bottom_small">
+    <span class="slds-form-element__label"><system-label label="LBL_MAINTENANCE_PLANS"/></span>
+    <div class="slds-form-element__control">
+        <div class="slds-scrollable_x">
+            <table class="slds-table slds-table_bordered slds-box_border">
+                <thead>
+                    <tr class="slds-line-height_reset">
+                        <th class="slds-cell-shrink" scope="col"></th>
+                        <th scope="col"><system-label label="LBL_MAINTENANCE_PLAN"/></th>
+                        <th scope="col"><system-label label="LBL_ROLE"/></th>
+                        <th class="slds-text-align_right" scope="col"><system-label label="LBL_STEPS"/></th>
+                        <th class="slds-cell-shrink" scope="col">
+                            @if (isChangeable()) {
+                                <!-- the plans of the asset or equipment that can still be added -->
+                                <div class="slds-dropdown-trigger slds-dropdown-trigger_click" system-dropdown-trigger #addTrigger="systemDropdownTrigger">
+                                    <button class="slds-button slds-button_icon slds-button_icon-border-filled" aria-haspopup="true" [attr.aria-expanded]="addTrigger.dropDownOpen"
+                                            [disabled]="isBusy()" system-title="LBL_MAINTENANCE_ADD_PLAN">
+                                        <system-button-icon icon="add"/>
+                                    </button>
+                                    <div class="slds-dropdown slds-dropdown_right slds-dropdown_small">
+                                        <ul class="slds-dropdown__list" role="menu">
+                                            @for (addable of addablePlans(); track addable.id) {
+                                                <li class="slds-dropdown__item" role="presentation" (click)="addPlan(addable.id)">
+                                                    <a role="menuitem" tabindex="0"><span class="slds-truncate">{{addable.maintenanceplan_name}}</span></a>
+                                                </li>
+                                            } @empty {
+                                                <li class="slds-dropdown__item" role="presentation">
+                                                    <span class="slds-p-horizontal_small slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></span>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (plan of plans(); track plan.planId) {
+                        <tr>
+                            <td class="slds-cell-shrink"><system-icon module="MaintenancePlans" size="xx-small"/></td>
+                            <td><a class="slds-truncate" [href]="'#/module/MaintenancePlans/' + plan.planId">{{plan.planName}}</a></td>
+                            <td>
+                                <span class="slds-badge" [class.slds-badge_inverse]="plan.isLeading" [class.slds-badge_lightest]="!plan.isLeading">
+                                    <system-label [label]="plan.isLeading ? 'LBL_MAINTENANCE_LEADING_PLAN' : 'LBL_MAINTENANCE_COMBINED_PLAN'"/>
+                                </span>
+                            </td>
+                            <td class="slds-text-align_right">{{plan.stepCount}}</td>
+                            <td class="slds-cell-shrink">
+                                @if (isChangeable() && !plan.isLeading) {
+                                    <button class="slds-button slds-button_icon slds-button_icon-border-filled" [disabled]="isBusy()" system-title="LBL_MAINTENANCE_SPLIT_PLAN" (click)="splitPlan(plan)">
+                                        <system-button-icon icon="routing_offline"/>
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    } @empty {
+                        <tr><td colspan="5" class="slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

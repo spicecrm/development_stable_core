@@ -1,0 +1,51 @@
+<section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_large slds-app-launcher__content" aria-modal="true">
+  <div class="slds-modal__container">
+    <header class="slds-modal__header slds-theme_shade">
+      <button class="slds-button slds-button_icon slds-button_icon-inverse slds-modal__close" (click)="close()">
+        <system-button-icon icon="close" size="large"/>
+        <span class="slds-assistive-text"><system-label label="LBL_CLOSE"/></span>
+      </button>
+      <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+        <h2 class="slds-text-heading_medium slds-show_medium">
+          <system-label label="LBL_APP_LAUNCHER"/>
+        </h2>
+        <div class="slds-app-launcher__header-search">
+          <div class="slds-form-element">
+            <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left">
+              <system-utility-icon icon="search" addclasses="slds-input__icon slds-input__icon_left"/>
+              <input #searchInput system-autofocus type="search" class="slds-input" system-placeholder="LBL_FIND_CONFMODULE" [ngModel]="searchTerm()" (ngModelChange)="setSearchTerm($event)" (keydown)="onSearchKeyDown($event)" (focus)="isSearchFocused.set(true)" (blur)="isSearchFocused.set(false)"/>
+            </div>
+          </div>
+        </div>
+        <div class="slds-show_medium"></div>
+      </div>
+    </header>
+    <system-modal-content margin="small" [grow]="true">
+      @if (results().length > 0) {
+      <ul class="slds-grid slds-grid_pull-padded-xx-small slds-wrap slds-align_absolute-center">
+        @for (tile of results(); track tile.id) {
+        @if ($index === adminStartIndex()) {
+        <li class="slds-size_1-of-1 slds-p-horizontal_small slds-p-top_medium slds-p-bottom_x-small">
+          <h3 class="slds-text-title_caps"><system-label label="LBL_WORKBENCH"/></h3>
+        </li>
+        }
+        <li class="slds-p-horizontal_small slds-p-vertical_xx-small slds-size_xx-small slds-align-top" [title]="tile.title">
+          <a #resultButton href="javascript:void(0);" class="spice-app-launcher__result slds-show slds-text-link_reset" [class.spice-app-launcher__result_highlighted]="$first && isFirstResultHighlighted()" (click)="openTile(tile)" (keydown)="onResultKeyDown($event, $index)">
+            <div class="slds-app-launcher__tile-figure slds-text-link_reset">
+              <system-icon [module]="tile.module" [icon]="tile.icon" size="large"/>
+            </div>
+            <div class="slds-align_absolute-center slds-p-top_xx-small">
+              <div class="slds-text-align_center slds-text-link_reset slds-size_1-of-1 slds-hyphenate slds-text-body_small slds-line-clamp_x-small">{{tile.label}}</div>
+            </div>
+          </a>
+        </li>
+        }
+      </ul>
+      } @else {
+      <div class="slds-p-around_medium slds-text-align_center slds-text-color_weak">
+        <system-label label="MSG_NO_RECORDS_FOUND"/>
+      </div>
+      }
+    </system-modal-content>
+  </div>
+</section>

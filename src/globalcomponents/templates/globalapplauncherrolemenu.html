@@ -1,0 +1,29 @@
+<span class="slds-context-bar__label-action slds-context-bar__app-name" aria-haspopup="true">
+  <span class="slds-truncate slds-text-link_reset" (click)="navigateHome()">{{activeRoleName()}}</span>
+</span>
+<div class="slds-dropdown slds-dropdown_left slds-dropdown_medium">
+  <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+    @for (role of menuItems(); track role.id) {
+    <li class="slds-listbox__item" role="presentation" (click)="selectRole(role.id)">
+      <div class="slds-media slds-media_center slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option" [attr.aria-selected]="role.id === activeRoleId()">
+        <span class="slds-media__figure slds-listbox__option-icon">
+          <span class="slds-avatar slds-avatar_circle slds-avatar_small">
+            <abbr class="slds-avatar__initials {{role.icon}}" [title]="role.name">{{role.initials}}</abbr>
+          </span>
+        </span>
+        <span class="slds-media__body slds-truncate">
+          <span class="slds-listbox__option-text slds-listbox__option-text_entity">{{role.name}}</span>
+          @if (role.description) {
+          <span class="slds-listbox__option-meta slds-listbox__option-meta_entity slds-truncate">{{role.description}}</span>
+          }
+        </span>
+        @if (role.id === activeRoleId()) {
+        <span class="slds-media__figure slds-media__figure_reverse">
+          <system-utility-icon icon="check" size="x-small"/>
+        </span>
+        }
+      </div>
+    </li>
+    }
+  </ul>
+</div>

@@ -1,0 +1,38 @@
+<div class="slds-grid slds-wrap slds-grid_vertical-align-start slds-gutters_xx-small slds-m-bottom_small">
+  <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+    <system-select [idOnly]="true" [disabled]="disabled()" [ngModel]="value()?.field" (ngModelChange)="setField($event)">
+      @for (option of fieldOptions(); track option.value) {
+      <system-select-option [value]="option.value" [display]="option.display"/>
+      }
+    </system-select>
+  </div>
+  <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+    <system-select [idOnly]="true" [disabled]="disabled() || !value()?.field" [ngModel]="value()?.operator" (ngModelChange)="setOperator($event)">
+      @for (option of operatorOptions(); track option.value) {
+      <system-select-option [value]="option.value" [display]="option.display"/>
+      }
+    </system-select>
+  </div>
+  <div class="slds-col slds-grow">
+    @if (isListOperator()) {
+    @for (listValue of listValues(); track $index) {
+    <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+      <administration-configurator-field-value-input class="slds-grow" [field]="field()" [disabled]="disabled()" [ngModel]="listValue" (ngModelChange)="setListValue($index, $event)"/>
+      <button class="slds-button slds-button_icon slds-m-left_xx-small" [disabled]="disabled()" (click)="removeListValue($index)" system-title="LBL_REMOVE">
+        <system-button-icon icon="delete"/>
+      </button>
+    </div>
+    }
+    <button class="slds-button slds-button_neutral" [disabled]="disabled() || !value()?.field" (click)="addListValue()">
+      <system-button-icon icon="add" position="left"/><system-label label="LBL_VALUE"/>
+    </button>
+    } @else if (!isValueless()) {
+    <administration-configurator-field-value-input [field]="field()" [disabled]="disabled() || !value()?.field" [ngModel]="value()?.value" (ngModelChange)="setComparedValue($event)"/>
+    }
+  </div>
+  <div class="slds-col slds-grow-none">
+    <button class="slds-button slds-button_icon" [disabled]="disabled()" (click)="remove$.emit()" system-title="LBL_REMOVE">
+      <system-button-icon icon="delete"/>
+    </button>
+  </div>
+</div>

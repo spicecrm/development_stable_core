@@ -1,0 +1,17 @@
+@for (row of rowArray; track row) {
+<tr [ngStyle]="linestyle(row)">
+  @if (dragHandles) {
+  <td class="slds-cell-shrink"></td>
+  } @if (rownumbers) {
+  <td></td>
+  } @if (select) {
+  <td class="slds-cell-shrink"></td>
+  } @for (col of colArray; track col) {
+  <td>
+    <system-stencil></system-stencil>
+  </td>
+  } @if (tools) {
+  <td class="slds-cell-shrink"></td>
+  }
+</tr>
+}

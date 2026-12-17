@@ -1,0 +1,194 @@
+/* Maintenance task execution */
+
+/* the execution view covering the whole screen */
+.spice-maintenance-execution_fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    overflow: auto;
+    background: var(--slds-g-color-surface-container-1, var(--slds-g-color-neutral-base-100));
+}
+
+/* the result choices of a step as icon buttons, coloured by the chosen result */
+.slds-button.spice-maintenance-step__choice_ok,
+.slds-button.spice-maintenance-step__choice_ok:hover {
+    background: var(--slds-g-color-success-1);
+    border-color: var(--slds-g-color-success-1);
+    color: var(--slds-g-color-neutral-base-100);
+}
+.slds-button.spice-maintenance-step__choice_not-ok,
+.slds-button.spice-maintenance-step__choice_not-ok:hover {
+    background: var(--slds-g-color-error-1);
+    border-color: var(--slds-g-color-error-1);
+    color: var(--slds-g-color-neutral-base-100);
+}
+.slds-button.spice-maintenance-step__choice_na,
+.slds-button.spice-maintenance-step__choice_na:hover {
+    background: var(--slds-g-color-neutral-base-50);
+    border-color: var(--slds-g-color-neutral-base-50);
+    color: var(--slds-g-color-neutral-base-100);
+}
+
+/* the icon of a chosen result is light on the coloured background */
+.slds-button.spice-maintenance-step__choice_ok .slds-button__icon,
+.slds-button.spice-maintenance-step__choice_not-ok .slds-button__icon,
+.slds-button.spice-maintenance-step__choice_na .slds-button__icon {
+    fill: var(--slds-g-color-neutral-base-100);
+}
+
+/* a step whose result is a finding */
+.spice-maintenance-step_finding {
+    border-left: 4px solid var(--slds-g-color-error-1);
+    background: var(--slds-g-color-error-container-1);
+}
+
+/* the progress of the steps answered */
+.spice-maintenance-progress {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--slds-g-color-neutral-base-90);
+    overflow: hidden;
+}
+.spice-maintenance-progress__value {
+    height: 100%;
+    background: var(--slds-g-color-success-1);
+}
+.spice-maintenance-progress__value_findings {
+    background: var(--slds-g-color-warning-1);
+}
+
+/* the signature of a signed-off task */
+.spice-maintenance-signature {
+    max-width: 100%;
+    max-height: 8rem;
+    border: 1px solid var(--slds-g-color-border-base-1);
+    border-radius: 0.25rem;
+}
+
+/* the handle a step of a maintenance task is dragged by to change its position */
+.spice-maintenance-drag-handle {
+    cursor: move;
+}
+
+/* the planner board, laid out like the project console: a name column, two figure columns and the days */
+.spice-maintenance-planner__header {
+    height: 3.75rem;
+}
+.spice-maintenance-planner__name {
+    width: 15.625rem;
+    min-width: 15.625rem;
+}
+.spice-maintenance-planner__figures {
+    width: 5rem;
+    min-width: 5rem;
+}
+.spice-maintenance-planner__figure {
+    width: 2.5rem;
+    min-width: 2.5rem;
+}
+.spice-maintenance-planner__day {
+    flex: 1 1 0;
+    min-width: 1.75rem;
+    position: relative;
+}
+.spice-maintenance-planner__row {
+    height: 2.25rem;
+}
+.spice-maintenance-planner__task-row {
+    height: 1.875rem;
+}
+.spice-maintenance-planner__indent {
+    margin-left: 1rem;
+    height: 100%;
+}
+.spice-maintenance-planner__draggable {
+    cursor: move;
+}
+.spice-maintenance-planner__today {
+    box-shadow: inset 0 -2px 0 var(--brand-primary);
+    font-weight: bold;
+}
+/* the scheduled hours of a day against the working hours of the employee */
+.spice-maintenance-planner__load {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    bottom: 1px;
+    max-height: calc(100% - 2px);
+    background: var(--slds-g-color-success-1);
+    opacity: 0.45;
+}
+.spice-maintenance-planner__load_over {
+    background: var(--slds-g-color-error-1);
+}
+/* an absence, crossed out like in the project console */
+.spice-maintenance-planner__absence {
+    position: absolute;
+    inset: 1px;
+    background:
+        linear-gradient(to top right, transparent calc(50% - 0.5px), var(--slds-g-color-neutral-base-100) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--slds-g-color-neutral-base-100) 50%, transparent calc(50% + 0.5px)),
+        var(--slds-g-color-neutral-base-80);
+}
+/* the due date of an unscheduled task */
+.spice-maintenance-planner__due {
+    position: absolute;
+    inset: 2px;
+    border: 1px dashed var(--slds-g-color-neutral-base-60);
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* the bar of a task on the day of its slot */
+.spice-maintenance-planner__bar {
+    position: absolute;
+    inset: 2px;
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.5rem;
+    cursor: pointer;
+}
+.spice-maintenance-planner__bar_support {
+    border-style: dashed;
+    background: var(--slds-g-color-neutral-base-95);
+}
+.spice-maintenance-planner__bar_selected {
+    box-shadow: 0 0 0 2px var(--brand-primary);
+}
+.spice-maintenance-planner__fit {
+    background-color: var(--slds-g-color-success-container-1, var(--slds-g-color-success-1));
+    box-shadow: inset 0 0 0 2px var(--slds-g-color-success-1);
+}
+.spice-maintenance-planner__tray {
+    flex: 0 0 auto;
+}
+.spice-maintenance-planner__tray .spice-maintenance-planner__bar.cdk-drag-placeholder {
+    position: static;
+    display: inline-block;
+    width: 5rem;
+    margin: 0.5rem;
+}
+.spice-maintenance-planner__tray-search {
+    width: 14rem;
+    max-width: 100%;
+}
+.spice-maintenance-planner__cards {
+    min-height: 5.5rem;
+}
+.spice-maintenance-planner__card {
+    flex: 0 0 13rem;
+    width: 13rem;
+    cursor: grab;
+}
+.spice-maintenance-planner__board {
+    min-width: 0;
+}
+.spice-maintenance-planner__drawer {
+    position: relative;
+    flex: 0 0 20rem;
+    width: 20rem;
+    max-width: 100%;
+    height: 100%;
+    overflow-y: auto;
+}

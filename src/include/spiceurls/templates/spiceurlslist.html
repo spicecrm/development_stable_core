@@ -1,0 +1,17 @@
+@if (modelurls.urls.length > 0) {
+<div
+  class="slds-m-vertical_xx-small slds-card__body_inner slds-grid slds-wrap slds-grid_pull-padded"
+  [ngStyle]="getCompStyle()"
+  [ngClass]="componentconfig.addClasses"
+>
+  @for (url of modelurls.urls; track url) {
+  <spice-url-item
+    [modelurls]="modelurls"
+    [urlItem]="url"
+    [editmode]="false"
+    class="slds-media"
+    [ngClass]="getItemClass()"
+  ></spice-url-item>
+  }
+</div>
+}

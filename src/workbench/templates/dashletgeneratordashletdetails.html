@@ -1,0 +1,100 @@
+@if (dashlet) {
+<div>
+  <div class="slds-p-around_x-small slds-border_bottom">
+    <div class="slds-form-element slds-size_1-of-3 slds-form-element slds-size_1-of-3 slds-grid slds-grid_vertical-align-center">
+      <div class="slds-grid slds-grid_vertical-align-center">
+        <label class="slds-form-element__label">
+          <system-label label="LBL_MODULE" />
+        </label>
+        <div class="slds-form-element__control slds-size_1-of-2">
+          <div class="slds-select_container">
+            <select class="slds-select" [(ngModel)]="sysModule">
+              @for (sysModule of sysModules; track sysModule) {
+              <option [value]="sysModule.id">{{sysModule.module}}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <label class="slds-form-element__label slds-m-left_small"><system-label label="LBL_COMPONENT" /></label>
+        <div class="slds-form-element__control slds-size_1-of-2">
+          <div class="slds-select_container">
+            <select class="slds-select" [(ngModel)]="dc" [disabled]="!sysModule">
+              <option></option>
+              @for (c of components; track c) {
+              <option [value]="c.component">{{c.component}}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slds-p-around_x-small">
+    <div class="slds-grid slds-gutters_direct-xx-small">
+      <div class="slds-form-element slds-col slds-size_1-of-2">
+        <label class="slds-form-element__label"><system-label label="LBL_NAME" /></label>
+        <div class="slds-form-element__control">
+          <input class="slds-input" type="text" [(ngModel)]="dashlet.name" />
+        </div>
+      </div>
+      <div class="slds-form-element slds-col slds-size_1-of-2">
+        <label class="slds-form-element__label">Label</label>
+        <system-input-label [(ngModel)]="dashlet.label" />
+      </div>
+    </div>
+    <div class="slds-grid slds-gutters_direct-xx-small">
+      <div class="slds-form-element slds-col slds-size_1-of-2">
+        <label class="slds-form-element__label"><system-label label="LBL_PACKAGE" /></label>
+        <div class="slds-form-element__control">
+          <system-input-package [(ngModel)]="dashlet.package" />
+        </div>
+      </div>
+      <div class="slds-form-element slds-col slds-size_1-of-2">
+        <label class="slds-form-element__label"><system-label label="LBL_VERSION" /></label>
+        <div class="slds-form-element__control">
+          <system-input-version [(ngModel)]="dashlet.version" />
+        </div>
+      </div>
+    </div>
+    <div class="slds-grid slds-gutters_direct-xx-small">
+      <div class="slds-form-element slds-col slds-size_1-of-2">
+        <label class="slds-form-element__label"><system-label label="LBL_ICON" /></label>
+        <div class="slds-form-element__control">
+          <input class="slds-input" type="text" [(ngModel)]="dashlet.icon" />
+        </div>
+      </div>
+      <div class="slds-form-element slds-col slds-size_1-of-2">
+        <label class="slds-form-element__label"><system-label label="LBL_ACL_ACTION" /></label>
+        <div class="slds-form-element__control">
+          <input class="slds-input" type="text" [(ngModel)]="dashlet.acl_action" />
+        </div>
+      </div>
+    </div>
+    <div class="slds-grid slds-gutters_direct-xx-small">
+      <div class="slds-form-element slds-col slds-size_1-of-2">
+        <label class="slds-form-element__label"><system-label label="LBL_DESCRIPTION" /></label>
+        <div class="slds-text-title_bold">
+          <textarea class="slds-textarea" [(ngModel)]="dashlet.description" style="max-height: 400px; min-height: 30px"></textarea>
+        </div>
+      </div>
+      <div class="slds-form-element slds-col slds-size_1-of-2">
+        <label class="slds-form-element__label"><system-label label="LBL_ID" /></label>
+        <div class="slds-form-element__control">
+          <input class="slds-input" type="text" disabled value="{{dashlet.id}}" />
+        </div>
+      </div>
+    </div>
+    <div class="slds-size_1-of-1 slds-border_top slds-border_bottom slds-form-element slds-m-top_medium slds-p-bottom_medium">
+      <div class="slds-text-title_bold slds-m-vertical_small">
+        <system-label label="LBL_CONFIGURATION" />
+      </div>
+      <workbench-config [component]="dashlet.component" [module]="sysModule" [configValues]="configValues" />
+    </div>
+    <div class="slds-align_absolute-center slds-p-top_medium">
+      <button class="slds-button slds-button_brand" (click)="save()">
+        <system-label label="LBL_SAVE" />
+      </button>
+    </div>
+  </div>
+</div>
+}

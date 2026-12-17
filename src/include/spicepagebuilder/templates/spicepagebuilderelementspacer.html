@@ -1,0 +1,12 @@
+@if (!isEditMode){
+<spice-page-builder-block-chrome [element]="element" icon="spacer" label="LBL_SPACER"
+  (edit$)="edit()" (duplicate$)="duplicate()" (save$)="spicePageBuilderService.saveCustomElement(element, 'item')" (delete$)="delete$.emit()">
+  <article (dblclick)="edit()" class="spice-drop-zone-content">
+    <div [ngStyle]="style" [style.background-color]="element.attributes['container-background-color']"></div>
+  </article>
+</spice-page-builder-block-chrome>
+} @else {
+<div class="slds-size_1-of-1 slds-height_full slds-p-horizontal_xx-small slds-p-vertical_x-small slds-scrollable_y">
+  <spice-page-builder-element-attributes [attributesList]="attributesList" [element]="element" />
+</div>
+}

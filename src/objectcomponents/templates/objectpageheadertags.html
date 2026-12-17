@@ -1,0 +1,36 @@
+@if (taggingEnabled) {
+<div class="slds-show_medium slds-p-top_xx-small">
+     @if (model.isLoading) {
+     <system-stencil/>
+     } @else {
+     <div #tagContainer class="slds-grid slds-wrap slds-grid_vertical-align-center" (focusout)="handleFocusOut($event)">
+          @for (tag of objecttags; track tag; let i = $index) {
+          <span class="slds-badge slds-badge_lightest slds-m-left_none slds-m-right_xx-small slds-m-vertical_xxx-small">
+               @if (isEditing()) {
+               {{tag}}
+               <button class="slds-button_reset slds-badge__icon slds-badge__icon_right" system-title="LBL_REMOVE" (click)="removeByIndex(i)">
+                    <system-utility-icon icon="close" size="xx-small"/>
+               </button>
+               } @else {
+               <button class="slds-button_reset slds-text-link" system-title="LBL_SHOW_RECORDS" (click)="openTagList(tag)">{{tag}}</button>
+               }
+          </span>
+          }
+          @if (objecttags.length == 0 && !isEditing()) {
+          <span class="slds-text-color_weak slds-m-right_xx-small" style="font-style: italic">
+               <system-label label="LBL_NO_TAGS_ASSIGNED"/>
+          </span>
+          }
+          @if (isEditing()) {
+          <system-input-tags class="slds-m-right_xx-small" style="min-width: 12rem" [excludeTags]="objecttags" [allowNew]="canCreateTags"
+                             (add$)="addTag($event)" (escape$)="closeEdit()"/>
+          }
+          @if (canEdit) {
+          <button class="slds-button slds-button_icon" [attr.aria-pressed]="isEditing()" [system-title]="isEditing() ? 'LBL_DONE' : 'LBL_EDIT'" (click)="toggleEdit()">
+               <system-button-icon [icon]="isEditing() ? 'check' : 'edit'"/>
+          </button>
+          }
+     </div>
+     }
+</div>
+}

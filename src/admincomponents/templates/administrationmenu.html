@@ -1,0 +1,64 @@
+<div class="slds-grid slds-grid_vertical slds-navigation-list_vertical slds-navigation-list_vertical-inverse slds-border_right">
+  @if (!administration.minimized) {
+  <div class="slds-p-horizontal_xx-small slds-p-vertical_small slds-border_bottom slds-grid slds-grid_vertical-align-center">
+    <div class="slds-p-horizontal_xx-small">
+      <button class="slds-button slds-button_icon" (click)="administration.navigateHome()" tabindex="-1">
+        <system-button-icon icon="home"></system-button-icon>
+      </button>
+    </div>
+    <div class="slds-grow slds-form-element__control slds-input-has-icon slds-input-has-icon_right slds-input-has-icon_group-right slds-m-vertical_xx-small">
+      <input type="text" class="slds-input" [placeholder]="language.getLabel('LBL_SEARCH')" [(ngModel)]="administration.itemfilter" />
+      @if (administration.itemfilter == '') {
+      <system-utility-icon [icon]="'search'" [addclasses]="'slds-input__icon slds-input__icon_left'" />
+      } @if (administration.itemfilter != '') {
+      <div class="slds-input__icon-group slds-input__icon-group_right" style="margin-top: initial">
+        <button class="slds-input__icon slds-input__icon_right slds-button slds-button_icon" (click)="administration.itemfilter = ''" tabindex="-1">
+          <system-button-icon [icon]="'clear'" />
+        </button>
+      </div>
+      }
+    </div>
+    <div class="slds-p-horizontal_xx-small">
+      <button class="slds-button slds-button_icon" [disabled]="!administration.opened_block" (click)="administration.toggleMinimized()" tabindex="-1">
+        <system-button-icon icon="left" />
+      </button>
+    </div>
+  </div>
+  <div system-to-bottom>
+    <div class="slds-p-bottom_medium">
+      @for (adminNavigationBlock of administration.navigationGroups; track trackbyfn($index, adminNavigationBlock)) {
+      <h2 class="slds-text-title_caps slds-p-around_medium">
+        <system-label [label]="adminNavigationBlock.label"></system-label>
+      </h2>
+      <ul>
+        @for (item of adminNavigationBlock.groupcomponents; track trackbyfn($index, item)) {
+        <li [title]="language.getLabel(item.admin_label, '', 'long')">
+          <a href="javascript:void(0);" class="slds-navigation-list_vertical__action slds-p-vertical_xxx-small slds-text-link_reset" (click)="openContent(item.id)" [ngClass]="{'slds-theme_inverse': item.id == administration.opened_itemid}">
+            <div class="slds-grid slds-grid_vertical-align-center slds-truncate">
+              <system-icon [icon]="item.icon?item.icon:'empty'" size="x-small" />
+              <system-label [label]="item.admin_label"></system-label>
+            </div>
+          </a>
+        </li>
+        }
+      </ul>
+      }
+    </div>
+  </div>
+  } @if (administration.minimized) {
+  <div class="slds-p-horizontal_xx-small slds-p-vertical_xx-small slds-border_bottom slds-grid slds-grid_vertical">
+    <button class="slds-button slds-button_icon" (click)="administration.toggleMinimized()" tabindex="-1">
+      <system-button-icon icon="right" />
+    </button>
+  </div>
+  <div system-to-bottom>
+    <div class="slds-p-bottom_medium slds-grid slds-grid_vertical">
+      @for (adminNavigationBlock of administration.navigationGroups; track trackbyfn($index, adminNavigationBlock)) { @if (adminNavigationBlock.id == administration.opened_block.id) { @for (item of adminNavigationBlock.groupcomponents; track trackbyfn($index, item)) {
+      <div class="slds-align-bottom slds-p-vertical_xx-small" [system-title]="item.admin_label" (click)="openContent(item.id)">
+        <system-icon [icon]="item.icon?item.icon:'empty'" size="x-small" />
+      </div>
+      } } }
+    </div>
+  </div>
+  }
+</div>

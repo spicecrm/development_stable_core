@@ -1,0 +1,5 @@
+@if (authenticated) {
+<system-navigation-manager-route-container tabid="main"></system-navigation-manager-route-container>
+@for (objectTab of navigation.objectTabs; track objectTab.id) {
+<system-navigation-manager-route-container [tabid]="objectTab.id" [parentttabid]="objectTab.parentid" [object]="objectTab"></system-navigation-manager-route-container>
+} }

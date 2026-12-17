@@ -1,0 +1,263 @@
+<div class="slds-grid slds-theme_default" system-to-bottom-noscroll>
+<div class="slds-col slds-grow slds-grid slds-grid_vertical spice-maintenance-planner__board" cdkDropListGroup>
+    <!-- period selection, calendar weeks and days -->
+    <div class="slds-grid slds-border_bottom spice-maintenance-planner__header">
+        <div class="slds-border_right slds-grid slds-grid_vertical-align-center slds-p-horizontal_x-small spice-maintenance-planner__name">
+            <div class="slds-select_container slds-grow slds-m-right_xx-small">
+                <select class="slds-select" [ngModel]="dayCount()" (ngModelChange)="dayCount.set($event)">
+                    @for (count of dayCounts; track count) {
+                        <option [ngValue]="count">{{count}} <system-label label="LBL_DAYS"/></option>
+                    }
+                </select>
+            </div>
+            <button class="slds-button slds-button_icon-border" system-title="LBL_PREVIOUS" (click)="previousPeriod()">
+                <system-button-icon icon="left"/>
+            </button>
+            <button class="slds-button slds-button_icon-border" system-title="LBL_TODAY" (click)="currentPeriod()">
+                <system-button-icon icon="event"/>
+            </button>
+            <button class="slds-button slds-button_icon-border" system-title="LBL_NEXT" (click)="nextPeriod()">
+                <system-button-icon icon="right"/>
+            </button>
+        </div>
+        <div class="slds-grow slds-grid slds-grid_vertical">
+            <div class="slds-grid slds-border_bottom slds-grow">
+                <div class="spice-maintenance-planner__figures"></div>
+                <div class="slds-grow slds-grid">
+                    @for (week of weeks(); track week.name) {
+                        <div class="slds-border_right slds-align_absolute-center slds-truncate spice-maintenance-planner__day" [style.flex-grow]="week.span">{{week.name}}</div>
+                    }
+                </div>
+            </div>
+            <div class="slds-grid slds-grow">
+                <div class="slds-border_right slds-align_absolute-center spice-maintenance-planner__figure" system-title="LBL_AVAILABLE">
+                    <system-utility-icon icon="clock" size="x-small"/>
+                </div>
+                <div class="slds-border_right slds-align_absolute-center spice-maintenance-planner__figure" system-title="LBL_INTENSITY">
+                    <system-utility-icon icon="arrow_top" size="x-small"/>
+                </div>
+                <div class="slds-grow slds-grid">
+                    @for (day of days(); track day.key) {
+                        <div class="slds-border_right slds-align_absolute-center spice-maintenance-planner__day" [class.slds-theme_shade]="day.isWeekend"
+                             [class.spice-maintenance-planner__today]="day.isToday" [title]="day.title">{{day.label}}</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- the unscheduled tasks and the resources with their tasks -->
+    <div class="slds-grow slds-scrollable_y" [system-overlay-loading-spinner]="isSaving()">
+        @if (isLoading()) {
+            @for (stencil of stencils; track stencil) {
+                <div class="slds-grid slds-border_bottom spice-maintenance-planner__row">
+                    <div class="slds-border_right slds-p-around_xx-small spice-maintenance-planner__name"><system-stencil/></div>
+                    <div class="slds-grow slds-p-around_xx-small"><system-stencil/></div>
+                </div>
+            }
+        } @else {
+            <!-- the resources: their load by day against their working time, then their tasks -->
+            @for (row of rows(); track laneKey(row.lane)) {
+                <div class="slds-grid slds-border_bottom spice-maintenance-planner__row">
+                    <div class="slds-border_right slds-grid slds-grid_align-spread slds-grid_vertical-align-center spice-maintenance-planner__name">
+                        <div class="slds-p-around_xx-small slds-grid slds-grid_vertical-align-center slds-truncate slds-grow">
+                            <system-icon [module]="row.lane.module" size="x-small"/>
+                            <a class="slds-truncate slds-p-left_xx-small" [title]="row.lane.name" (click)="openRecord(row.lane.module, row.lane.id)">{{row.lane.name}}</a>
+                        </div>
+                        <button class="slds-button slds-button_icon slds-button_icon-x-small slds-m-right_xx-small" [disabled]="row.tasks.length === 0" (click)="toggleExpand(laneKey(row.lane))">
+                            <system-button-icon [icon]="isExpanded(laneKey(row.lane)) ? 'chevronup' : 'chevrondown'"/>
+                        </button>
+                    </div>
+                    <div class="slds-border_right slds-align_absolute-center spice-maintenance-planner__figure" system-title="LBL_AVAILABLE">{{row.capacity ?? '–'}}h</div>
+                    <div class="slds-border_right slds-align_absolute-center spice-maintenance-planner__figure" system-title="LBL_INTENSITY"
+                         [class.slds-text-color_error]="(row.intensity ?? 0) > 100">{{row.intensity === null ? '–' : row.intensity + '%'}}</div>
+                    <div class="slds-grow slds-grid">
+                        @for (cell of row.cells; track cell.day.key) {
+                            <div class="slds-border_right spice-maintenance-planner__day spice-maintenance-planner__cell" [class.slds-theme_shade]="cell.isOff || cell.day.isWeekend"
+                                 [class.spice-maintenance-planner__fit]="fittingCells().has(cell)" [title]="cell.absence || cell.title" cdkDropList [cdkDropListData]="cell" cdkDropListSortingDisabled (cdkDropListDropped)="drop($event)">
+                                @if (cell.absence) {
+                                    <div class="spice-maintenance-planner__absence"></div>
+                                } @else if (cell.hours > 0 && cell.capacity === null) {
+                                    <div class="slds-align_absolute-center slds-text-body_small slds-text-color_weak slds-height_full">{{cell.hours}}h</div>
+                                } @else if (cell.hours > 0) {
+                                    <div class="spice-maintenance-planner__load" [class.spice-maintenance-planner__load_over]="cell.isOverloaded" [style.height.%]="cell.load"></div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+                @if (isExpanded(laneKey(row.lane))) {
+                    @for (taskRow of row.tasks; track taskRow.task.id) {
+                        <div class="slds-grid slds-border_bottom spice-maintenance-planner__task-row">
+                            <div class="slds-border_right spice-maintenance-planner__name">
+                                <div class="slds-grid slds-grid_vertical-align-center slds-p-around_xx-small slds-truncate slds-border_left spice-maintenance-planner__indent">
+                                    <system-icon module="MaintenanceTasks" size="xx-small"/>
+                                    <a class="slds-truncate slds-p-left_xx-small slds-grow" [title]="taskRow.task.name + ' · ' + taskRow.task.parent_name" (click)="select(taskRow.task)">{{taskRow.task.name}}</a>
+                                    @if (taskRow.task.conflicts.length > 0) {
+                                        <system-utility-icon icon="warning" size="xx-small" colorclass="slds-icon-text-warning" system-title="LBL_MAINTENANCE_CONFLICTS"/>
+                                    }
+                                </div>
+                            </div>
+                            <div class="slds-border_right slds-align_absolute-center spice-maintenance-planner__figure">{{taskRow.hours}}h</div>
+                            <div class="slds-border_right slds-align_absolute-center spice-maintenance-planner__figure slds-text-body_small">{{taskRow.time}}</div>
+                            <div class="slds-grow slds-grid">
+                                @for (cell of row.cells; track cell.day.key) {
+                                    <div class="slds-border_right spice-maintenance-planner__day" [class.slds-theme_shade]="cell.isOff || cell.day.isWeekend"
+                                         cdkDropList [cdkDropListData]="cell" cdkDropListSortingDisabled (cdkDropListDropped)="drop($event)">
+                                        @if (taskRow.dayKey === cell.day.key) {
+                                            <div class="slds-box slds-truncate spice-maintenance-planner__bar" cdkDrag [cdkDragData]="taskRow.task" [cdkDragDisabled]="!taskRow.isMovable" (cdkDragStarted)="draggedTask.set(taskRow.task)" (cdkDragEnded)="draggedTask.set(null)"
+                                                 [class.slds-theme_info]="!taskRow.isSupport && taskRow.task.conflicts.length === 0" [class.slds-theme_warning]="taskRow.task.conflicts.length > 0"
+                                                 [class.spice-maintenance-planner__bar_support]="taskRow.isSupport" [class.spice-maintenance-planner__bar_selected]="selectedId() === taskRow.task.id"
+                                                 [title]="taskRow.time + ' · ' + taskRow.task.name" (click)="select(taskRow.task)">{{taskRow.time}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+            } @empty {
+                <div class="slds-p-around_small slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+            }
+        }
+    </div>
+    <!-- the unscheduled tasks: their cards can be dragged onto a day of a resource, a slot dropped here goes back into the backlog -->
+    <div class="slds-border_top slds-theme_shade spice-maintenance-planner__tray" cdkDropList [cdkDropListData]="null" cdkDropListSortingDisabled cdkDropListOrientation="horizontal" (cdkDropListDropped)="drop($event)">
+        <div class="slds-grid slds-grid_vertical-align-center slds-wrap slds-p-horizontal_x-small slds-p-top_x-small">
+            <button class="slds-button slds-button_icon slds-button_icon-small slds-m-right_xx-small" (click)="isTrayOpen.set(!isTrayOpen())">
+                <system-button-icon [icon]="isTrayOpen() ? 'chevrondown' : 'chevronup'"/>
+            </button>
+            <system-icon module="MaintenanceTasks" size="x-small"/>
+            <span class="slds-text-title_bold slds-p-horizontal_xx-small"><system-label label="LBL_MAINTENANCE_UNSCHEDULED"/></span>
+            <span class="slds-badge slds-m-right_small">{{backlogCount()}}</span>
+            @if (isTrayOpen()) {
+                <div class="slds-form-element slds-m-right_x-small spice-maintenance-planner__tray-search">
+                    <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left">
+                        <system-utility-icon icon="search" size="x-small" class="slds-input__icon slds-input__icon_left"/>
+                        <input class="slds-input" type="search" [placeholder]="searchPlaceholder" [ngModel]="backlogSearch()" (ngModelChange)="backlogSearch.set($event)"/>
+                    </div>
+                </div>
+                <div class="slds-select_container">
+                    <select class="slds-select" [ngModel]="backlogSort()" (ngModelChange)="backlogSort.set($event)">
+                        <option value="due"><system-label label="LBL_DUE_DATE"/></option>
+                        <option value="priority"><system-label label="LBL_PRIORITY"/></option>
+                    </select>
+                </div>
+            }
+        </div>
+        @if (isTrayOpen()) {
+            <div class="slds-grid slds-p-around_x-small slds-scrollable_x spice-maintenance-planner__cards">
+                @for (card of backlog(); track card.task.id) {
+                    <div class="slds-box slds-box_x-small slds-theme_default slds-m-right_x-small spice-maintenance-planner__card" cdkDrag [cdkDragData]="card.task"
+                         (cdkDragStarted)="draggedTask.set(card.task)" (cdkDragEnded)="draggedTask.set(null)"
+                         [class.spice-maintenance-planner__bar_selected]="selectedId() === card.task.id" (click)="select(card.task)">
+                        <div class="slds-grid slds-grid_vertical-align-center">
+                            <system-utility-icon icon="drag_and_drop" size="xx-small" class="slds-m-right_xx-small"/>
+                            <span class="slds-truncate slds-text-title_bold" [title]="card.task.name">{{card.task.name}}</span>
+                        </div>
+                        <div class="slds-truncate slds-text-body_small slds-text-color_weak" [title]="card.task.parent_name">{{card.task.parent_name}}</div>
+                        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-top_xx-small slds-text-body_small">
+                            <span class="slds-truncate">{{card.hours}}h@if (card.due) { · <span [class.slds-text-color_error]="card.isOverdue">{{card.due}}</span>}</span>
+                            <button class="slds-button slds-button_icon slds-button_icon-x-small" system-title="LBL_PLAN" (click)="$event.stopPropagation(); planTask(card.task)">
+                                <system-button-icon icon="event"/>
+                            </button>
+                        </div>
+                    </div>
+                } @empty {
+                    <div class="slds-text-color_weak slds-p-around_x-small"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+                }
+            </div>
+        }
+    </div>
+    <!-- the toolbar -->
+    <div class="slds-grid slds-border_top slds-p-around_x-small slds-grid_vertical-align-center slds-wrap">
+        <div class="slds-button-group slds-m-right_xx-small">
+            <button class="slds-button slds-button_icon-border slds-button-group-item" system-title="LBL_EXPAND_ALL" (click)="toggleExpandAll(true)">
+                <system-button-icon icon="expand_all"/>
+            </button>
+            <button class="slds-button slds-button_icon-border slds-button-group-item" system-title="LBL_COLLAPSE_ALL" (click)="toggleExpandAll(false)">
+                <system-button-icon icon="collapse_all"/>
+            </button>
+        </div>
+        <button class="slds-button slds-button_icon-border slds-m-right_xx-small" system-title="LBL_MAINTENANCE_ADD_RESOURCE" (click)="addLane('Employees')">
+            <system-button-icon icon="adduser"/>
+        </button>
+        <button class="slds-button slds-button_icon-border slds-m-right_xx-small" system-title="LBL_MAINTENANCE_ADD_PROVIDER" (click)="addLane('Accounts')">
+            <system-button-icon icon="company"/>
+        </button>
+        <button class="slds-button slds-button_icon-border slds-m-right_xx-small" system-title="LBL_RELOAD" (click)="load()">
+            <system-button-icon icon="refresh"/>
+        </button>
+        <div class="slds-select_container slds-m-right_xx-small" system-title="LBL_PARENT_TYPE">
+            <select class="slds-select" [ngModel]="filter().parenttype" (ngModelChange)="setParentType($event)">
+                <option value=""><system-label label="LBL_PARENT_TYPE"/></option>
+                @for (option of parentTypeOptions(); track option.id) {
+                    <option [value]="option.id">{{option.name}}</option>
+                }
+            </select>
+        </div>
+        @if (isAssetFilterable()) {
+            <div class="slds-select_container slds-m-right_xx-small" system-title="LBL_COMPANYCODE">
+                <select class="slds-select" [ngModel]="filter().companycode" (ngModelChange)="setCompanyCode($event)">
+                    <option value=""><system-label label="LBL_COMPANYCODE"/></option>
+                    @for (option of companyCodeOptions(); track option.id) {
+                        <option [value]="option.id">{{option.name}}</option>
+                    }
+                </select>
+            </div>
+            <div class="slds-select_container slds-m-right_xx-small" system-title="LBL_LOCATION">
+                <select class="slds-select" [ngModel]="filter().location" (ngModelChange)="setLocation($event)">
+                    <option value=""><system-label label="LBL_LOCATION"/></option>
+                    @for (option of locationOptions(); track option.id) {
+                        <option [value]="option.id">{{option.name}}</option>
+                    }
+                </select>
+            </div>
+        }
+        @if (conflictCount() > 0) {
+            <span class="slds-badge slds-theme_warning slds-m-left_xx-small">
+                <system-button-icon icon="warning" position="left"/>{{conflictCount()}} <system-label label="LBL_MAINTENANCE_CONFLICTS"/>
+            </span>
+        }
+    </div>
+</div>
+    <!-- the selected task -->
+    @if (selectedTask(); as task) {
+        @if (selectedDisplay(); as display) {
+            <div class="slds-panel slds-panel_docked slds-panel_docked-right slds-is-open slds-border_left spice-maintenance-planner__drawer" aria-hidden="false">
+                <div class="slds-p-around_small">
+                    <maintenance-planner-task-details [task]="task" (close$)="closeDrawer()"/>
+                    @if (task.conflicts.length > 0) {
+                        <div class="slds-scoped-notification slds-theme_warning slds-m-top_small" role="status">
+                            <div class="slds-text-title_bold"><system-button-icon icon="warning" position="left"/><system-label label="LBL_MAINTENANCE_CONFLICTS"/></div>
+                            @for (conflict of task.conflicts; track conflict.type + conflict.id) {
+                                <div class="slds-text-body_small"><system-label [label]="conflictLabel(conflict.type)"/>: {{conflict.name}}</div>
+                            }
+                        </div>
+                    }
+                    @if (display.isMovable && !display.isScheduled) {
+                        <div class="slds-m-top_small">
+                            <div class="slds-text-title_caps slds-m-bottom_xx-small"><system-label label="LBL_MAINTENANCE_FREE_SLOTS"/></div>
+                            @if (isSuggesting()) {
+                                <system-stencil/>
+                            } @else {
+                                @for (entry of suggestionDisplays(); track entry.suggestion.employeeId) {
+                                    <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-border_bottom slds-p-vertical_xx-small">
+                                        <div class="slds-truncate">
+                                            <div class="slds-truncate">{{entry.suggestion.employeeName}}</div>
+                                            <div class="slds-truncate slds-text-body_small slds-text-color_weak">{{entry.slot}}</div>
+                                        </div>
+                                        <button class="slds-button slds-button_brand slds-m-left_x-small" [disabled]="isSaving()" (click)="applySuggestion(entry.suggestion)">
+                                            <system-label label="LBL_TAKE_OVER"/>
+                                        </button>
+                                    </div>
+                                } @empty {
+                                    <div class="slds-text-body_small slds-text-color_weak"><system-label label="LBL_MAINTENANCE_NO_FREE_SLOT"/></div>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

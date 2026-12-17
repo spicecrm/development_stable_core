@@ -1,0 +1,26 @@
+@if (planId()) {
+    <ng-template #viewToggle>
+        @if (hasResults()) {
+            <div class="slds-button-group slds-m-left_small" role="group">
+                <button class="slds-button" [class.slds-button_brand]="!isResultsShown()" [class.slds-button_neutral]="isResultsShown()" (click)="isResultsShown.set(false)">
+                    <system-label label="LBL_MANAGEMENTOBJECTIVES"/>
+                </button>
+                <button class="slds-button" [class.slds-button_brand]="isResultsShown()" [class.slds-button_neutral]="!isResultsShown()" (click)="isResultsShown.set(true)">
+                    <system-label label="LBL_RESULTS"/>
+                </button>
+            </div>
+        }
+    </ng-template>
+    @if (hasResults()) {
+        <div [class.slds-hide]="!isResultsShown()">
+            <management-objective-plan-results-panel>
+                <ng-container [ngTemplateOutlet]="viewToggle"/>
+            </management-objective-plan-results-panel>
+        </div>
+    }
+    <div [class.slds-hide]="hasResults() && isResultsShown()">
+        <management-objective-plan-set-panel [planId]="planId()" [planStatus]="planStatus()" (response)="reloadRecord()">
+            <ng-container [ngTemplateOutlet]="viewToggle"/>
+        </management-objective-plan-set-panel>
+    </div>
+}

@@ -1,0 +1,7 @@
+@if (aclAccess) {
+<div class="slds-scrollable" [ngClass]="{'slds-m-vertical_x-small': componentconfig.boxed}">
+     <object-relatedlist-table [listfields]="listfields" [editable]="editable" [editcomponentset]="editcomponentset" [hideActions]="hideactions" [boxed]="componentconfig.boxed" />
+</div>
+} @else {
+<system-illustration-no-access></system-illustration-no-access>
+}

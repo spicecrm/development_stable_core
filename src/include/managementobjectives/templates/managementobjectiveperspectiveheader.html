@@ -1,0 +1,7 @@
+<div class="slds-grid slds-grid_vertical-align-center">
+    @if (perspective().icon) {
+        <span class="slds-m-right_small"><system-utility-icon [icon]="perspective().icon" size="small"/></span>
+    }
+    <h3 class="slds-col slds-text-heading_small slds-truncate">{{perspective().label}}</h3>
+    <div class="slds-shrink-none"><ng-content/></div>
+</div>

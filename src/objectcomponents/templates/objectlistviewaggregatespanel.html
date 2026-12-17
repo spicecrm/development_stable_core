@@ -1,0 +1,34 @@
+<div class="slds-panel slds-grid slds-grid_vertical slds-nowrap slds-panel_filters" [class.slds-size_large]="!embedded()" [class.slds-m-left_none]="embedded() || modellist.aggregatesPinned">
+     <div class="slds-form_stacked slds-grow slds-scrollable_y slds-grid slds-grid_vertical">
+          <div class="slds-filters">
+               <div class="slds-filters__header slds-grid slds-grid_align-spread slds-has-divider_bottom">
+                    <h4 class="slds-align-middle slds-text-heading_small slds-shrink-none">
+                         <system-label label="LBL_AGGREGATES"></system-label>
+                    </h4>
+                    <div class="slds-grid slds-grid_vertical-align-center slds-truncate slds-m-left_x-small">
+                         <button [disabled]="!modellist.hasNonSysAggregates" class="slds-button slds-button_brand slds-truncate" system-title="LBL_CLEARALL" (click)="clearAggregates()">
+                              <span class="slds-truncate"><system-label label="LBL_CLEARALL"></system-label></span>
+                         </button>
+                         @if (!embedded()) {
+                         <button class="slds-button slds-button_icon slds-button_icon-border-filled slds-m-left_x-small slds-shrink-none" [class.slds-is-selected]="modellist.aggregatesPinned" [system-title]="modellist.aggregatesPinned ? 'LBL_UNPIN' : 'LBL_PIN'" (click)="togglePinned()">
+                              <system-button-icon [icon]="modellist.aggregatesPinned ? 'pinned' : 'pin'"/>
+                         </button>
+                         }
+                    </div>
+               </div>
+               <div class="slds-filters__body" system-to-bottom>
+                    <div class="slds-grid_vertical">
+                         @if (hasTags) {
+                         <object-listview-tags-aggregate></object-listview-tags-aggregate>
+                         } @for (aggregate of aggregates; track aggregate) {
+                         <div class="slds-m-vertical_xx-small">
+                              @if (!aggregate.system) {
+                              <object-listview-aggregate [aggregate]="aggregate"></object-listview-aggregate>
+                              }
+                         </div>
+                         }
+                    </div>
+               </div>
+          </div>
+     </div>
+</div>

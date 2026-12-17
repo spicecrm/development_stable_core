@@ -1,0 +1,12 @@
+<div class="slds-grid slds-border_top" cdkDropListGroup system-to-bottom>
+  <div class="slds-size_1-of-3 slds-large-size_1-of-5 slds-border_right slds-height_full">
+    <folder-view-tree (folderSelect$)="setFolderId($event)"/>
+  </div>
+  <div class="slds-size_2-of-3 slds-large-size_4-of-5 slds-height_full">
+    <div class="slds-m-top_xxx-small">
+      @if (folderId !== null) {
+      <object-list [dragAndDrop]="true"></object-list>
+      }
+    </div>
+  </div>
+</div>

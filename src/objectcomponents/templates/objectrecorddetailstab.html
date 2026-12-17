@@ -1,0 +1,17 @@
+@if (!hidden) {
+<div>
+     @if (showTitle) {
+     <system-collapsable-tab [title]="componentconfig.name" [expanded]="expanded" [collapsable]="collapsable">
+          <div class="slds-p-horizontal_xx-small">
+               <object-record-fieldset [fieldset]="fieldSet" [direction]="'vertical'"></object-record-fieldset>
+          </div>
+     </system-collapsable-tab>
+     } @if (!showTitle) {
+     <div class="slds-section">
+          <div class="slds-p-horizontal_xx-small">
+               <object-record-fieldset [fieldset]="fieldSet" [direction]="'vertical'"></object-record-fieldset>
+          </div>
+     </div>
+     }
+</div>
+}

@@ -1,0 +1,5 @@
+<div class="slds-grid slds-grid_vertical-align-center">
+  @for (component of components; track component) { @if (!userPreferences.toUse.globalHeaderCollapsed || !component.componentconfig?.hideInCollapsedHeader) {
+  <system-dynamic-component [component]="component.component" [componentconfig]="component.componentconfig"></system-dynamic-component>
+  } }
+</div>

@@ -1,0 +1,73 @@
+@if (isLoading()) {
+    <system-card-stencil/>
+} @else if (overview(); as current) {
+    <!-- the maintenance state, the last and next maintenance and the open findings -->
+    <div class="slds-box slds-box_x-small slds-m-bottom_small">
+        <div class="slds-grid slds-wrap slds-grid_vertical-stretch slds-gutters_x-small">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-p-bottom_x-small slds-grid">
+                <div class="slds-col slds-box slds-box_x-small slds-theme_shade">
+                    <div class="slds-text-title_caps"><system-label label="LBL_MAINTENANCE_STATE"/></div>
+                    <div class="slds-p-top_xx-small">
+                        @if (current.state.maintenanceState) {
+                            <span class="slds-badge" [ngClass]="maintenance.getStateClass(current.state.maintenanceState)">{{stateDisplay()}}</span>
+                        } @else {
+                            <span class="slds-text-color_weak">-</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-p-bottom_x-small slds-grid">
+                <div class="slds-col slds-box slds-box_x-small slds-theme_shade">
+                    <div class="slds-text-title_caps"><system-label label="LBL_LAST_MAINTENANCE_DATE"/></div>
+                    <div class="slds-text-heading_small slds-p-top_xx-small">{{lastDate() || '-'}}</div>
+                    @if (current.state.lastTask; as lastTask) {
+                        <div class="slds-text-body_small slds-text-color_weak slds-truncate">
+                            <a [href]="'#/module/MaintenanceTasks/' + lastTask.id">{{lastTaskTitle()}}</a>
+                            @if (lastResult()) { · {{lastResult()}} }
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-p-bottom_x-small slds-grid">
+                <div class="slds-col slds-box slds-box_x-small slds-theme_shade">
+                    <div class="slds-text-title_caps"><system-label label="LBL_NEXT_MAINTENANCE_DATE"/></div>
+                    <div class="slds-text-heading_small slds-p-top_xx-small">{{nextDate() || '-'}}</div>
+                    @if (nextPlans()) {
+                        <div class="slds-text-body_small slds-text-color_weak slds-truncate">{{nextPlans()}}</div>
+                    }
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-p-bottom_x-small slds-grid">
+                <div class="slds-col slds-box slds-box_x-small slds-theme_shade">
+                    <div class="slds-text-title_caps"><system-label label="LBL_OPEN_FINDINGS"/></div>
+                    <div class="slds-p-top_xx-small">
+                        <span class="slds-text-heading_small" [class.slds-text-color_error]="current.state.openFindings > 0">{{current.state.openFindings}}</span>
+                    </div>
+                    @if (current.state.latestFinding; as finding) {
+                        <div class="slds-text-body_small slds-text-color_weak slds-truncate">
+                            <a [href]="'#/module/MaintenanceTasks/' + finding.taskId">{{finding.name}}</a>
+                            @if (finding.comment) { · {{finding.comment}} }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <!-- the roll-up over the child records -->
+        @if (children().length > 0) {
+            <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-p-top_x-small">
+                <span class="slds-text-title_bold slds-m-right_x-small"><system-label label="LBL_MAINTENANCE_CHILD_ASSETS"/> ({{children().length}}):</span>
+                @if (worstChildState()) {
+                    <span class="slds-badge slds-m-right_x-small" [ngClass]="maintenance.getStateClass(worstChildState())">
+                        <system-label label="LBL_MAINTENANCE_WORST_STATE"/>: {{worstChildDisplay()}}
+                    </span>
+                }
+                @for (item of children(); track item.child.id) {
+                    <span class="slds-text-body_small slds-text-color_weak slds-m-right_x-small">
+                        <a [href]="'#/module/' + item.child.module + '/' + item.child.id">{{item.child.name}}</a>
+                        @if (item.state) { ({{item.state}}) }
+                    </span>
+                }
+            </div>
+        }
+    </div>
+}

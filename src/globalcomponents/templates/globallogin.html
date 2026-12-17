@@ -1,0 +1,67 @@
+@if (!configuration.initialized) {
+<global-login-loading class="slds-size_1-of-1"></global-login-loading>
+} @if(configuration.initialized && !configuration.loadingError){
+<div
+  [ngClass]="{'slds-theme_error': configuration.data.startupMode == 'recovery', 'slds-theme_warning': configuration.data.startupMode == 'maintenance', 'slds-theme_default': configuration.data.startupMode != 'maintenance' && configuration.data.startupMode != 'recovery'}"
+  class="slds-grid slds-wrap slds-is-absolute slds-size_1-of-1"
+  style="height: 100vh; top: 0px"
+>
+  <div class="slds-align_absolute-center slds-size_1-of-1 slds-large-size_1-of-2">
+    <div class="slds-size_1-of-1 slds-medium-size_2-of-3 slds-p-around_medium" style="max-width: 500px">
+      <!--div class="spiceLoginLogo"-->
+      <div class="slds-align_absolute-center slds-p-vertical_medium">
+        <global-login-image></global-login-image>
+      </div>
+      @if (!loginService.session.authData.sessionId && promptUser) {
+      <div class="slds-box_border slds-theme_shade" [system-overlay-loading-spinner]="loggingIn">
+        <div class="slds-p-around_medium" [system-overlay-loading-spinner]="configuration.reloading">
+          @if (!showForgotPass) {
+          <global-login-form [disabled]="loggingIn" [showKeepMeLoggedIn]="true" [passkeyAutoPromptUsername]="passkeyAutoPromptUsername" (credentials$)="login($event)"/>
+          } @if (configuration.data.allowForgotPass) {
+          <div class="slds-p-vertical_x-small slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+            <div class="slds-truncate slds-text-body_small" title="Forgot password">Forgot password</div>
+            <button [disabled]="loggingIn" class="slds-button" (click)="showForgotPassword()">
+              @if (!showForgotPass) {
+              <system-button-icon [icon]="'chevrondown'" [size]="'xx-small'"></system-button-icon>
+              } @if (showForgotPass) {
+              <system-button-icon [icon]="'chevronup'" [size]="'xx-small'"></system-button-icon>
+              }
+            </button>
+          </div>
+          } @if (showForgotPass) {
+          <global-login-forgot-password class="slds-col" (close)="showForgotPass = !$event"></global-login-forgot-password>
+          }
+        </div>
+      </div>
+      } @if (loginService.session.authData.sessionId) {
+      <system-loader-progress></system-loader-progress>
+      }
+    </div>
+    <div class="slds-is-absolute" style="bottom: 10px">
+      <global-copyright></global-copyright>
+    </div>
+  </div>
+  @if (promptUser && showSidebar) {
+  <div class="slds-size_1-of-1 slds-large-size_1-of-2 slds-height_full" [class.slds-scrollable_y]="!showExternalSidebar">
+    @if (showExternalSidebar) {
+    <iframe [src]="externalSidebarUrl" style="border: none; width: 100%; height: 100%"></iframe>
+    } @if (showNewsfeed) {
+    <global-newsfeed></global-newsfeed>
+    }
+  </div>
+  }
+</div>
+} @else if(configuration.initialized && configuration.loadingError){
+<div class="slds-size_1-of-1 slds-height_full slds-theme_offline slds-align_absolute-center">
+  <div class="slds-box_border slds-theme_default">
+    <div class="slds-p-around_medium">
+      <div class="slds-p-around_small slds-align_absolute-center" style="max-width: 200px; max-height: 200px">
+        <img width="100%" height="auto" src="./config/loginimage" />
+      </div>
+      <div class="slds-p-around_small slds-align_absolute-center">There was an error initializing the System. The following Error occured:</div>
+      <div class="slds-p-around_small slds-align_absolute-center">{{configuration.loadingError}}</div>
+      <div class="slds-p-around_small slds-align_absolute-center">Please contact your system administrators and try again later.</div>
+    </div>
+  </div>
+</div>
+}

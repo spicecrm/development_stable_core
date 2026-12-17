@@ -1,0 +1,9 @@
+@if (!calendar.isDashlet) {
+<div (click)="addEvent()">
+  @if (blockHeight > 0) {
+  <span class="spice-calendar-drop-target-block" [style.height.px]="blockHeight">{{blockLabel}}</span>
+  } @else {
+  {{hour}}:{{minutes == 0 ? '00' : minutes}}
+  }
+</div>
+}

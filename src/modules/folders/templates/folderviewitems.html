@@ -1,0 +1,14 @@
+<div class="slds-grid slds-grid_vertical-align-center slds-grow slds-truncate">
+  <button class="slds-button slds-button_icon slds-m-right_xx-small" [class.slds-hidden]="!row().hasChildren || row().isRoot" tabindex="-1" [attr.aria-expanded]="row().isExpanded" (click)="toggle($event)">
+    <system-button-icon [icon]="row().isExpanded ? 'chevrondown' : 'chevronright'" size="small"/>
+  </button>
+  <system-icon sprite="doctype" [icon]="row().isRoot ? 'library_folder' : 'folder'" size="x-small" divClass="slds-m-right_x-small"/>
+  @if (isEditing()) {
+  <input #nameInput class="slds-input slds-input_bare slds-grow" [value]="row().name" (keydown)="handleNameKey($event)" (blur)="commitName()" (click)="$event.stopPropagation()" (contextmenu)="$event.stopPropagation()"/>
+  } @else {
+  <span class="slds-tree__item-label slds-truncate" [title]="row().name">{{row().name}}</span>
+  @if (count()) {
+  <span class="slds-text-color_weak slds-m-left_xx-small slds-shrink-none">({{count()}})</span>
+  }
+  }
+</div>

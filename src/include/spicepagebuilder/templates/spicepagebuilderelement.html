@@ -1,0 +1,4 @@
+<spice-page-builder-block-chrome [element]="element" icon="text" label="LBL_ELEMENT"
+  (edit$)="edit()" (duplicate$)="duplicate()" (save$)="spicePageBuilderService.saveCustomElement(element, 'item')" (delete$)="delete$.emit()">
+  <article (dblclick)="edit()" [ngStyle]="style" class="spice-drop-zone-content"></article>
+</spice-page-builder-block-chrome>

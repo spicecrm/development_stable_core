@@ -1,0 +1,65 @@
+<div [system-overlay-loading-spinner]="isLoading()" class="slds-grid slds-grid_vertical" system-to-bottom>
+  <div class="slds-grow slds-scrollable_y slds-p-vertical_x-small" (contextmenu)="openContextMenu($event, null)">
+    <ul class="slds-tree" role="tree" (keydown)="handleKeydown($event)">
+      @for (row of rows(); track row.id) {
+      <li
+        #treeRow
+        role="treeitem"
+        cdkDropList
+        cdkDropListSortingDisabled
+        [cdkDropListEnterPredicate]="canDropRecord"
+        [attr.aria-level]="row.level"
+        [attr.aria-selected]="row.id === (selectedId() ?? '')"
+        [attr.tabindex]="row.id === (selectedId() ?? '') ? 0 : -1"
+        [class.slds-theme_shade]="dropTargetId() === row.id"
+        (cdkDropListEntered)="dropTargetId.set(row.id)"
+        (cdkDropListExited)="dropTargetId.set(null)"
+        (cdkDropListDropped)="drop($event, row.id)"
+        (click)="select(row.id)"
+        (mousedown)="preventTextSelection($event)"
+        (dblclick)="toggle(row.id)"
+        (contextmenu)="openContextMenu($event, row.id)"
+      >
+        <div class="slds-tree__item">
+          <folder-view-tree-item
+            class="slds-grow slds-truncate"
+            [row]="row"
+            [isEditing]="editingId() === row.id"
+            [count]="folderCounts()[row.id]"
+            (toggle$)="toggle(row.id)"
+            (nameCommit$)="commitName(row.id, $event)"
+            (nameCancel$)="cancelName()"
+          />
+        </div>
+      </li>
+      }
+    </ul>
+  </div>
+</div>
+
+@if (contextMenu(); as menu) {
+<div class="slds-is-fixed" [style.left.px]="menu.x" [style.top.px]="menu.y">
+  <div class="slds-dropdown slds-dropdown_left" role="menu">
+    <ul class="slds-dropdown__list" role="menu">
+      <li class="slds-dropdown__item" role="presentation">
+        <a href="javascript:void(0);" role="menuitem" (click)="runMenuAction('add')">
+          <span class="slds-truncate"><system-utility-icon icon="new" size="x-small" addclasses="slds-m-right_x-small"/><system-label label="LBL_NEW_FOLDER"/></span>
+        </a>
+      </li>
+      @if (menu.folderId) {
+      <li class="slds-dropdown__item" role="presentation">
+        <a href="javascript:void(0);" role="menuitem" (click)="runMenuAction('rename')">
+          <span class="slds-truncate"><system-utility-icon icon="edit" size="x-small" addclasses="slds-m-right_x-small"/><system-label label="LBL_RENAME"/></span>
+        </a>
+      </li>
+      <li class="slds-has-divider_top-space" role="separator"></li>
+      <li class="slds-dropdown__item" role="presentation">
+        <a href="javascript:void(0);" role="menuitem" [attr.aria-disabled]="!menu.isDeletable" [class.slds-disabled-text]="!menu.isDeletable" (click)="runMenuAction('delete')">
+          <span class="slds-truncate"><system-utility-icon icon="delete" size="x-small" addclasses="slds-m-right_x-small"/><system-label label="LBL_DELETE"/></span>
+        </a>
+      </li>
+      }
+    </ul>
+  </div>
+</div>
+}

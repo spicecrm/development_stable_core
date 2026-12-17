@@ -1,0 +1,66 @@
+<div class="slds-p-around_small">
+    @if (isLoading()) {
+        <management-objective-stencil/>
+    } @else {
+        <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-grid_align-spread slds-border_bottom slds-p-bottom_x-small slds-m-bottom_small">
+            <div class="slds-col slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+                <span [class.slds-text-color_success]="ratedCount() == rows().length">
+                    <system-label label="LBL_RATING"/> {{ratedCount()}} / {{rows().length}}
+                </span>
+            </div>
+            <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-grid_align-end slds-m-bottom_x-small">
+                <ng-content/>
+                <div class="slds-m-left_small">
+                    @if (isEditing()) {
+                        <button class="slds-button slds-button_neutral" [disabled]="isSaving()" (click)="discard()"><system-label label="LBL_DISCARD"/></button>
+                        <button class="slds-button slds-button_brand" [disabled]="isSaving()" (click)="save()"><system-label label="LBL_SAVE"/></button>
+                    } @else if (isEditable()) {
+                        <button class="slds-button slds-button_neutral" (click)="isEditing.set(true)"><system-label label="LBL_EDIT"/></button>
+                    }
+                </div>
+            </div>
+        </div>
+        <fieldset [disabled]="isSaving()">
+            @if (isEditing()) {
+                <div class="slds-grid slds-gutters_x-small slds-p-horizontal_small slds-text-title_caps slds-show_medium">
+                    <div class="slds-col slds-size_3-of-12"><system-label label="LBL_MANAGEMENTOBJECTIVE"/></div>
+                    <div class="slds-col slds-size_2-of-12"><system-label label="LBL_TARGET_VALUE"/></div>
+                    <div class="slds-col slds-size_3-of-12"><system-label label="LBL_ACTUAL_VALUE"/></div>
+                    <div class="slds-col slds-size_3-of-12 slds-text-align_right"><system-label label="LBL_RATING"/></div>
+                    <div class="slds-col slds-size_1-of-12 slds-text-align_right"><system-label label="LBL_RESULT"/></div>
+                </div>
+            }
+            @if (isScorecard()) {
+                @for (group of perspectiveGroups(); track group.perspective.value) {
+                    <div class="slds-box slds-box_small slds-theme_shade slds-m-top_small">
+                        <management-objective-perspective-header [perspective]="group.perspective"/>
+                        @for (row of group.rows; track row.id) {
+                            <management-objective-plan-review-item [row]="row" [scale]="scale" [isEditable]="isEditing()" [isScorecard]="true" (change$)="updateRow(indexOfRow(row), $event)"/>
+                        } @empty {
+                            <div class="slds-p-around_x-small slds-text-body_small slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+                        }
+                    </div>
+                }
+            } @else {
+                @for (row of rows(); track row.id; let index = $index) {
+                    <management-objective-plan-review-item [row]="row" [scale]="scale" [isEditable]="isEditing()" (change$)="updateRow(index, $event)"/>
+                } @empty {
+                    <div class="slds-p-around_medium slds-text-align_center slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+                }
+            }
+        </fieldset>
+        <div class="slds-box slds-box_x-small slds-theme_shade slds-grid slds-grid_vertical-align-center slds-m-top_small">
+            <span class="slds-shrink-none slds-m-right_small"><system-label label="LBL_TOTAL_ACHIEVEMENT"/></span>
+            <div class="slds-col slds-progress-bar slds-progress-bar_medium">
+                <span class="slds-progress-bar__value slds-progress-bar__value_success" [style.width.%]="totalBarWidth()"></span>
+            </div>
+            <span class="slds-shrink-none slds-m-left_small slds-text-heading_small">@if (total() !== null) {{{total()}} %} @else {–}</span>
+        </div>
+        @if (finalComment()) {
+            <div class="slds-m-top_medium">
+                <div class="slds-text-title_caps"><system-label label="LBL_FINAL_COMMENT"/></div>
+                <div class="slds-text-longform slds-m-top_xx-small">{{finalComment()}}</div>
+            </div>
+        }
+    }
+</div>

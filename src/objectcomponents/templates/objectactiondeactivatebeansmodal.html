@@ -1,0 +1,43 @@
+<system-modal size="x-small">
+     <system-modal-header (close)="closeModal()">
+          <system-label label="LBL_SELECT_ACTIVE"></system-label>
+     </system-modal-header>
+     <system-modal-content margin="none">
+          <div class="slds-m-left_x-small slds-m-vertical_large">
+               <div class="slds-form-element">
+                    <div class="slds-form-element__control">
+                         @for (item of selectedItems; track item) {
+                         <system-input-radio name="module" [value]="item.id" [(ngModel)]="value">
+                              {{fieldname(item)}} @if (item.itemsaved == 'deactivated') {
+                              <div class="slds-float_right slds-m-right_small">
+                                   <system-label label="LBL_DEACTIVATED"></system-label>
+                                   <system-button-icon class="slds-m-left_small" [icon]="'check'"></system-button-icon>
+                              </div>
+                              } @if (item.itemsaved == 'error') {
+                              <div class="slds-float_right slds-m-right_small">
+                                   <system-label label="LBL_ERROR"></system-label>
+                                   <system-button-icon class="slds-m-left_small" [icon]="'close'"></system-button-icon>
+                              </div>
+                              }
+                         </system-input-radio>
+                         }
+                    </div>
+               </div>
+          </div>
+     </system-modal-content>
+     <system-modal-footer>
+          @if (!showfinish) {
+          <button class="slds-button slds-button_neutral" (click)="closeModal()">
+               <system-label label="LBL_CANCEL"></system-label>
+          </button>
+          } @if (!showfinish) {
+          <button class="slds-button slds-button_brand" (click)="select()">
+               <system-label label="LBL_EXECUTE"></system-label>
+          </button>
+          } @if (showfinish) {
+          <button class="slds-button slds-button_brand" (click)="closeModal()">
+               <system-label label="LBL_FINISH"></system-label>
+          </button>
+          }
+     </system-modal-footer>
+</system-modal>

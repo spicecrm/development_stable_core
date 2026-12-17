@@ -1,0 +1,24 @@
+<div class="slds-page-header">
+    <div class="slds-grid">
+        <div class="slds-col slds-has-flexi-truncate">
+            <div class="slds-media slds-no-space slds-grow">
+                <object-page-header-icon/>
+                <div class="slds-media__body">
+                    <p class="slds-text-title_caps slds-line-height_reset">
+                        <system-label-modulename [module]="moduleName"></system-label-modulename>
+                    </p>
+                    <div>
+                        <h1 class="slds-page-header__title slds-m-right_small slds-align-middle slds-truncate">
+                            @if (!fieldset) {
+                                {{ model.data.summary_text }}
+                            }
+                            @if (fieldset) {
+                                <object-record-fieldset-horizontal-list [fieldset]="fieldset" [system-view-provider]="{displayLabels: false}"/>
+                            }
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

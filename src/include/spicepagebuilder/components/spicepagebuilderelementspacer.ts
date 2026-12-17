@@ -1,0 +1,52 @@
+/**
+ * @module ModuleSpicePageBuilder
+ */
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, Injector, Input} from '@angular/core';
+import {DomSanitizer} from "@angular/platform-browser";
+import {SpicePageBuilderService} from "../services/spicepagebuilder.service";
+import {modal} from "../../../services/modal.service";
+import {AttributeObjectI, SpacerI} from "../interfaces/spicepagebuilder.interfaces";
+import {SpicePageBuilderElement} from "./spicepagebuilderelement";
+
+/**
+ * Parse and renders renderer container
+ */
+@Component({
+    selector: 'spice-page-builder-element-spacer',
+    templateUrl: '../templates/spicepagebuilderelementspacer.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: false
+})
+export class SpicePageBuilderElementSpacer extends SpicePageBuilderElement {
+    /**
+     * containers to be rendered
+     */
+    @Input() public declare element: SpacerI;
+    /**
+     * list of the editable attributes
+     */
+    public readonly attributesList: AttributeObjectI[][] = [
+        [
+            {name: 'height', type: 'textSuffix'},
+            {name: 'container-background-color', type: 'color'}
+        ]
+    ];
+
+    constructor(public domSanitizer: DomSanitizer,
+                public modal: modal,
+                public injector: Injector,
+                public cdRef: ChangeDetectorRef,
+                public spicePageBuilderService: SpicePageBuilderService) {
+        super(domSanitizer, modal, injector, cdRef, spicePageBuilderService);
+        this.growEditorModal = false;
+    }
+
+    /**
+     * generate body style object
+     */
+    public generateStyle() {
+        super.generateStyle([
+            'width', 'padding', 'vertical-align', 'height'
+        ]);
+    }
+}

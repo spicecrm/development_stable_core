@@ -1,0 +1,294 @@
+<?php
+/***** SPICE-HEADER-SPACEHOLDER *****/
+use SpiceCRM\includes\RESTManager;
+use SpiceCRM\modules\CampaignTasks\api\controllers\CampaignTasksController;
+use SpiceCRM\includes\Middleware\ValidationMiddleware;
+use SpiceCRM\includes\SugarObjects\SpiceConfig;
+
+/**
+ * get a Rest Manager Instance
+ */
+$RESTManager = RESTManager::getInstance();
+
+/**
+ * register the Extension
+ */
+$RESTManager->registerExtension('campaigntasks', '1.0', ['pdflimit' => SpiceConfig::getInstance()->config['mailmerge']['pdflimit']]);
+
+$routes = [
+    [
+        'method'      => 'get',
+        'route'       => '/module/CampaignTasks/{id}/items',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'getCampaignTaskItems',
+        'description' => 'get campaign tasks defined for a specific campaign',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id' => [
+                'in' => 'path',
+                'description' => '',
+                'type' => ValidationMiddleware::TYPE_GUID
+            ],
+            'offset' => [
+                'in' => 'query',
+                'type' => ValidationMiddleware::TYPE_NUMERIC,
+                'description' => 'offset for list',
+                'example' => 25,
+                'required' => false
+            ],
+            'limit' => [
+                'in' => 'query',
+                'type' => ValidationMiddleware::TYPE_NUMERIC,
+                'description' => 'limit for list',
+                'example' => 50,
+                'required' => false
+            ]
+        ]
+    ],
+    [
+        'method'      => 'get',
+        'route'       => '/module/CampaignTasks/{id}/stats',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'getCampaignTaskStats',
+        'description' => 'return stats on the campaign log for a campagntask',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id' => [
+                'in' => 'path',
+                'description' => '',
+                'type' => ValidationMiddleware::TYPE_GUID
+            ]
+        ]
+    ],
+    [
+        'method'      => 'post',
+        'route'       => '/module/CampaignTasks/{id}/activate',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'activateCampaignTask',
+        'description' => 'delete old campaign logs and activate campaign task by inserting new ones (prospect lists of type test will be ignored)',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+            ],
+        ],
+    ],[
+        'method'      => 'post',
+        'route'       => '/module/CampaignTasks/{id}/activateEventTask',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'activateEventTask',
+        'description' => 'delete old campaign logs and activate campaign task by inserting new ones (prospect lists of type test will be ignored)',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+            ],
+        ],
+    ],
+    [
+        'method'      => 'get',
+        'route'    => '/module/CampaignTasks/{id}/targetcount',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'getTargetCount',
+        'description' => 'returns the number of targets via linked target lists',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID
+            ]
+        ]
+    ],
+    [
+        'method'      => 'get',
+        'route'    => '/module/CampaignTasks/{id}/mailmerge',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'mailmergeCampaignTask',
+        'description' => 'genereate a PDF for a mailmerge campaign',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID
+            ],
+            'start'    => [
+                'in'          => 'query',
+                'description' => 'start page number',
+                'type'        => ValidationMiddleware::TYPE_NUMERIC
+            ],
+            'limit'    => [
+                'in'          => 'query',
+                'description' => 'limit pages',
+                'type'        => ValidationMiddleware::TYPE_NUMERIC
+            ]
+        ]
+    ],
+    [
+        'method'      => 'post',
+        'route'       => '/module/CampaignTasks/{id}/sendtestmail',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'sendCampaignTaskTestEmail',
+        'description' => 'send a test mail for campaign task',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+            ],
+        ],
+    ],
+    [
+        'method'      => 'post',
+        'route'       => '/module/CampaignTasks/{id}/queuemail',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'queueCampaignTaskEmail',
+        'description' => '',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+            ],
+        ],
+    ],
+    [
+        'method'      => 'get',
+        'route'       => '/module/CampaignTasks/export/reports',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'getExportReports',
+        'description' => 'get all reports based on CampaignTasks module',
+        'options'     => ['validate' => true],
+    ],
+    [
+        'method'      => 'get',
+        'route'       => '/module/CampaignTasks/{id}/targets',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'getTargets',
+        'description' => 'get all targets for a comaping task',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+            ],
+            'searchTerm'    => [
+                'in'          => 'query',
+                'description' => 'query search term',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+            ],
+            'offset'    => [
+                'in'          => 'query',
+                'description' => 'query offset',
+                'type'        => ValidationMiddleware::TYPE_NUMERIC,
+            ],
+            'limit'    => [
+                'in'          => 'query',
+                'description' => 'query limit',
+                'type'        => ValidationMiddleware::TYPE_NUMERIC,
+            ],
+            'prospectListIds'    => [
+                'in'          => 'query',
+                'description' => 'query list ids',
+                'type'        => ValidationMiddleware::TYPE_ARRAY,
+            ],
+            'status'    => [
+                'in'          => 'query',
+                'description' => 'query status filter',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+            ],
+            'modules'    => [
+                'in'          => 'query',
+                'description' => 'query modules filter',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+            ],
+            'sort'    => [
+                'in'          => 'query',
+                'description' => 'query sort field',
+                'type'        => ValidationMiddleware::TYPE_OBJECT,
+            ]
+        ]
+    ],
+    [
+        'method'      => 'post',
+        'route'       => '/module/CampaignTasks/{id}/targets/status/{status}',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'setTargetsStatus',
+        'description' => 'set targets status',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+            ],
+            'targets'    => [
+                'in'          => 'body',
+                'description' => 'targets to set status',
+                'type'        => ValidationMiddleware::TYPE_ARRAY,
+                'subtype'     => ValidationMiddleware::TYPE_GUID,
+            ],
+            'status'    => [
+                'in'          => 'path',
+                'description' => 'targets status',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+            ],
+        ]
+    ],
+    [
+        'method'      => 'post',
+        'route'       => '/module/CampaignTasks/{id}/targets/list/inclusion',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'createInclusionList',
+        'description' => 'create campaign task inclusion list',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+            ]
+        ]
+    ],
+    [
+        'method'      => 'post',
+        'route'       => '/module/CampaignTasks/{id}/deactivate',
+        'class'       => CampaignTasksController::class,
+        'function'    => 'deactivateCampaignTask',
+        'description' => 'delete old campaign logs and set activated flag to false',
+        'options'     => ['validate' => true],
+        'parameters'  => [
+            'id'    => [
+                'in'          => 'path',
+                'description' => 'Campaign Task id',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+            ],
+        ],
+    ],
+    [
+        'method' => 'delete',
+        'route' => '/module/CampaignTasks/{campaignTaskId}/delete',
+        'class' => CampaignTasksController::class,
+        'function' => 'deleteCampaignTask',
+        'description' => 'delete campaign task with its campaignlogs',
+        'options' => ['validate' => true],
+        'parameters' => [
+            'campaignTaskId' => [
+                'in' => 'path',
+                'description' => 'id of campaigntask to delete',
+                'type' => ValidationMiddleware::TYPE_GUID,
+                'example' => 'a29342d1-897b-11eb-9bff-00fffe0c4f07',
+            ]
+        ]
+    ],
+];
+
+$RESTManager->registerRoutes($routes);

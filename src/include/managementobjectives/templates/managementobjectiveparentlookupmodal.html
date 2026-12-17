@@ -1,0 +1,26 @@
+<system-modal size="small">
+    <system-modal-header (close)="close()"><system-label label="LBL_CONTRIBUTES_TO"/></system-modal-header>
+    <system-modal-content margin="none">
+        @for (group of groups(); track group.planName + group.categoryLabel) {
+            <div class="slds-p-horizontal_small slds-p-top_small slds-text-title_caps">{{group.planName}}@if (group.categoryLabel) { · {{group.categoryLabel}}}</div>
+            <ul class="slds-has-dividers_bottom-space">
+                @for (candidate of group.candidates; track candidate.id) {
+                    <li class="slds-item slds-grid slds-grid_vertical-align-center" [class.slds-theme_shade]="candidate.id == selectedId()">
+                        <button class="slds-button slds-text-align_left slds-grow" (click)="pick(candidate)">{{candidate.name}}</button>
+                        @if (candidate.target_unit) {
+                            <span class="slds-text-color_weak slds-m-left_x-small">{{candidate.target_unit}}</span>
+                        }
+                    </li>
+                }
+            </ul>
+        } @empty {
+            <div class="slds-p-around_medium slds-text-align_center slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+        }
+    </system-modal-content>
+    <system-modal-footer>
+        @if (selectedId()) {
+            <button class="slds-button slds-button_neutral" (click)="pick(null)"><system-label label="LBL_MANAGEMENTOBJECTIVES_REMOVE_PARENT"/></button>
+        }
+        <button class="slds-button slds-button_neutral" (click)="close()"><system-label label="LBL_CANCEL"/></button>
+    </system-modal-footer>
+</system-modal>

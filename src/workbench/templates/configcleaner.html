@@ -1,0 +1,58 @@
+<workbench-header titlelabel="LBL_CONFIG_DIAGNOSE" icon="choice">
+  <div class="slds-grid">
+    <div class="slds-p-horizontal_xxx-small">{{ results.total_checks }}</div>
+    <div class="slds-p-horizontal_xxx-small"><system-label label="LBL_CHECKS" /></div>
+    <div class="slds-p-horizontal_xxx-small">{{ results.total_records }}</div>
+    <div class="slds-p-horizontal_xxx-small"><system-label label="LBL_RECORD" /></div>
+  </div>
+  <workbench-header-controls>
+    <button class="slds-button slds-button_brand" (click)="diagnose('incomplete')">
+      <system-label label="LBL_INCOMPLETE_RECORDS" />
+    </button>
+  </workbench-header-controls>
+</workbench-header>
+<div system-to-bottom class="slds-p-around_small">
+  @for (check of results.checks; track check.table) {
+  <div class="slds-p-vertical_x-small">
+    <system-card class="slds-m-bottom_medium">
+      <system-card-header icon="choice" [cardtitel]="check.description">
+        <div class="slds-grid slds-grid_vertical-align-center slds-gutters_direct-xx-small">
+          <div class="slds-col">{{ check.records ? check.records.length : 0 }}</div>
+          <div class="slds-col"><system-label label="LBL_RECORDS" /></div>
+          @if (check.records && check.records.length > 0) {
+          <system-utility-icon class="slds-col" size="x-small" icon="warning" colorclass="slds-icon-text-warning" />
+          } @else {
+          <system-utility-icon class="slds-col" size="x-small" icon="success" colorclass="slds-icon-text-success" />
+          }
+        </div>
+      </system-card-header>
+      <system-card-body>
+        @if (check.records && check.records.length > 0) {
+        <div>
+          <table class="slds-table slds-table_bordered">
+            <thead>
+              <tr>
+                <th></th>
+                <th><system-label label="LBL_ID" /></th>
+                <th><system-label label="LBL_NAME" /></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (record of check.records; track record) {
+              <tr>
+                <td>
+                  <system-checkbox [disabled]="true"></system-checkbox>
+                </td>
+                <td>{{ record.id }}</td>
+                <td>{{ record.name }}</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        }
+      </system-card-body>
+    </system-card>
+  </div>
+  }
+</div>

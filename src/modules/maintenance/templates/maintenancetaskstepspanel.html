@@ -1,0 +1,44 @@
+<div class="slds-form-element slds-p-horizontal_x-small slds-p-bottom_small">
+    <span class="slds-form-element__label"><system-label label="LBL_STEPS"/></span>
+    <div class="slds-form-element__control">
+        <div class="slds-scrollable_x">
+            <table class="slds-table slds-table_bordered slds-box_border">
+                <thead>
+                    <tr class="slds-line-height_reset">
+                        <th class="slds-cell-shrink" scope="col"></th>
+                        <th class="slds-cell-shrink" scope="col">#</th>
+                        <th scope="col"><system-label label="LBL_NAME"/></th>
+                        @if (isCombined()) {
+                            <th scope="col"><system-label label="LBL_MAINTENANCE_PLAN"/></th>
+                        }
+                        <th scope="col"><system-label label="LBL_TYPE"/></th>
+                    </tr>
+                </thead>
+                <tbody cdkDropList [cdkDropListData]="steps()" [cdkDropListDisabled]="!isSortable() || isBusy()" cdkDropListLockAxis="y" (cdkDropListDropped)="onDrop($event)">
+                    @for (step of steps(); track step.id) {
+                        <tr cdkDrag [cdkDragData]="step" [cdkDragDisabled]="!isSortable() || isBusy()" class="slds-drag--preview">
+                            <td class="slds-cell-shrink">
+                                @if (isSortable()) {
+                                    <system-utility-icon class="spice-maintenance-drag-handle" cdkDragHandle icon="drag_and_drop" size="x-small"/>
+                                }
+                            </td>
+                            <td class="slds-cell-shrink slds-text-color_weak">{{step.sequence}}</td>
+                            <td>
+                                <div class="slds-truncate">{{step.name}}</div>
+                                @if (step.instructions) {
+                                    <div class="slds-truncate slds-text-body_small slds-text-color_weak">{{step.instructions}}</div>
+                                }
+                            </td>
+                            @if (isCombined()) {
+                                <td><span class="slds-badge slds-badge_lightest">{{step.maintenanceplan_name}}</span></td>
+                            }
+                            <td>{{stepTypes[step.step_type] ?? step.step_type}}</td>
+                        </tr>
+                    } @empty {
+                        <tr><td [attr.colspan]="isCombined() ? 5 : 4" class="slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

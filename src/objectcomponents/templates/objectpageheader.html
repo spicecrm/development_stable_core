@@ -1,0 +1,29 @@
+<div class="slds-page-header">
+     <div class="slds-grid">
+          <div class="slds-col slds-grow" style="min-width: 105px">
+               <div class="slds-media slds-no-space slds-grow">
+                    <object-page-header-icon />
+                    <div class="slds-media__body" style="min-width: 0">
+                         <object-page-header-quick-actions />
+                         <div class="slds-grid slds-grid_vertical-align-center" style="min-width: 0">
+                              <h1 class="slds-page-header__title slds-m-right_small slds-align-middle slds-truncate">
+                                   @if (!fieldset) { {{model.data.summary_text}} } @if (fieldset) {
+                                   <object-record-fieldset-horizontal-list [fieldset]="fieldset" [system-view-provider]="{displayLabels: false}" />
+                                   }
+                              </h1>
+                              <object-page-header-tags />
+                         </div>
+                    </div>
+               </div>
+          </div>
+          <div class="slds-m-left_x-small slds-align_absolute-center slds-shrink-none">
+               <object-workflow-button />
+               <!--object-subscription-button></object-subscription-button-->
+               <!--object-reminder-button></object-reminder-button-->
+               @if (!componentconfig.hideStatusNetwork) {
+               <object-status-network-button [onlyDropdown]="layout.screenwidth == 'small'" class="slds-m-around_xxx-small" />
+               }
+               <object-action-container [actionset]="actionSet" [onlyDropdown]="layout.screenwidth == 'small'" class="slds-m-around_xxx-small" />
+          </div>
+     </div>
+</div>

@@ -1,0 +1,30 @@
+<div class="slds-box slds-box_x-small slds-m-bottom_small">
+  <div class="slds-grid slds-grid_vertical-align-center slds-m-top_x-small slds-m-bottom_small">
+    <div class="slds-button-group slds-col_bump-right" role="group">
+      <button class="slds-button" [class.slds-button_brand]="value()?.logicaloperator != 'or'" [class.slds-button_neutral]="value()?.logicaloperator == 'or'" [disabled]="disabled()" (click)="setLogicalOperator('and')">
+        <system-label label="LBL_AND"/>
+      </button>
+      <button class="slds-button" [class.slds-button_brand]="value()?.logicaloperator == 'or'" [class.slds-button_neutral]="value()?.logicaloperator != 'or'" [disabled]="disabled()" (click)="setLogicalOperator('or')">
+        <system-label label="LBL_OR"/>
+      </button>
+    </div>
+    <button class="slds-button slds-button_neutral" [disabled]="disabled()" (click)="addCondition()">
+      <system-button-icon icon="add" position="left"/><system-label label="LBL_CONDITION"/>
+    </button>
+    <button class="slds-button slds-button_neutral" [disabled]="disabled()" (click)="addGroup()">
+      <system-button-icon icon="add" position="left"/><system-label label="LBL_ADD_GROUP"/>
+    </button>
+    @if (isNested()) {
+    <button class="slds-button slds-button_icon slds-m-left_xx-small" [disabled]="disabled()" (click)="remove$.emit()" system-title="LBL_REMOVE">
+      <system-button-icon icon="delete"/>
+    </button>
+    }
+  </div>
+  @for (item of items(); track $index) {
+  @if (item.isGroup) {
+  <administration-configurator-condition-group class="slds-show slds-m-left_small" [fields]="fields()" [isNested]="true" [disabled]="disabled()" [ngModel]="item.condition" (ngModelChange)="updateCondition($index, $event)" (remove$)="removeCondition($index)"/>
+  } @else {
+  <administration-configurator-condition-row [fields]="fields()" [disabled]="disabled()" [ngModel]="item.condition" (ngModelChange)="updateCondition($index, $event)" (remove$)="removeCondition($index)"/>
+  }
+  }
+</div>

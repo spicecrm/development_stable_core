@@ -1,0 +1,70 @@
+<div class="slds-grid">
+  @if (showRail()) {
+  <div class="spice-assistant-rail-date slds-shrink-none slds-text-align_right slds-p-right_x-small slds-p-top_small">
+    <div class="slds-text-heading_small" [class.slds-text-color_error]="item().due == 'overdue'">{{railDate().day}}</div>
+    <div class="slds-text-body_small slds-text-color_weak">{{railDate().year}}</div>
+  </div>
+  <div class="spice-assistant-rail slds-shrink-none">
+    <div class="spice-assistant-rail-dot" [class.spice-assistant-rail-dot-overdue]="item().due == 'overdue'" [class.spice-assistant-rail-dot-today]="item().due == 'today'" [class.spice-assistant-rail-dot-open]="!railDate().day"></div>
+  </div>
+  }
+  <div class="slds-col slds-p-bottom_x-small spice-assistant-rail-content">
+    <div class="spice-assistant-item slds-grid slds-grid_vertical-align-center slds-p-around_small" [class.spice-assistant-item-selected]="isSelected()" (click)="select()">
+      <div class="slds-shrink-none slds-m-right_x-small">
+        <system-icon [module]="item().module" size="medium"/>
+      </div>
+      <div class="slds-grow slds-truncate">
+        <div class="slds-grid slds-grid_vertical-align-center">
+          <div class="spice-assistant-item-title slds-grow slds-truncate">
+            @if (fieldsets().header) {
+            <object-record-fieldset-horizontal-list [fieldset]="fieldsets().header"/>
+            } @else {
+            {{item().data.summary_text}}
+            }
+          </div>
+          @if (dates().times) {
+          <div class="slds-shrink-none slds-show_medium slds-text-align_right slds-text-body_small slds-text-color_weak slds-m-left_small">
+            <ng-container [ngTemplateOutlet]="times"/>
+          </div>
+          }
+          <div class="slds-shrink-none slds-m-left_small" (click)="$event.stopPropagation()">
+            @if (actionset()) {
+            <object-action-menu buttonsize="x-small" [actionset]="actionset()" [ignoreMobileView]="true"/>
+            } @else {
+            <button type="button" class="slds-button slds-button_icon slds-button_icon-border-filled slds-button_icon-x-small" disabled>
+              <system-button-icon icon="down"/>
+            </button>
+            }
+          </div>
+        </div>
+        <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-m-top_xx-small">
+          <div class="spice-assistant-item-subline slds-text-body_small slds-text-color_weak slds-truncate">
+            @if (fieldsets().subheader) {
+            <object-record-fieldset-horizontal-list [fieldset]="fieldsets().subheader"/>
+            }
+          </div>
+          <div class="slds-truncate slds-grid slds-wrap slds-grid_vertical-align-center slds-text-body_small slds-text-color_weak slds-col_bump-left">
+            @if (dates().times) {
+            <span class="slds-hide_medium slds-m-right_small"><ng-container [ngTemplateOutlet]="times"/></span>
+            }
+            @if (fieldsets().owner) {
+            <object-record-fieldset-horizontal-list [fieldset]="fieldsets().owner"/>
+            }
+            @if (item().participants.length > 0) {
+            <span class="slds-m-left_small" [attr.title]="participantNames()">
+              <system-utility-icon icon="people" size="xx-small" class="slds-m-right_xx-small"/>{{item().participants.length}}
+        </span>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+  </div>
+</div>
+
+<ng-template #times>
+  @if (dates().duration) {
+  {{dates().duration}} ·
+  }
+  {{dates().times}}
+</ng-template>

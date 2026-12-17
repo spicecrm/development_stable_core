@@ -1,0 +1,5 @@
+@if (item.key == '#not#set#') {
+<span style="font-style: italic"><system-label label="LBL_NOT_SET"></system-label></span>
+} @if (item.key != '#not#set#') {
+<field-container [fieldname]="aggregate.fielddetails.field" fielddisplayclass="slds-truncate"></field-container>
+}

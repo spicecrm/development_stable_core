@@ -1,0 +1,135 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "cli": {
+    "analytics": false
+  },
+  "version": 1,
+  "newProjectRoot": "src",
+  "projects": {
+    "core": {
+      "root": "",
+      "sourceRoot": "src",
+      "projectType": "application",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application",
+          "options": {
+            "plugins": [
+              "tools/builders/spice-esbuild-plugins.js"
+            ],
+            "allowedCommonJsDependencies": [
+              "moment",
+              "less",
+              "ts-md5",
+              "ace-builds"
+            ],
+            "outputPath": {
+              "base": "dev",
+              "browser": ""
+            },
+            "index": "index-dev.html",
+            "browser": "src/spiceui.ts",
+            "tsConfig": "tsconfig.json",
+            "aot": true,
+            "extractLicenses": false,
+            "sourceMap": true,
+            "optimization": false,
+            "namedChunks": true,
+            "styles": [
+              {"input": "assets/css/slds1/spicecrm.css", "bundleName": "spicecrm-slds1", "inject": false},
+              {"input": "assets/css/slds2/spicecrm.css", "bundleName": "spicecrm-slds2", "inject": false},
+              "node_modules/cropperjs/dist/cropper.min.css",
+              "node_modules/croppie/croppie.css",
+              "node_modules/ckeditor5/dist/ckeditor5.css"
+            ],
+            "polyfills": [
+              "zone.js"
+            ],
+            "scripts": [
+              "node_modules/underscore/underscore-min.js",
+              "node_modules/moment/min/moment.min.js",
+              "node_modules/moment/min/locales.min.js",
+              "node_modules/moment-timezone/builds/moment-timezone-with-data.min.js",
+              "node_modules/socket.io-client/dist/socket.io.min.js",
+              "node_modules/libphonenumber-js/bundle/libphonenumber-js.min.js",
+              "node_modules/cropperjs/dist/cropper.min.js",
+              "node_modules/croppie/croppie.min.js"
+            ]
+          },
+          "configurations": {
+            "outlook": {
+              "index": "outlook-dev.html"
+            },
+            "landingpages": {
+              "index": "landingpages-dev.html"
+            },
+            "production": {
+              "index": false,
+              "outputPath": {
+                "base": "app",
+                "browser": ""
+              },
+              "fileReplacements": [
+                {
+                  "replace": "environments/environment.ts",
+                  "with": "environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "none",
+              "sourceMap": false,
+              "namedChunks": true,
+              "extractLicenses": true,
+              "statsJson": true
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server",
+          "options": {
+            "buildTarget": "core:build",
+            "port": 3333,
+            "proxyConfig": "proxy.conf.js",
+            "allowedHosts": [".trycloudflare.com"]
+          },
+          "configurations": {
+            "outlook": {
+              "buildTarget": "core:build:outlook",
+              "ssl": true
+            },
+            "landingpages": {
+              "buildTarget": "core:build:landingpages"
+            }
+          }
+        }
+      }
+    }
+},
+"schematics": {
+  "@schematics/angular:component": {
+    "type": "component",
+    "style": "css"
+  },
+  "@schematics/angular:directive": {
+    "type": "directive"
+  },
+  "@schematics/angular:service": {
+    "type": "service"
+  },
+  "@schematics/angular:guard": {
+    "typeSeparator": "."
+  },
+  "@schematics/angular:interceptor": {
+    "typeSeparator": "."
+  },
+  "@schematics/angular:module": {
+    "typeSeparator": "."
+  },
+  "@schematics/angular:pipe": {
+    "typeSeparator": "."
+  },
+  "@schematics/angular:resolver": {
+    "typeSeparator": "."
+  }
+}
+}

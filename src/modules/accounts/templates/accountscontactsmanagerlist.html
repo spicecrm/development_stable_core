@@ -1,0 +1,44 @@
+@if (!isloading && contacts?.length > 0) {
+<div #tableContainer class="slds-table_header-fixed_container" [ngStyle]="tableHeight">
+  <div class="slds-scrollable_y" style="height: 100%">
+    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_header-fixed" style="border-top: 0">
+      <thead>
+        <tr class="slds-text-title_caps">
+          @for (field of listfields; track field) {
+          <th scope="col">
+            <div class="slds-truncate slds-cell-fixed slds-grid slds-grid_vertical-align-center">
+              <field-label [fieldname]="field.field" [fieldconfig]="field.fieldconfig"></field-label>
+            </div>
+          </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (contact of contacts; track contact) {
+        <tr
+          [system-model-provider]="{module:'Contacts', data: contact}"
+          (click)="setActiveContactId(contact.id)"
+          style="cursor: pointer"
+          (mouseover)="hovered = contact.id"
+          (mouseout)="hovered = ''"
+          [ngClass]="{'slds-theme_shade': activeContactId == contact.id}"
+          [ngStyle]="{'border-bottom': hovered == contact.id ? '1px solid darkred':'', 'font-weight': activeContactId == contact.id ? '700': ''}"
+        >
+          @for (field of listfields; track field) {
+          <td>
+            <field-container [fieldname]="field.field" [fieldconfig]="field.fieldconfig" fielddisplayclass="slds-truncate"></field-container>
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+} @if (isloading) {
+<system-spinner></system-spinner>
+} @if (!isloading && contacts?.length == 0) {
+<div class="slds-text-align_center slds-p-vertical_medium">
+  <span><system-label label="LBL_NO_ENTRIES"></system-label></span>
+</div>
+}

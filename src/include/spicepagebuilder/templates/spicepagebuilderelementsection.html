@@ -1,0 +1,45 @@
+@if (!isEditMode) {
+<spice-page-builder-block-chrome [element]="section" icon="full_width_view" label="LBL_SECTION" [chipBelow]="true"
+  (edit$)="edit()" (duplicate$)="duplicate$.emit()" (save$)="saveAsCustom()" (delete$)="delete$.emit()">
+  <article [ngStyle]="style" class="spice-drop-zone-content slds-grid">
+    @for (column of section.children; track trackByFn($index, column)) {
+    <spice-page-builder-element-column [column]="column" [style.width]="column.attributes.width" class="spice-display-block slds-height_full"></spice-page-builder-element-column>
+    }
+  </article>
+</spice-page-builder-block-chrome>
+} @else {
+<div class="slds-height_full">
+  <div class="slds-size_1-of-1 slds-p-horizontal_xx-small slds-p-vertical_x-small">
+    <div class="slds-size_1-of-2">
+      <spice-page-builder-input-article [(ngModel)]="section.attributes['media-article']" (ngModelChange)="handleArticleChange($event)" (refill$)="articleService.reloadAndRefill(section.attributes['media-article'], section)" />
+    </div>
+    <spice-page-builder-element-attributes [attributesList]="mainAttributesList" [element]="section" />
+  </div>
+  @for ( column of section.children; track column; let index = $index) {
+  <h3 class=" slds-section__title slds-theme_shade">
+    <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-size_1-of-1">
+      <div>
+        <system-label label="LBL_COLUMN" />
+        &nbsp;{{index + 1}}
+      </div>
+      @if (index > 0) {
+      <button class="slds-button slds-button_icon" (click)="deleteColumn(index)">
+        <system-button-icon icon="delete" />
+      </button>
+      }
+    </div>
+  </h3>
+  <spice-page-builder-element-column [column]="column" [isEditMode]="isEditMode" />
+  }
+  <div class="slds-size_1-of-1 slds-p-around_small slds-align_absolute-center">
+    <button class="slds-button slds-button_brand" (click)="addColumn()">
+      <system-label label="LBL_ADD_COLUMN" />
+    </button>
+  </div>
+  <system-section titlelabel="LBL_STYLING" [expanded]="false">
+    <div class="slds-size_1-of-1 slds-height_full slds-p-horizontal_xx-small slds-p-vertical_x-small slds-scrollable_y">
+      <spice-page-builder-element-attributes [attributesList]="attributesList" [element]="section" />
+    </div>
+  </system-section>
+</div>
+}

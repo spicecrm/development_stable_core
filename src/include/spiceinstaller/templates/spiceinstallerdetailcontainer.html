@@ -1,0 +1,29 @@
+@for (step of spiceinstaller.steps; track step; let i = $index) {
+<div>
+  @if (step.id == 'setbackend' && spiceinstaller.selectedStep.id == 'setbackend') {
+  <div class="slds-grid slds-grid_vertical">
+    <spice-installer-set-backend [selfStep]="spiceinstaller.selectedStep"></spice-installer-set-backend>
+  </div>
+  } @if (step.id == 'systemcheck' && spiceinstaller.selectedStep.id == 'systemcheck') {
+  <div class="slds-grid slds-grid_vertical">
+    <spice-installer-systemcheck [selfStep]="spiceinstaller.selectedStep"></spice-installer-systemcheck>
+  </div>
+  } @if (step.id == 'database' && spiceinstaller.selectedStep.id == 'database') {
+  <div class="slds-grid slds-grid_vertical">
+    <spice-installer-database [selfStep]="spiceinstaller.selectedStep"></spice-installer-database>
+  </div>
+  } @if (step.id == 'fts' && spiceinstaller.selectedStep.id == 'fts') {
+  <div class="slds-grid slds-grid_vertical">
+    <spice-installer-fts [selfStep]="spiceinstaller.selectedStep"></spice-installer-fts>
+  </div>
+  } @if (step.id == 'preferences' && spiceinstaller.selectedStep.id == 'preferences') {
+  <div class="slds-grid slds-grid_vertical">
+    <spice-installer-set-preferences [selfStep]="spiceinstaller.selectedStep"></spice-installer-set-preferences>
+  </div>
+  } @if (step.id == 'review' && spiceinstaller.selectedStep.id == 'review') {
+  <div class="slds-grid slds-grid_vertical">
+    <spice-installer-review [selfStep]="spiceinstaller.selectedStep"></spice-installer-review>
+  </div>
+  }
+</div>
+}

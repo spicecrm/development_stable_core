@@ -1,0 +1,99 @@
+<system-modal size="small">
+  <system-modal-header-empty (close)="close()"></system-modal-header-empty>
+  <system-modal-content>
+    <div class="slds-form-element">
+      <label class="slds-form-element__label">
+        <abbr class="slds-required">*</abbr>
+        <system-label label="LBL_RIGHT_SIDE" />
+      </label>
+      <div class="slds-form-element__control">
+        <system-select [disabled]="isReadonly" [(ngModel)]="lhsRelatedId" [idOnly]="true">
+          @for (ri of relatedIds; track ri.id) {
+          <system-select-option [value]="ri.id" [display]="ri.name"/>
+          }
+        </system-select>
+      </div>
+    </div>
+    <div class="slds-form-element">
+      <label class="slds-form-element__label">
+        <abbr class="slds-required">*</abbr>
+        <system-label label="LBL_RHS_SYSDICTIONARYITEM"></system-label>
+      </label>
+      <div class="slds-form-element__control">
+        <system-select [disabled]="isReadonly || !_lhsRelatedId" [(ngModel)]="lhs_sysdictionaryitem_id" [idOnly]="true">
+          @for (item of lhs_items; track item.id) {
+          <system-select-option [value]="item.id" [display]="item.name"/>
+          }
+        </system-select>
+      </div>
+    </div>
+    <div class="slds-form-element__control slds-p-around_xx-small">
+      <label class="slds-form-element__label">
+        <abbr class="slds-required">*</abbr>
+        <system-label label="LBL_SCOPE" />
+      </label>
+      <div class="slds-select_container">
+        <select [disabled]="isReadonly || relationshipscope=='c'" class="slds-select" [(ngModel)]="scope">
+          @if (dictionarymanager.changescope == 'all') {
+          <option value="g">
+            <system-label label="LBL_GLOBAL"></system-label>
+          </option>
+          }
+          <option value="c">
+            <system-label label="LBL_CUSTOM"></system-label>
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="slds-form-element__control slds-p-around_xx-small">
+      <label class="slds-form-element__label"><system-label label="LBL_RELATIONSHIP_NAME" /></label>
+      <system-input-text [disabled]="isReadonly" [(ngModel)]="relationship_name" />
+    </div>
+    <div class="slds-grid">
+      <div class="slds-form-element__control slds-p-around_xx-small slds-grow">
+        <label class="slds-form-element__label"><system-label label="LBL_RHS_LINKNAME" /></label>
+        <system-input-text [disabled]="isReadonly" [(ngModel)]="rhs_link_name" />
+      </div>
+      <div class="slds-form-element__control slds-p-around_xx-small slds-grow">
+        <label class="slds-form-element__label"><system-label label="LBL_RHS_LINKLABEL" /></label>
+        <system-input-label [disabled]="isReadonly" [(ngModel)]="rhs_link_label" />
+      </div>
+    </div>
+    <div class="slds-grid slds-p-vertical_xx-small">
+      <div class="slds-form-element__control slds-p-around_xx-small slds-size_1-of-2">
+        <system-checkbox [disabled]="isReadonly" [(ngModel)]="rhs_duplicatemerge" [asinteger]="true"><system-label label="LBL_RHS_DUPLICATEMERGE"></system-label></system-checkbox>
+      </div>
+    </div>
+    <div class="slds-form-element__control slds-p-around_xx-small">
+      <label class="slds-form-element__label"><system-label label="LBL_PACKAGE" /></label>
+      <system-input-package [disabled]="isReadonly" [(ngModel)]="package" />
+    </div>
+    <div class="slds-form-element__control slds-p-around_xx-small">
+      <label class="slds-form-element__label"><system-label label="LBL_VERSION" /></label>
+      <system-input-version [disabled]="isReadonly" [(ngModel)]="version" />
+    </div>
+    @if (fieldMappings.length > 0) {
+    <div class="slds-p-around_xx-small">
+      <label class="slds-form-element__label"><system-label label="LBL_JOIN_TABLE_ROLE_FIELDS_MAPPING" /></label>
+      @for (mapping of fieldMappings; track mapping.itemId) {
+      <div class="slds-grid slds-grid_vertical-align-center slds-p-vertical_xxx-small">
+        <div class="slds-size_1-of-2 slds-truncate slds-p-right_xx-small" [title]="mapping.itemName">{{mapping.itemName}}</div>
+        <div class="slds-size_1-of-2">
+          <input class="slds-input" [disabled]="isReadonly" [(ngModel)]="mapping.fieldName"/>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </system-modal-content>
+  <system-modal-footer>
+    <button class="slds-button slds-button_neutral" (click)="close()">
+      <system-label label="LBL_CLOSE" />
+    </button>
+    @if (!isReadonly) {
+    <button class="slds-button slds-button_brand" [disabled]="!lhs_sysdictionaryitem_id" (click)="save()">
+      <system-label [label]="editedPolymorph ? 'LBL_SAVE' : 'LBL_ADD'" />
+    </button>
+    }
+  </system-modal-footer>
+</system-modal>

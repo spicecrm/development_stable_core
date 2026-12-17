@@ -1,0 +1,25 @@
+<div class="slds-dropdown_fluid" role="listbox">
+  @if (loading) {
+  <div class="slds-p-around_small slds-align_absolute-center">
+    <system-spinner></system-spinner>
+  </div>
+  } @for (lvl of levels; track lvl; let i = $index) {
+  <div class="slds-col slds-size_1-of-{{maxlevels}}" [ngClass]="{'slds-border_right': i < maxlevels -1}">
+    @for (cat of lvl; track cat) {
+    <div [ngClass]="{'slds-theme_shade': isCategorySelected(cat)}">
+      <div class="slds-grid slds-grid_vertical-align-center slds-p-around_xx-small" (mouseenter)="select(cat)">
+        @if (cat.selectable == 0 && cat.childs) {
+        <span class="slds-truncate" style="cursor: default"><system-label [label]="cat.name"></system-label></span>
+        } @if (cat.selectable == 1 || !cat.childs) {
+        <span (click)="choose(cat)" class="slds-truncate" style="cursor: pointer; text-decoration: underline"><system-label [label]="cat.name"></system-label></span>
+        } @if (cat.favorite == 1) {
+        <system-utility-icon class="slds-m-left_small" [icon]="'favorite'" [size]="'xx-small'"></system-utility-icon>
+        } @if (cat.childs) {
+        <system-utility-icon class="slds-col_bump-left" [icon]="'chevronright'" [size]="'xx-small'"></system-utility-icon>
+        }
+      </div>
+    </div>
+    }
+  </div>
+  }
+</div>

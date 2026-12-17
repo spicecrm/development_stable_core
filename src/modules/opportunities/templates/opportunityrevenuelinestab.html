@@ -1,0 +1,11 @@
+<system-collapsable-tab tabtitle="LBL_OPPORTUNITYREVENUELINES">
+  @if (canSplit) {
+  <div>
+    <opportunity-revenue-lines></opportunity-revenue-lines>
+  </div>
+  } @else {
+  <div class="slds-p-around_small slds-align_absolute-center">
+    <system-label label="MSG_ENTERDATEANDAMOUNT"></system-label>
+  </div>
+  }
+</system-collapsable-tab>

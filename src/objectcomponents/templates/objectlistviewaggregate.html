@@ -1,0 +1,87 @@
+<div class="slds-filters__item slds-p-horizontal_small slds-p-vertical_xx-small" (mouseenter)="hovered = true" (mouseleave)="hovered = false">
+     <div class="slds-p-vertical_xx-small slds-grid slds-grid_vertical-align-center">
+          <system-utility-icon class="slds-m-right_xx-small" [icon]="collapsed? 'down' : 'up'" size="x-small" (click)="toggleCollapsed()"></system-utility-icon>
+          <div class="slds-grid" (click)="toggleCollapsed()">
+               <ul class="slds-list_horizontal slds-has-dividers_right">
+                    @for (aggregateNameItem of aggregateNameItems; track aggregateNameItem) {
+                    <li class="slds-item">{{ aggregateNameItem }}</li>
+                    }
+               </ul>
+               @if (collapsed && checkdCount > 0) {
+               <div class="slds-p-left_xx-small">
+                    ({{ checkdCount }}
+                    <system-label label="LBL_SELECTED"></system-label>
+                    )
+               </div>
+               }
+          </div>
+          <div class="slds-grid slds-grid_vertical-align-center slds-col_bump-left">
+               @if (hasMetrics && !collapsed) {
+               <system-utility-icon class="slds-m-horizontal_xxx-small" icon="metrics" [colorclass]="showMetrics? 'slds-icon-text-success' : 'slds-icon-text-light'" size="x-small" (click)="toggleMetrics()"></system-utility-icon>
+               } @if (!collapsed) {
+               <system-utility-icon class="slds-m-horizontal_xxx-small" style="transition: opacity 0.5s ease" [icon]="chartToggleIcon" [style.opacity]="hoverIconOpacity" [style.pointer-events]="hoverIconPointerEvents" size="xx-small" (click)="toggleChart()" (contextmenu)="toggleChartTypes($event)"></system-utility-icon>
+               }
+               <system-utility-icon class="slds-m-left_xxx-small" [class.slds-is-disabled]="!hasSelection" style="transition: opacity 0.5s ease" icon="clear" system-title="LBL_RESET" [style.opacity]="hoverIconOpacity" [style.pointer-events]="hoverIconPointerEvents" [colorclass]="clearIconColor" size="xx-small" (click)="clearAggregate()"></system-utility-icon>
+          </div>
+     </div>
+     @if (!collapsed) { @if (showMetrics) {
+     <div class="slds-grid slds-grid_vertical slds-border_bottom slds-m-bottom_xx-small">
+          <system-input-radio [name]="aggregateID+'metric'" value="doc_count" [(ngModel)]="metric">
+               <system-label label="LBL_COUNT" />
+          </system-input-radio>
+          @for (m of getMetrics(); track m) {
+          <system-input-radio [name]="aggregateID+'metric'" [value]="'metric_'+m.function+'_'+m.field" [(ngModel)]="metric">
+               <system-label [label]="'LBL_METRIC_'+m.function.toUpperCase()" />
+               &nbsp;
+               <system-label-fieldname [module]="m.module" [field]="m.field" />
+          </system-input-radio>
+          }
+     </div>
+     } @if (showChartTypes) {
+     <div class="slds-grid slds-grid_vertical slds-border_bottom slds-m-bottom_xx-small">
+          @for (ct of chartTypes; track ct) {
+          <system-input-radio [name]="aggregateID+'charttype'" [value]="ct" [(ngModel)]="chartType">{{ ct }}</system-input-radio>
+          }
+     </div>
+     } @if (showChart) {
+     <object-listview-aggregate-chart [aggregate]="aggregate" [metric]="metric" [chartType]="chartType" [loading]="modellist.isLoading"></object-listview-aggregate-chart>
+     } @else if (modellist.isLoading) {
+     @for (width of stencilRowWidths; track $index) {
+     <div class="slds-grid slds-grid_vertical-align-center slds-p-vertical_xx-small">
+          <div class="slds-size_1-of-12 slds-truncate slds-m-right_x-small"><system-stencil/></div>
+          <div class="slds-truncate" [ngClass]="width"><system-stencil/></div>
+          <div class="slds-size_1-of-12 slds-truncate slds-col_bump-left"><system-stencil/></div>
+     </div>
+     }
+     } @else {
+     <div class="spice-animate-fade-enter">
+     @for (bucketItem of aggregateBuckets; track bucketItem) {
+     <div class="slds-form-element">
+          <object-listview-aggregate-item [metric]="metric" [bucketitem]="bucketItem" [aggregate]="aggregate" class="slds-form-element__control"></object-listview-aggregate-item>
+     </div>
+     } @if (aggregateBucketCount > aggregateDefaultItems || otherDocCount > 0) {
+     <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-p-top_xx-small">
+          <div>
+               @if (aggregateBucketCount > aggregateDefaultItems) {
+               <a class="slds-text-body_small" href="javascript:void(0);" (click)="showall = !showall">
+                    <system-label [label]="showall ? 'LBL_LESS': 'LBL_MORE'"></system-label>
+                    @if (!showall) {
+                    <span>(+{{ aggregateBucketCount - 5 }})</span>
+                    }
+               </a>
+               }
+          </div>
+          <div>
+               @if (otherDocCount > 0) {
+               <p class="slds-text-body_small slds-text-color_weak">
+                    {{ otherDocCount }}
+                    <system-label label="LBL_ARE_NOT_INCLUDED"></system-label>
+                    ...
+               </p>
+               }
+          </div>
+     </div>
+     }
+     </div>
+     } }
+</div>

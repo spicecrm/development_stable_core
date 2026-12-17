@@ -1,0 +1,15 @@
+<div class="slds-form-element slds-size_1-of-1">
+  <div class="slds-form-element__control">
+    @if (!hasFocus) {
+    <input type="text" class="slds-input" [(ngModel)]="emailAddressText" [style.text-decoration]="emailAddress.invalid_email == '1' ? 'line-through' : 'initial'" (blur)="emitChanges()" />
+    } @else {
+    <input type="text" class="slds-input" [(ngModel)]="emailAddressText" [style.text-decoration]="emailAddress.invalid_email == '1' ? 'line-through' : 'initial'" (blur)="emitChanges()" system-autofocus />
+    }
+  </div>
+  @if (!validInput) {
+  <div class="slds-form-element__help">
+    <system-utility-icon icon="warning" size="xx-small" colorclass="slds-icon-text-warning" />
+    <system-label label="LBL_INPUT_INVALID" />
+  </div>
+  }
+</div>

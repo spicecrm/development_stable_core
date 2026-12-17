@@ -1,0 +1,79 @@
+<div #sheetContainer class="slds-grid slds-grid_vertical" style="height: 100%; width: 100%">
+  <div class="slds-grid slds-border_bottom">
+    <div class="slds-align_absolute-center slds-m-around_none slds-p-vertical_x-small slds-text-align_center" [style.width.px]="calendar.sheetTimeWidth">{{offset}}</div>
+    <div class="slds-border_right slds-grow">
+      <div class="slds-grid">
+        @for (sheetDay of sheetDays; track trackByIndexFn($index, sheetDay)) {
+        <div class="slds-border_left" style="width: calc(100% / 3)">
+          <div class="slds-p-vertical_xx-small slds-border_bottom" [ngClass]="dayTextContainerClass" [style.color]="sheetDay.color">
+            <div class="slds-p-left_x-small slds-truncate" [ngClass]="dayTextClass">{{calendar.weekdayShort(sheetDay.day- calendar.weekStartDay)}}</div>
+            <div class="slds-p-left_x-small slds-truncate" [ngClass]="dateTextClass">
+              <a href="javascript:void(0);" class="slds-text-link_reset" (click)="gotoDay(sheetDay.date)">{{sheetDay.dateTextDayNumber}}</a>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      <div class="slds-is-relative">
+        @for (event of ownerMultiEvents; track trackByItemFn($index, event)) {
+        <calendar-sheet-event [event]="event" [ngStyle]="event.style" class="spice-calendar-event"></calendar-sheet-event>
+        } @for (event of userMultiEvents; track trackByItemFn($index, event)) {
+        <calendar-sheet-event [event]="event" [ngStyle]="event.style" class="spice-calendar-event"></calendar-sheet-event>
+        } @for (event of groupwareMultiEvents; track trackByItemFn($index, event)) { @if (event.type == 'google') {
+        <calendar-sheet-google-event [event]="event" [ngStyle]="event.style" class="spice-calendar-event"></calendar-sheet-google-event>
+        } @if (event.type == 'microsoft') {
+        <calendar-sheet-microsoft-event [event]="event" [ngStyle]="event.style" class="spice-calendar-event"></calendar-sheet-microsoft-event>
+        } }
+      </div>
+      <div class="slds-grid" style="box-shadow: 0 2px var(--color-grey-7)">
+        @for (sheetDay of sheetDays; track trackByIndexFn($index, sheetDay)) {
+        <div style="width: calc(100% / 3)" [style.min-height.px]="calendar.multiEventHeight" class="slds-border_left">
+          @for (event of sheetDay.events; track trackByItemFn($index, event)) {
+          <div [style.height.px]="calendar.multiEventHeight"></div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+    <div #scrollContainer aria-hidden="true" class="spice-scrollbar slds-scrollable_y" style="overflow: scroll; visibility: hidden; flex: none"></div>
+  </div>
+  <div class="slds-scrollable spice-scrollbar slds-is-relative slds-grow calendar-event-drag-boundary" style="overflow-y: scroll">
+    @for (sheetHour of sheetHours; track trackByIndexFn(index, sheetHour); let index = $index) {
+    <div class="slds-grid">
+      <div [style.width.px]="calendar.sheetTimeWidth">
+        <div class="slds-text-align_center slds-border_bottom" [style.height.px]="calendar.sheetHourHeight">{{sheetHour}}:00</div>
+      </div>
+      <div class="slds-border_left slds-border_bottom slds-grow slds-grid" [style.height.px]="calendar.sheetHourHeight">
+        @for (sheetDay of sheetDays; track trackByIndexFn($index, sheetDay)) {
+        <div class="slds-border_right" style="width: calc(100% / 3)">
+          <div style="height: 50%" class="slds-grid slds-grid_vertical">
+            <calendar-sheet-drop-target [day]="sheetDay" [hour]="sheetHour" [hourPart]="0" class="spice-calendar-drop-target"></calendar-sheet-drop-target>
+            <calendar-sheet-drop-target [day]="sheetDay" [hour]="sheetHour" [hourPart]="1" class="spice-calendar-drop-target"></calendar-sheet-drop-target>
+          </div>
+          <div class="slds-border_top slds-grid slds-grid_vertical" style="height: 50%">
+            <calendar-sheet-drop-target [day]="sheetDay" [hour]="sheetHour" [hourPart]="2" class="spice-calendar-drop-target"></calendar-sheet-drop-target>
+            <calendar-sheet-drop-target [day]="sheetDay" [hour]="sheetHour" [hourPart]="3" class="spice-calendar-drop-target"></calendar-sheet-drop-target>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    } @for (event of ownerEvents; track trackByItemFn($index, event)) {
+    <calendar-sheet-event [event]="event" [ngStyle]="event.style" (eventChange)="setSingleEventsStyle()" (eventDrop)="onEventDrop($event)" class="spice-calendar-event"></calendar-sheet-event>
+    @if (nextDaySingleEvents.ownerEvents[event.id]) {
+    <calendar-sheet-event [event]="event" [ngStyle]="nextDaySingleEvents.ownerEvents[event.id].style" (eventChange)="setSingleEventsStyle()" (eventDrop)="onEventDrop($event)" class="spice-calendar-event"></calendar-sheet-event>
+    } } @for (event of userEvents; track trackByItemFn($index, event)) {
+    <calendar-sheet-event [event]="event" [ngStyle]="event.style" (eventChange)="setSingleEventsStyle()" (eventDrop)="onEventDrop($event)" class="spice-calendar-event"></calendar-sheet-event>
+    @if (nextDaySingleEvents.userEvents[event.id]) {
+    <calendar-sheet-event [event]="event" [ngStyle]="nextDaySingleEvents.userEvents[event.id].style" (eventChange)="setSingleEventsStyle()" (eventDrop)="onEventDrop($event)" class="spice-calendar-event"></calendar-sheet-event>
+    } } @for (event of groupwareEvents; track trackByItemFn($index, event)) { @if (event.type == 'google') {
+    <calendar-sheet-google-event [event]="event" [ngStyle]="event.style" class="spice-calendar-event"></calendar-sheet-google-event>
+    } @if (nextDaySingleEvents.groupwareEvents[event.id] && event.type == 'google') {
+    <calendar-sheet-google-event [event]="event" [ngStyle]="nextDaySingleEvents.groupwareEvents[event.id].style" class="spice-calendar-event"></calendar-sheet-google-event>
+    } @if (event.type == 'microsoft') {
+    <calendar-sheet-microsoft-event [event]="event" [ngStyle]="event.style" class="spice-calendar-event"></calendar-sheet-microsoft-event>
+    } @if (nextDaySingleEvents.groupwareEvents[event.id] && event.type == 'microsoft') {
+    <calendar-sheet-microsoft-event [event]="event" [ngStyle]="nextDaySingleEvents.groupwareEvents[event.id].style" class="spice-calendar-event"></calendar-sheet-microsoft-event>
+    } }
+  </div>
+</div>

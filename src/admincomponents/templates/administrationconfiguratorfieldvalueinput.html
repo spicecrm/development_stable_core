@@ -1,0 +1,18 @@
+@switch (valueInput().kind) {
+@case ('select') {
+<system-select [idOnly]="true" [disabled]="disabled()" [ngModel]="value()" (ngModelChange)="setValue($event)">
+  @for (option of valueInput().options; track option.value) {
+  <system-select-option [value]="option.value" [display]="option.display"/>
+  }
+</system-select>
+}
+@case ('checkbox') {
+<system-checkbox [disabled]="disabled()" [ngModel]="!!value()" (ngModelChange)="setValue($event)"/>
+}
+@case ('number') {
+<system-input-number [disabled]="disabled()" [asNumber]="true" [ngModel]="value()" (ngModelChange)="setValue($event)"/>
+}
+@default {
+<input #input class="slds-input" [disabled]="disabled()" [ngModel]="value()" (ngModelChange)="setValue($event)"/>
+}
+}

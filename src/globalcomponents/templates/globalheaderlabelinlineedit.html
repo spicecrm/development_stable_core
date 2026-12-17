@@ -1,0 +1,5 @@
+@if (session.isAdmin) {
+<button [class.slds-is-selected]="language.inlineEditEnabled" (click)="toggleEnabled()" system-title="LBL_ENABLE_INLINE_EDIT" class="slds-button slds-button_icon slds-button_icon slds-button_icon-small">
+  <system-button-icon icon="text" [addclasses]="'slds-button_icon-xx-small ' + (!language.inlineEditEnabled ? 'slds-text-color_inverse-weak' : 'slds-text-color_success')"></system-button-icon>
+</button>
+}

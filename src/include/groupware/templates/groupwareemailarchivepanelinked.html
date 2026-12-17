@@ -1,0 +1,38 @@
+@if (beans.length > 0) {
+<div system-to-bottom>
+  <h2
+    class="slds-p-vertical_xx-small slds-p-around_x-small slds-theme_shade"
+  >
+    <system-label label="LBL_LINKED_TO_CRM"></system-label>
+  </h2>
+  <div class="slds-p-around_x-small">
+    @for (bean of beans; track bean) {
+    <groupware-pane-bean
+      [bean]="bean"
+      [system-model-provider]="{module: bean.module, id: bean.id, data: bean.data}"
+    ></groupware-pane-bean>
+    }
+  </div>
+  @if (attachments.length > 0) {
+  <h2
+    class="slds-p-vertical_xx-small slds-p-around_x-small slds-theme_shade"
+  >
+    <system-label label="LBL_ATTACHMENTS"></system-label>
+  </h2>
+  <div class="slds-p-around_x-small">
+    @for (attachment of attachments; track attachment) {
+    <groupware-email-archive-pane-attachment
+      [attachment]="attachment"
+    ></groupware-email-archive-pane-attachment>
+    }
+  </div>
+  }
+</div>
+} @if (beans.length == 0) {
+<div
+  class="slds-p-around_medium slds-align_absolute-center"
+  system-to-bottom-noscroll
+>
+  <system-label label="MSG_NO_RECORDS_SELECTED"></system-label>
+</div>
+}

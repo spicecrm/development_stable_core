@@ -1,0 +1,12 @@
+<object-related-card [componentconfig]="componentconfig">
+  @if (aclAccess) {
+  <div class="slds-border_top">
+    <spice-timestream-embedded
+      [items]="relatedmodels.items"
+      [module]="relatedmodels.relatedModule"
+    ></spice-timestream-embedded>
+  </div>
+  } @else {
+  <system-illustration-no-access></system-illustration-no-access>
+  }
+</object-related-card>

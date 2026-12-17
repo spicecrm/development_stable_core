@@ -1,0 +1,63 @@
+<!--
+SpiceUI 2021.01.001
+
+Copyright (c) 2016-present, SpiceCRM Flexco - All rights reserved.
+Redistribution and use in source and binary forms, without modification, are permitted provided that the following conditions are met:
+- Redistributions of source code must retain this copyright and license notice, this list of conditions and the following disclaimer.
+- Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+- If used the SpiceCRM Logo needs to be displayed in the upper left corner of the screen in a minimum dimension of 31x31 pixels and be clearly visible, the icon needs to provide a link to http://www.spicecrm.io
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+-->
+<div class="slds-grid" [ngClass]="itemside">
+     @if (!side) {
+     <div style="width: 70px" class="slds-align_absolute-center slds-m-horizontal_none">
+          <p>{{date}}</p>
+     </div>
+     } @if (!side) {
+     <div class="objecttimeline-item-nubbin-right slds-align_absolute-center"></div>
+     }
+     <section class="objecttimeline-item slds-m-vertical_medium slds-height_full" (click)="timeline.setRecord(record)">
+          <div class="slds-popover__body slds-grid" [ngClass]="{'slds-grid_align-spread': side}" style="height: 90px">
+               <div style="width: 32px" class="slds-grid slds-grid_vertical slds-grid_vertical-align-center">
+                    <div style="width: 32px" class="slds-m-horizontal_xx-small">
+                         <system-icon icon="record_update"></system-icon>
+                    </div>
+                    @if (timeline.smartFontSize) {
+                    <div class="slds-height_full slds-align_absolute-center">
+                         <button (click)="openModal()" class="slds-button slds-button_icon-border-filled slds-p-horizontal_medium slds-button_icon slds-button_icon-small">
+                              <system-button-icon icon="search"></system-button-icon>
+                         </button>
+                    </div>
+                    }
+               </div>
+               <div class="slds-grid slds-grid_align-spread" style="width: calc(100% - 32px)">
+                    <div class="slds-grid_vertical slds-size_1-of-1 slds-p-left_small">
+                         <div class="slds-grid slds-grid_align-spread slds-size_1-of-1" style="min-height: 32px">
+                              <header class="slds-popover__header slds-p-around_none" style="border: 0">
+                                   <h2 [ngClass]="{'slds-text-heading_medium': !timeline.smartFontSize, 'slds-text-heading_small': timeline.smartFontSize}">
+                                        <span system-model-popover [module]="'Users'" [id]="record.created_by">{{user_name}}</span>
+                                        - {{fieldCount}}
+                                   </h2>
+                              </header>
+                              @if (!timeline.smartFontSize) {
+                              <button (click)="openModal()" class="slds-button slds-button_icon-border-filled slds-p-horizontal_medium slds-button_icon slds-button_icon-small">
+                                   <system-button-icon icon="search"></system-button-icon>
+                              </button>
+                              }
+                         </div>
+                         <div class="slds-truncate slds-p-top_xxx-small" style="width: calc(100% - 12px)">
+                              <span>{{description}}</span>
+                         </div>
+                    </div>
+               </div>
+          </div>
+     </section>
+     @if (side) {
+     <div class="objecttimeline-item-nubbin-left slds-align_absolute-center"></div>
+     } @if (side) {
+     <div style="width: 70px" class="slds-align_absolute-center slds-m-horizontal_none">
+          <p>{{date}}</p>
+     </div>
+     }
+</div>

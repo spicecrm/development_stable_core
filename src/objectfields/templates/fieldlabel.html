@@ -1,0 +1,14 @@
+<div class="slds-grid slds-grid_vertical-align-center" [class.slds-grid_align-end]="alignment == 'right'" (contextmenu)="showContext($event)">
+  <label class="slds-truncate" style="min-width: 0" [ngClass]="displayClasses">
+    @if (stati.required && isEditMode()) {
+    <abbr class="slds-required">*</abbr>
+    } @if (!fieldconfig.label) {
+    <system-label-fieldname [field]="fieldname" [fieldconfig]="fieldconfig" [module]="model.module" [length]="view.labels"></system-label-fieldname>
+    } @if (fieldconfig.label) {
+    <system-label [label]="fieldconfig.label" [length]="view.labels"></system-label>
+    }
+  </label>
+  @if (helpText) {
+  <system-icon-help-text [helpText]="helpText" class="slds-shrink-none slds-m-left_xx-small"></system-icon-help-text>
+  }
+</div>

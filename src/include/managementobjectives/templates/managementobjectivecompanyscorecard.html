@@ -1,0 +1,36 @@
+<div class="slds-p-around_small">
+    @if (isLoading()) {
+        <management-objective-stencil/>
+    } @else if (plans().length == 0) {
+        <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-border_bottom slds-p-bottom_x-small slds-m-bottom_small">
+            <span class="slds-text-color_weak">0 <system-label label="LBL_MANAGEMENTOBJECTIVES"/></span>
+            @if (canCreate()) {
+                <button class="slds-button slds-button_neutral" [disabled]="isCreating()" (click)="createPlan()"><system-label label="LBL_EDIT"/></button>
+            }
+        </div>
+        @for (perspective of perspectives(); track perspective.value) {
+            <div class="slds-box slds-box_small slds-theme_shade slds-m-top_small">
+                <management-objective-perspective-header [perspective]="perspective"/>
+                <div class="slds-p-around_x-small slds-text-body_small slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+            </div>
+        }
+    } @else {
+        <div class="slds-grid slds-grid_vertical-align-center slds-p-horizontal_small">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                <div class="slds-select_container">
+                    <select class="slds-select" [ngModel]="selectedPlanId()" (ngModelChange)="selectedPlanId.set($event)">
+                        @for (plan of plans(); track plan.id) {
+                            <option [value]="plan.id">{{plan.name}}</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <a class="slds-button slds-button_icon slds-m-left_x-small" [href]="selectedPlanLink()" system-title="LBL_OPEN">
+                <system-button-icon icon="new_window"/>
+            </a>
+        </div>
+        @if (selectedPlan(); as plan) {
+            <management-objective-plan-set-panel [planId]="plan.id" [planStatus]="plan.plan_status" [isEditingOnLoad]="plan.id == createdPlanId()"/>
+        }
+    }
+</div>

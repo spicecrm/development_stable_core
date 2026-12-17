@@ -1,0 +1,7 @@
+<th class="slds-cell-shrink" scope="col"></th>
+@for (fieldsetfield of fieldsetfields; track fieldsetfield) {
+<th class="" scope="col">
+  <field-label [fieldname]="fieldsetfield.field" [fieldconfig]="fieldsetfield.fieldconfig"></field-label>
+</th>
+}
+<th class="slds-cell-shrink" scope="col"></th>

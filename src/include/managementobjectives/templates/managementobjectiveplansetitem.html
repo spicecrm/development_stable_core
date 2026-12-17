@@ -1,0 +1,99 @@
+@if (!isEditable()) {
+    <div class="slds-box slds-box_x-small slds-m-top_x-small slds-theme_default">
+        <div class="slds-grid slds-grid_vertical-align-center">
+            @if (isSortable()) {
+                <div class="slds-m-right_x-small" cdkDragHandle><system-utility-icon icon="drag_and_drop" size="x-small"/></div>
+            }
+            <div class="slds-col slds-grow slds-text-heading_small slds-truncate">{{row().name}}</div>
+            <div class="slds-shrink-none slds-p-left_medium slds-text-heading_small">
+                <span class="slds-text-color_weak">{{typeLabel()}}</span>
+                <span class="slds-text-color_weak slds-p-horizontal_xx-small">·</span>
+                <span>{{targetDisplay()}}</span>
+            </div>
+            @if (!isScorecard()) {
+                <div class="slds-shrink-none slds-p-left_medium">
+                    <span class="slds-badge"><system-label label="LBL_WEIGHT"/><span class="slds-m-left_xx-small">{{row().weight}} %</span></span>
+                </div>
+            }
+        </div>
+        @if (row().description) {
+            <div class="slds-text-body_regular slds-m-top_xx-small slds-line-clamp_small">{{row().description}}</div>
+        }
+        @if (isParentPickable() && row().parent_id) {
+            <div class="slds-grid slds-grid_vertical-align-center slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                <span class="slds-m-right_xx-small"><system-utility-icon icon="target" size="xx-small"/></span>
+                <span class="slds-truncate"><system-label label="LBL_CONTRIBUTES_TO"/>: {{row().parent_name}}</span>
+            </div>
+        }
+    </div>
+} @else {
+    <div class="slds-box slds-box_x-small slds-m-top_x-small">
+        <div class="slds-grid slds-grid_vertical-align-center">
+            <div class="slds-col slds-grid slds-wrap slds-gutters_x-small slds-grid_vertical-align-center">
+                <div class="slds-col slds-size_1-of-1" [class.slds-medium-size_5-of-12]="!isScorecard()" [class.slds-medium-size_6-of-12]="isScorecard()">
+                    <div class="slds-grid slds-grid_vertical-align-center">
+                        <div class="slds-m-right_x-small" cdkDragHandle><system-utility-icon icon="drag_and_drop" size="x-small"/></div>
+                        <div class="slds-col"><system-input-text [ngModel]="row().name" (ngModelChange)="setField('name', $event)"/></div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_2-of-12 slds-m-top_xx-small slds-medium-m-top_none">
+                    <system-input-enum module="ManagementObjectives" field="objective_type" [ngModel]="row().objective_type" (ngModelChange)="setField('objective_type', $event)"/>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_4-of-12 slds-m-top_xx-small slds-medium-m-top_none">
+                    @if (isQuantity()) {
+                        <div class="slds-grid slds-gutters_xxx-small">
+                            <div class="slds-col slds-size_1-of-3">
+                                @if (isInherited()) {
+                                    <span class="slds-p-top_xx-small slds-show">{{directionSign()}}</span>
+                                } @else {
+                                    <system-input-enum module="ManagementObjectives" field="target_direction" [ngModel]="row().target_direction" (ngModelChange)="setField('target_direction', $event)"/>
+                                }
+                            </div>
+                            <div class="slds-col slds-size_1-of-4">
+                                <system-input-number [asNumber]="true" [precision]="2" [ngModel]="row().target_value" (ngModelChange)="setField('target_value', $event)"/>
+                            </div>
+                            <div class="slds-col">
+                                @if (isInherited()) {
+                                    <span class="slds-p-top_xx-small slds-show">{{row().target_unit}}</span>
+                                } @else {
+                                    <system-input-text [ngModel]="row().target_unit" (ngModelChange)="setField('target_unit', $event)"/>
+                                }
+                            </div>
+                        </div>
+                    } @else {
+                        <system-input-text [ngModel]="row().target_description" (ngModelChange)="setField('target_description', $event)"/>
+                    }
+                </div>
+                @if (!isScorecard()) {
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-12 slds-m-top_xx-small slds-medium-m-top_none">
+                        <div class="slds-grid slds-grid_vertical-align-center">
+                            <div class="slds-col"><system-input-number [asNumber]="true" [ngModel]="row().weight" (ngModelChange)="setField('weight', $event)"/></div>
+                            <span class="slds-m-left_xx-small">%</span>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="slds-grid slds-shrink-none slds-m-left_small">
+                @if (isParentPickable()) {
+                    <button class="slds-button slds-button_icon" system-title="LBL_CONTRIBUTES_TO" (click)="pickParent$.emit()">
+                        <system-button-icon icon="target"/>
+                    </button>
+                }
+                <button class="slds-button slds-button_icon slds-m-left_xx-small" (click)="delete$.emit()">
+                    <system-button-icon icon="delete"/>
+                </button>
+            </div>
+        </div>
+        <div class="slds-m-top_x-small">
+            <system-input-textarea [ngModel]="row().description" (ngModelChange)="setField('description', $event)" [rows]="2" [placeholder]="descriptionPlaceholder()"/>
+        </div>
+        @if (isParentPickable() && row().parent_id) {
+            <div class="slds-m-top_xx-small">
+                <button class="slds-button slds-badge" (click)="pickParent$.emit()">
+                    <system-button-icon icon="target" position="left"/>
+                    <system-label label="LBL_CONTRIBUTES_TO"/>: {{row().parent_name}}
+                </button>
+            </div>
+        }
+    </div>
+}

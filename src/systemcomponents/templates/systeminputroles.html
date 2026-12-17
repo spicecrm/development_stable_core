@@ -1,0 +1,9 @@
+@if (roles.length > 0) {
+<system-select [(ngModel)]="role">
+  @for (role of roles; track role) {
+  <system-select-option [value]="role.name" [display]="role.name" />
+  }
+</system-select>
+} @if (roles.length == 0) {
+<system-input-text disabled />
+}

@@ -1,0 +1,9 @@
+@if (!!fieldset) {
+<object-record-fieldset-horizontal-list
+  [fieldset]="fieldset"
+></object-record-fieldset-horizontal-list>
+} @else {
+<span system-model-popover [enablelink]="false" class="slds-text-link_reset"
+  >{{event.data.summary_text}}</span
+>
+}

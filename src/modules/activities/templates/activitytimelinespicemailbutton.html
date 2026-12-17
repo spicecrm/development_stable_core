@@ -1,0 +1,9 @@
+@if(tokenconfig) { @if (tokenLoading) {
+<system-spinner [size]="12"></system-spinner>
+} @if (!tokenLoading) {
+<div (click)="getToken($event)">
+  <system-utility-icon icon="number_input" size="x-small">
+    <system-label label="LBL_COPY"></system-label>
+  </system-utility-icon>
+</div>
+} }

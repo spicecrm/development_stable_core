@@ -1,0 +1,39 @@
+<system-modal size="small">
+    <system-modal-header (close)="cancel()">
+        <system-label label="LBL_SCHEDULE_MAINTENANCE"/>
+    </system-modal-header>
+    <system-modal-content margin="none">
+        <div class="slds-p-around_medium">
+            <div class="slds-form-element slds-p-bottom_x-small">
+                <label class="slds-form-element__label">
+                    <abbr class="slds-required">*</abbr><system-label-modulename module="MaintenancePlans" [singular]="true"/>
+                </label>
+                <div class="slds-form-element__control">
+                    @if (isLoading()) {
+                        <system-spinner size="16"/>
+                    } @else if (plans().length === 0) {
+                        <div class="slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+                    } @else {
+                        <div class="slds-select_container">
+                            <select class="slds-select" [ngModel]="planId()" (ngModelChange)="planId.set($event)">
+                                <option value=""><system-label label="LBL_MAKE_SELECTION"/></option>
+                                @for (plan of plans(); track plan.id) {
+                                    <option [value]="plan.id">{{plan.name}}</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                </div>
+            </div>
+            <field-container field="date_planned"/>
+        </div>
+    </system-modal-content>
+    <system-modal-footer>
+        <button class="slds-button slds-button_neutral" (click)="cancel()">
+            <system-label label="LBL_CANCEL"/>
+        </button>
+        <button class="slds-button slds-button_brand" [disabled]="!canSave" (click)="save()">
+            <system-label label="LBL_SCHEDULE_TASK"/>
+        </button>
+    </system-modal-footer>
+</system-modal>

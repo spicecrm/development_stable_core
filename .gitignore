@@ -1,0 +1,35 @@
+# Dependency directories
+node_modules
+.idea
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/angular-developer/
+!.claude/skills/metadata-dictionary-specialist/
+!.claude/skills/metadata-module-specialist/
+!.claude/skills/system-skills/
+!.claude/skills/documentation-creator/
+src/**/*.js.map
+src/**/*.js
+environments/*.js.map
+environments/*.js
+config.json
+/config/sites_xxx
+/dist
+documentation
+docs
+.angular
+dev_server.url
+/**/.DS_store
+vendor/bpmn-js/spice/node_modules
+/socket/src/combined.log
+/socket/src/error.log
+/socket/combined.log
+/socket/error.log
+/socket/src/*.js
+/socket/src/*.js.map
+/landingpages/sites
+/DevUtils/
+
+# generated package deployment SQL - ships through a Change Request, not git
+tools/networkgraph/sql/spicenetworkgraph.sql

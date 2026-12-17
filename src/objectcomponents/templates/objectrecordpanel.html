@@ -1,0 +1,23 @@
+<div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_small">
+  <system-icon [module]="model.module" size="small" class="slds-m-right_x-small slds-shrink-none"/>
+  <h2 class="slds-text-heading_small slds-grow slds-truncate">
+    <a href="javascript:void(0)" [title]="moduleName()" (click)="openRecord()">
+      @if (config().headerfieldset) {
+      <object-record-fieldset-horizontal-list [fieldset]="config().headerfieldset" [system-view-provider]="{displayLabels: false}"/>
+      } @else {
+      {{model.getField('summary_text')}}
+      }
+    </a>
+  </h2>
+  @if (config().actionset) {
+  <div class="slds-shrink-none slds-m-left_small">
+    <object-action-container [actionset]="config().actionset"/>
+  </div>
+  }
+  <ng-content/>
+</div>
+@if (isLoading()) {
+<div class="slds-align_absolute-center slds-p-around_large"><system-spinner/></div>
+} @else if (config().componentset) {
+<object-record-details [componentSet]="config().componentset"/>
+}

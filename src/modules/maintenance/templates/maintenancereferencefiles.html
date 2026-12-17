@@ -1,0 +1,27 @@
+<div class="slds-grid slds-grid_vertical-align-center slds-wrap">
+    @for (entry of visibleEntries(); track entry.file.id) {
+        <a class="slds-badge slds-badge_lightest slds-m-left_x-small slds-p-vertical_xx-small slds-p-horizontal_x-small" [attr.title]="entry.file.name || entry.file.filename" (click)="openFile(entry)">
+            <system-file-icon [filemimetype]="entry.file.mimeType" [filename]="entry.file.filename" size="x-small" divClass="slds-m-right_x-small"/>
+            <span class="slds-truncate">{{entry.file.name || entry.file.filename}}</span>
+        </a>
+    }
+    @if (overflowEntries().length > 0) {
+        <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small" system-dropdown-trigger #filesTrigger="systemDropdownTrigger">
+            <button class="slds-badge slds-badge_lightest slds-p-vertical_xx-small slds-p-horizontal_x-small" aria-haspopup="true" [attr.aria-expanded]="filesTrigger.dropDownOpen">+{{overflowEntries().length}}</button>
+            <div class="slds-dropdown slds-dropdown_left slds-dropdown_medium">
+                <ul class="slds-dropdown__list" role="menu">
+                    @for (entry of overflowEntries(); track entry.file.id) {
+                        <li class="slds-dropdown__item" role="presentation" (click)="openFile(entry)">
+                            <a role="menuitem" tabindex="0">
+                                <span class="slds-grid slds-grid_vertical-align-center slds-truncate">
+                                    <system-file-icon [filemimetype]="entry.file.mimeType" [filename]="entry.file.filename" size="x-small" divClass="slds-m-right_x-small"/>
+                                    {{entry.file.name || entry.file.filename}}
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+</div>

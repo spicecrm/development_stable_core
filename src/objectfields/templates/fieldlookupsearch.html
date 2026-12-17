@@ -1,0 +1,37 @@
+<ul class="slds-lookup__list" role="listbox">
+  <li role="presentation">
+    <div class="slds-p-horizontal_small slds-p-vertical_xx-small slds-grid slds-grid_vertical-align-center slds-border_bottom" role="option" (mousedown)="searchWithModal.emit()">
+      <system-icon [icon]="'search'" [sprite]="'utility'" [size]="'x-small'" [addclasses]="'slds-m-vertical_xxx-small slds-m-horizontal_xx-small'"></system-icon>
+      <div class="slds-media__body">
+        <div class="slds-lookup__result-text">
+          <system-label-modulename [module]="module"></system-label-modulename>
+          @if (relatefilter?.active) {
+          <span class="slds-p-horizontal_xx-small">
+            <system-label label="LBL_RELATED_TO"></system-label>
+            {{relatefilter.display}}
+          </span>
+          }
+        </div>
+      </div>
+    </div>
+  </li>
+  @for (searchItem of searchItems(); track searchItem) {
+  <li field-lookup-search-item [module]="module" [item]="searchItem" (mousedown)="setItem(searchItem)" [ngClass]="{'slds-is-selected slds-color__background_gray-5': selectedItem == searchItem}"></li>
+  } @if (modellist.isLoading) {
+  <li style="opacity: 1">
+    <system-searchresult-stencil></system-searchresult-stencil>
+  </li>
+  <li style="opacity: 0.6">
+    <system-searchresult-stencil></system-searchresult-stencil>
+  </li>
+  <li style="opacity: 0.2">
+    <system-searchresult-stencil></system-searchresult-stencil>
+  </li>
+  } @if (!modellist.isLoading && searchItems().length == 0) {
+  <div class="slds-align_absolute-center slds-p-around_small">
+    <system-illustration-no-records><system-label label="MSG_NO_RECORDS_FOUND"></system-label></system-illustration-no-records>
+  </div>
+  } @if (canAdd) {
+  <li field-lookup-search-add role="presentation" [module]="module" [parent]="model" (added)="recordAdded($event)"></li>
+  }
+</ul>

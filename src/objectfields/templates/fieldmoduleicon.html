@@ -1,0 +1,7 @@
+<div [ngClass]="fielddisplayclass">
+  @if (model.isLoading) {
+  <system-stencil></system-stencil>
+  } @else {
+  <system-icon [module]="value" size="xx-small"></system-icon>
+  }
+</div>

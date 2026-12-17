@@ -1,0 +1,155 @@
+<div class="slds-form-element slds-m-vertical_xxx-small">
+    <label class="slds-form-element__label">
+        <system-label label="LBL_NAME"/> <system-utility-icon [icon]="itemData().scope == 'global' ? 'world' : 'user'" addclasses="slds-icon slds-icon-text-default" size="xx-small" style="user-select: none"/>
+    </label>
+    <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right">
+        <input [disabled]="!fieldsetManager.canEdit()" type="text" class="slds-input" placeholder="name"
+               [(ngModel)]="itemData().field"/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-bottom_x-small">
+    <label class="slds-form-element__label">ID</label>
+    <div class="slds-form-element__control">
+        <input type="text" class="slds-input" [ngModel]="itemData().id" disabled/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_xxx-small">
+    <label class="slds-form-element__label">
+        <system-label label="LBL_PACKAGE"/>
+    </label>
+    <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right">
+        <system-input-package [disabled]="!fieldsetManager.canEdit()" [(ngModel)]="itemData().package"/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_xxx-small">
+    <label class="slds-form-element__label">
+        <system-label label="LBL_VERSION"/>
+    </label>
+    <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right">
+        <system-input-version [disabled]="!fieldsetManager.canEdit()" [(ngModel)]="itemData().version"/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_xx-small">
+    <label class="slds-form-element__label">
+        <system-label label="LBL_LABEL"/>
+    </label>
+    @if (fieldsetManager.canEdit()) {
+        <system-input-label [(ngModel)]="fieldConfig().label"/>
+    } @else {
+        <input class="slds-input" disabled [ngModel]="fieldConfig().label"/>
+    }
+</div>
+<fieldset class="slds-form-element slds-m-vertical_xxx-small">
+    <legend class="slds-form-element__legend slds-form-element__label">
+        <system-label label="LBL_OPTIONS"/>
+    </legend>
+    <div class="slds-form-element__control">
+        <label class="slds-checkbox" for="link">
+            <input [disabled]="!fieldsetManager.canEdit()" type="checkbox" id="link" [(ngModel)]="fieldConfig().link"/>
+            <span class="slds-checkbox_faux"></span>
+            <span class="slds-form-element__label"><system-label label="LBL_LINK"/></span>
+        </label>
+        <label class="slds-checkbox" for="default">
+            <input [disabled]="!fieldsetManager.canEdit()" type="checkbox" id="default" [(ngModel)]="fieldConfig().hidden"/>
+            <span class="slds-checkbox_faux"></span>
+            <span class="slds-form-element__label"><system-label label="LBL_HIDDEN"/></span>
+        </label>
+        <label class="slds-checkbox" for="hidelabel">
+            <input [disabled]="!fieldsetManager.canEdit()" type="checkbox" id="hidelabel" [(ngModel)]="fieldConfig().hidelabel"/>
+            <span class="slds-checkbox_faux"></span>
+            <span class="slds-form-element__label"><system-label label="LBL_HIDE_LABEL"/></span>
+        </label>
+        <label class="slds-checkbox" for="readonly">
+            <input [disabled]="!fieldsetManager.canEdit()" type="checkbox" id="readonly" [(ngModel)]="fieldConfig().readonly"/>
+            <span class="slds-checkbox_faux"></span>
+            <span class="slds-form-element__label"><system-label label="LBL_READONLY"/></span>
+        </label>
+        <label class="slds-checkbox" for="sortable">
+            <input [disabled]="!fieldsetManager.canEdit()" type="checkbox" id="sortable" [(ngModel)]="fieldConfig().sortable"/>
+            <span class="slds-checkbox_faux"></span>
+            <span class="slds-form-element__label"><system-label label="LBL_SORTABLE"/></span>
+        </label>
+    </div>
+</fieldset>
+@if (fieldConfig().sortable) {
+    <div class="slds-form-element slds-m-vertical_xxx-small">
+        <div class="slds-grid slds-gutters_xx-small">
+            <div class="slds-col slds-form-element__control slds-size_2-of-4">
+                <label class="slds-form-element__label">
+                    <system-label label="LBL_SORTFIELD_NAME"/>
+                </label>
+                <system-icon-help-text helpText="HLP_SORTFIELD_NAME"/>
+                <input [disabled]="!fieldsetManager.canEdit()" type="text" class="slds-input"
+                       [(ngModel)]="fieldConfig().sortfield"/>
+            </div>
+            <div class="slds-col slds-form-element__control slds-size_2-of-4">
+                <label class="slds-form-element__label">
+                    <system-label label="LBL_SORTORDERSEQUENCE"/>
+                </label>
+                <div class="slds-select_container">
+                    <select [disabled]="!fieldsetManager.canEdit()" class="slds-select"
+                            [(ngModel)]="fieldConfig().sortordersequence">
+                        <option value="0">ASC -> DESC</option>
+                        <option value="1">DESC -> ASC</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div class="slds-form-element slds-m-vertical_xxx-small">
+    <label class="slds-form-element__label">
+        <system-label label="LBL_WIDTH"/>
+        (number of parts, leave blank for 1)</label>
+    <div class="slds-grid slds-gutters_xx-small">
+        <div class="slds-col slds-form-element__control slds-size_3-of-4">
+            <input [disabled]="!fieldsetManager.canEdit()" type="text" class="slds-input" [(ngModel)]="fieldConfig().width"/>
+        </div>
+        <div class="slds-col slds-form-element__control slds-size_1-of-4">
+            <div class="slds-select_container">
+                <select [disabled]="!fieldsetManager.canEdit()" class="slds-select" [(ngModel)]="fieldConfig().widthdimension">
+                    <option value="">units</option>
+                    <option value="px">px</option>
+                    <option value="rem">rem</option>
+                    <option value="%">%</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_xxx-small">
+    <label class="slds-form-element__label">
+        <system-label label="LBL_REQUIREDMODELSTATE"/>
+        if this field is conditional to a specific model state</label>
+    <div class="slds-form-element__control">
+        <input [disabled]="!fieldsetManager.canEdit()" type="text" class="slds-input"
+               [(ngModel)]="fieldConfig().requiredmodelstate"/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_xxx-small">
+    <label class="slds-form-element__label">
+        <system-label label="LBL_EDIT_ACL_ACTION"/>
+    </label>
+    <system-icon-help-text helpText="HLP_EDIT_ACL_ACTION"/>
+    <div class="slds-form-element__control">
+        <system-select [idOnly]="true" [disabled]="!fieldsetManager.canEdit()" [(ngModel)]="fieldConfig().editaclaction">
+            @for (aclAction of aclActions(); track aclAction) {
+                <system-select-option [value]="aclAction" [display]="aclAction"/>
+            }
+        </system-select>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_xxx-small">
+    <label class="slds-form-element__label">
+        <system-label label="LBL_FIELDTYPE"/>
+    </label>
+    <div class="slds-form-element__control">
+        <system-select [idOnly]="true" [disabled]="!fieldsetManager.canEdit()" [(ngModel)]="fieldConfig().fieldtype" (ngModelChange)="selectFieldType($event)">
+            @for (fieldtype of fieldtypes; track fieldtype) {
+                <system-select-option [value]="fieldtype" [display]="fieldtype"/>
+            }
+        </system-select>
+    </div>
+</div>
+
+<workbench-config [component]="component()" [module]="fieldsetManager.currentModule()" [configValues]="fieldConfig()"/>

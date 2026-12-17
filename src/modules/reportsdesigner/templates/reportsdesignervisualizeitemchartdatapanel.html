@@ -1,0 +1,7 @@
+<system-collapsable-tab title="LBL_CHART_DATA" [collapsable]="false" class="spice-collapsible-tab-grow">
+  @if (properties.dims.indexOf('N') == -1) {
+  <reports-designer-visualize-item-chart-data-panel-single-series [properties]="properties"></reports-designer-visualize-item-chart-data-panel-single-series>
+  } @else {
+  <reports-designer-visualize-item-chart-data-panel-multiple-series [properties]="properties" [rendererOptions]="rendererOptions()"/>
+  }
+</system-collapsable-tab>

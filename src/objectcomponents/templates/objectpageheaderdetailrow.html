@@ -1,0 +1,29 @@
+<div class="slds-grid slds-grid_vertical-align-start">
+     <div>
+          @if (!collapsed) {
+          <ul class="slds-grid">
+               @for (field of getFields(); track field) { @if (displayField(field)) {
+               <li object-page-header-detail-row-field [field]="field" class="slds-m-right_medium"></li>
+               } }
+          </ul>
+          } @if (collapsed) {
+          <ul class="slds-list_horizontal slds-has-dividers_left">
+               @for (field of fields; track field) { @if (model.data[field.field] && displayField(field)) {
+               <li class="slds-item slds-grid slds-grid_vertical-align-center">
+                    @if (showLabel(field.fieldconfig)) {
+                    <field-label [fieldname]="field.field" [fieldconfig]="field.fieldconfig" [addclasses]="'slds-truncate'"></field-label>
+                    } @if (!field.fieldconfig.hidelabel) {
+                    <span class="slds-p-right_xx-small">:</span>
+                    }
+                    <field-container [field]="field.field" [fieldconfig]="field.fieldconfig" [fielddisplayclass]="'slds-truncate'"></field-container>
+               </li>
+               } }
+          </ul>
+          }
+     </div>
+     <div class="slds-col_bump-left">
+          <button class="slds-button slds-button_icon" (click)="toggleCollapsed()">
+               <system-button-icon [icon]="toggleIcon"></system-button-icon>
+          </button>
+     </div>
+</div>

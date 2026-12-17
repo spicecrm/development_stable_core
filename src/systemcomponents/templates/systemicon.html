@@ -1,0 +1,14 @@
+@if (moduleLabel) {
+<div [ngClass]="divClass" [system-title]="moduleLabel">
+  <ng-container [ngTemplateOutlet]="iconSvg"/>
+</div>
+} @else {
+<div [ngClass]="divClass">
+  <ng-container [ngTemplateOutlet]="iconSvg"/>
+</div>
+}
+<ng-template #iconSvg>
+  <svg aria-hidden="true" [ngClass]="getIconClass()" [ngStyle]="getIconStyle()">
+    <use [attr.xlink:href]="getSvgHRef()"></use>
+  </svg>
+</ng-template>

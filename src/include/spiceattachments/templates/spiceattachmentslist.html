@@ -1,0 +1,7 @@
+@if (modelattachments.files.length > 0) {
+<div class="slds-m-vertical_xx-small slds-card__body_inner slds-grid slds-wrap slds-grid_pull-padded" [ngStyle]="getCompStyle()" [ngClass]="componentconfig.addClasses">
+  @for (file of modelattachments.files; track file) {
+  <spice-attachment-file [modelattachments]="modelattachments" [file]="file" [editmode]="false" class="slds-media" [ngClass]="getItemClass()"></spice-attachment-file>
+  }
+</div>
+}

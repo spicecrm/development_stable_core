@@ -1,0 +1,16 @@
+<div class="slds-progress" [ngClass]="{'slds-progress_shade': _shade}">
+  <ol class="slds-progress__list">
+    @for (step of steps; track step) {
+    <li class="slds-progress__item" [ngClass]="getStepClass(step)">
+      <button class="slds-button slds-progress__marker" [ngClass]="{'slds-button_icon slds-progress__marker_icon': getStepComplete(step)}">
+        @if (getStepComplete(step)) {
+        <system-button-icon [icon]="'success'"></system-button-icon>
+        }
+      </button>
+    </li>
+    }
+  </ol>
+  <div class="slds-progress-bar slds-progress-bar_x-small" role="progressbar">
+    <div class="slds-progress-bar__value" [ngStyle]="progressBarWidth"></div>
+  </div>
+</div>

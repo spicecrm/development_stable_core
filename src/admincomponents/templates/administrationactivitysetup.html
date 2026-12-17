@@ -1,0 +1,113 @@
+<div class="slds-grid slds-wrap slds-grid_vertical-align-end slds-gutters_direct-x-small slds-p-around_small slds-border_bottom">
+  <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-form-element">
+    <label class="slds-form-element__label"><system-label label="LBL_MODULE"/></label>
+    <div class="slds-form-element__control">
+      <div class="slds-select_container">
+        <select class="slds-select" [ngModel]="module()" (ngModelChange)="selectModule($event)" [disabled]="isBusy()">
+          <option value=""></option>
+          @for (moduleName of modules(); track moduleName) {
+          <option [value]="moduleName">{{moduleName}}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="slds-col_bump-left slds-p-top_x-small slds-p-horizontal_x-small">
+    <div class="slds-button-group" role="group">
+      <button type="button" class="slds-button slds-button_icon slds-button_icon-border-filled" system-title="LBL_ADD" [disabled]="isBusy()" (click)="add()">
+        <system-button-icon icon="add"/>
+      </button>
+      <button type="button" class="slds-button slds-button_icon slds-button_icon-border-filled" system-title="LBL_DELETE" [disabled]="!config() || !isEditable() || isBusy()" (click)="delete()">
+        <system-button-icon icon="delete"/>
+      </button>
+      <button type="button" class="slds-button slds-button_icon slds-button_icon-border-filled" system-title="LBL_SAVE" [disabled]="!config() || !isEditable() || isBusy()" (click)="save()">
+        <system-button-icon icon="save"/>
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (config(); as activityConfig) {
+<div class="slds-p-around_small">
+  <article class="slds-card">
+    <div class="slds-card__header slds-grid slds-grid_vertical-align-center">
+      <h2 class="slds-card__header-title slds-text-title_caps slds-grow">
+        <system-label label="LBL_ACTIVITY_PARAMETERS"/>
+      </h2>
+      <system-utility-icon [icon]="activityConfig.scope == 'g' ? 'world' : 'people'" size="xx-small"/>
+    </div>
+    <div class="slds-card__body slds-card__body_inner">
+      <div class="slds-grid slds-wrap slds-gutters_small">
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-form-element slds-p-bottom_small">
+          <label class="slds-form-element__label"><system-label label="LBL_DATE_START"/></label>
+          <div class="slds-form-element__control">
+            <div class="slds-select_container">
+              <select class="slds-select" [ngModel]="activityConfig.date_start" (ngModelChange)="setValue('date_start', $event)" [disabled]="!isEditable()">
+                <option value="">–</option>
+                @for (dateField of dateFields(); track dateField.name) {
+                <option [value]="dateField.name">{{dateField.name}}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-form-element slds-p-bottom_small">
+          <label class="slds-form-element__label"><system-label label="LBL_DATE_END"/></label>
+          <div class="slds-form-element__control">
+            <div class="slds-select_container">
+              <select class="slds-select" [ngModel]="activityConfig.date_end" (ngModelChange)="setValue('date_end', $event)" [disabled]="!isEditable()">
+                <option value="">–</option>
+                @for (dateField of dateFields(); track dateField.name) {
+                <option [value]="dateField.name">{{dateField.name}}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+        @for (filter of filterSelects; track filter.field) {
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-form-element slds-p-bottom_small">
+          <label class="slds-form-element__label"><system-label [label]="filter.label"/></label>
+          <div class="slds-form-element__control">
+            <div class="slds-select_container">
+              <select class="slds-select" [ngModel]="activityConfig[filter.field]" (ngModelChange)="setValue(filter.field, $event)" [disabled]="!isEditable()">
+                <option value="">–</option>
+                @for (moduleFilter of moduleFilters(); track moduleFilter.id) {
+                <option [value]="moduleFilter.id">{{moduleFilter.name}}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+  </article>
+
+  <div class="slds-grid slds-wrap slds-gutters_small slds-m-top_small">
+    @for (panel of pathPanels; track panel.key) {
+    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-p-bottom_small">
+      <article class="slds-card">
+        <div class="slds-card__header slds-grid slds-grid_vertical-align-center">
+          <h2 class="slds-card__header-title slds-text-title_caps slds-grow">
+            <system-label [label]="panel.label"/>
+          </h2>
+          <span class="slds-text-body_small slds-text-color_weak">{{activityConfig[panel.key].length}} <system-label label="LBL_FIELDS"/></span>
+        </div>
+        <div class="slds-card__body">
+          <administration-ftsmanager-fields-list [fields]="activityConfig[panel.key]" [showRole]="panel.showRole" (fieldsChanged)="pathsChanged()"/>
+        </div>
+        <footer class="slds-card__footer">
+          <button type="button" class="slds-button slds-button_neutral" [disabled]="!isEditable()" (click)="addField(panel.key)">
+            <system-label label="LBL_ADD_FIELD"/>
+          </button>
+        </footer>
+      </article>
+    </div>
+    }
+  </div>
+</div>
+} @else {
+<div class="slds-p-around_small slds-align_absolute-center slds-text-color_weak">
+  <system-label label="LBL_SELECT_A_MODULE"/>
+</div>
+}

@@ -1,0 +1,17 @@
+<div class="slds-form-element">
+  <div class="slds-form-element__control" [ngClass]="{'slds-input-has-icon': showClearButton() || icon() || speechRecognitionSupported, 'slds-input-has-icon_right': !icon() && (showClearButton() || speechRecognitionSupported), 'slds-input-has-icon_left': !showClearButton() && !speechRecognitionSupported && icon(), 'slds-input-has-icon_left-right': icon() && (showClearButton() || speechRecognitionSupported)}">
+    @if (icon()) {
+    <system-utility-icon [icon]="icon()" addclasses="slds-input__icon slds-input__icon_left" />
+    }
+    <input #textInput type="text" [system-trim-input]="trimInput" [autocomplete]="autocompletebreaker" [maxlength]="maxlength" [system-placeholder]="placeholder" [disabled]="disabled" class="slds-input" [(ngModel)]="value" (blur)="onInputBlur()" />
+    @if (showClearButton()) {
+    <button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" (click)="value=''">
+      <system-button-icon icon="clear"></system-button-icon>
+    </button>
+    } @else if (speechRecognitionSupported) {
+    <button type="button" class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" [disabled]="disabled" (mousedown)="$event.preventDefault()" (click)="toggleSpeechRecognition()">
+      <system-button-icon [icon]="recognizing ? 'stop' : 'unmuted'" [colorclass]="recognizing ? 'slds-icon-text-error' : undefined" size="xx-small"/>
+    </button>
+    }
+  </div>
+</div>

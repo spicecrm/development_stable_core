@@ -1,0 +1,16 @@
+@if (!isEditMode) {
+<spice-page-builder-block-chrome [element]="element" icon="apex" label="LBL_HTML_CODE"
+  (edit$)="edit()" (duplicate$)="duplicate()" (save$)="spicePageBuilderService.saveCustomElement(element, 'item')" (delete$)="delete$.emit()">
+  <article (dblclick)="edit()" class="spice-drop-zone-content">
+    <div [innerHTML]="sanitizedContent" [ngStyle]="style"></div>
+  </article>
+</spice-page-builder-block-chrome>
+} @else {
+<div class="slds-height_full">
+  <system-section titlelabel="LBL_ELEMENT_CONTENT" [alwaysExpanded]="true" class="spice-collapsible-tab-grow">
+    <div class="slds-grid slds-size_1-of-1 slds-height_full slds-p-around_xx-small">
+      <system-html-editor [(ngModel)]="element.content" (ngModelChange)="onContentChange()" class="slds-size_1-of-1 spice-page-builder-text-editor"></system-html-editor>
+    </div>
+  </system-section>
+</div>
+}

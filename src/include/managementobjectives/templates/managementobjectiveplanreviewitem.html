@@ -1,0 +1,130 @@
+@if (!isEditable()) {
+    <div class="slds-box slds-box_x-small slds-m-top_x-small slds-theme_default">
+        <div class="slds-grid slds-grid_vertical-align-center">
+            <div class="slds-col slds-grow slds-text-heading_small slds-truncate">{{row().name}}</div>
+            <div class="slds-shrink-none slds-p-left_medium slds-text-heading_small">
+                <span>{{actualDisplay()}}</span>
+                <span class="slds-text-color_weak slds-p-horizontal_xx-small">/</span>
+                <span class="slds-text-color_weak">{{targetDisplay()}}</span>
+            </div>
+            <div class="slds-shrink-none slds-p-left_large slds-text-heading_small">{{level() ? level().percent + ' %' : '–'}}</div>
+        </div>
+        <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+            @if (hasAchievement()) {
+                <span><system-label label="LBL_ACHIEVEMENT"/> {{row().achievement_calculated}} %</span>
+                @if (level() || !isScorecard()) {
+                    <span class="slds-p-horizontal_xx-small">·</span>
+                }
+            }
+            @if (level()) {
+                <span>{{level().label}}</span>
+                @if (!isScorecard()) {
+                    <span class="slds-p-horizontal_xx-small">·</span>
+                }
+            }
+            @if (!isScorecard()) {
+                <span><system-label label="LBL_WEIGHT"/> {{row().weight}} %</span>
+                @if (weightedResult() !== null) {
+                    <span class="slds-p-horizontal_xx-small">·</span>
+                    <span><system-label label="LBL_RESULT"/> {{weightedResult()}} % <system-label label="LBL_MANAGEMENTOBJECTIVES_WEIGHTED"/></span>
+                }
+            }
+        </div>
+        @if (row().review_comment) {
+            <div class="slds-text-body_regular slds-m-top_xx-small slds-line-clamp_small">{{row().review_comment}}</div>
+        }
+    </div>
+} @else {
+    <div class="slds-box slds-box_x-small slds-m-top_x-small">
+        <div class="slds-grid slds-wrap slds-gutters_x-small slds-grid_vertical-align-center">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+                <div class="slds-text-heading_small">{{row().name}}</div>
+                <div class="slds-text-body_small slds-text-color_weak">
+                    @if (!isScorecard()) {
+                        <span><system-label label="LBL_WEIGHT"/> {{row().weight}} %</span>
+                    }
+                    @if (hasAchievement()) {
+                        @if (!isScorecard()) {
+                            <span class="slds-p-horizontal_xx-small">·</span>
+                        }
+                        <span><system-label label="LBL_ACHIEVEMENT"/> {{row().achievement_calculated}} %</span>
+                    }
+                    @if (!isScorecard() && weightedResult() !== null) {
+                        <span class="slds-p-horizontal_xx-small">·</span>
+                        <span><system-label label="LBL_RESULT"/> {{weightedResult()}} % <system-label label="LBL_MANAGEMENTOBJECTIVES_WEIGHTED"/></span>
+                    }
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-12 slds-m-top_xx-small slds-medium-m-top_none">
+                <div class="slds-grid slds-grid_vertical-align-center">
+                    <div class="slds-col"><system-input-text [ngModel]="targetValueDisplay()" [disabled]="true"/></div>
+                    @if (row().objective_type == 'quantity') {
+                        <span class="slds-m-left_x-small">{{row().target_unit}}</span>
+                    }
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12 slds-m-top_xx-small slds-medium-m-top_none">
+                @switch (row().objective_type) {
+                    @case ('quantity') {
+                        <div class="slds-grid slds-grid_vertical-align-center">
+                            @if (isEditable() && row().actual_source != 'contributions' && row().actual_source != 'kpi') {
+                                <system-input-number [asNumber]="true" [precision]="2" [ngModel]="row().actual_value" (ngModelChange)="setField('actual_value', $event)"/>
+                            } @else {
+                                <span class="slds-text-title_bold">{{row().actual_value}}</span>
+                            }
+                            <span class="slds-m-left_x-small">{{row().target_unit}}</span>
+                        </div>
+                    }
+                    @case ('binary') {
+                        @if (isEditable()) {
+                            <system-input-enum module="ManagementObjectives" field="actual_fulfilled" [allowempty]="true" [ngModel]="row().actual_fulfilled" (ngModelChange)="setField('actual_fulfilled', $event)"/>
+                        } @else {
+                            {{fulfilledLabel()}}
+                        }
+                    }
+                    @default {
+                        @if (isEditable()) {
+                            <system-input-text [ngModel]="row().actual_description" (ngModelChange)="setField('actual_description', $event)"/>
+                        } @else {
+                            {{row().actual_description}}
+                        }
+                    }
+                }
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12 slds-m-top_xx-small slds-medium-m-top_none slds-grid slds-grid_align-end">
+                <div class="slds-button-group" role="group">
+                    @for (scaleLevel of scale(); track scaleLevel.value) {
+                        <button class="slds-button" [class.slds-button_brand]="scaleLevel.value === level()?.value" [class.slds-button_neutral]="scaleLevel.value !== level()?.value"
+                                [disabled]="!isEditable()" [system-title]="scaleLevel.title" (click)="setField('rating', scaleLevel.value)">{{scaleLevel.position}}</button>
+                    }
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-12 slds-grid slds-grid_align-end slds-grid_vertical-align-center">
+                <span class="slds-text-heading_small">{{level() ? level().percent + ' %' : '–'}}</span>
+                <button class="slds-button slds-button_icon slds-m-left_x-small" (click)="setField('isExpanded', !row().isExpanded)">
+                    <system-button-icon [icon]="row().isExpanded ? 'chevronup' : 'chevrondown'"/>
+                </button>
+            </div>
+        </div>
+        @if (row().isExpanded) {
+            <div class="slds-grid slds-wrap slds-gutters_x-small slds-m-top_x-small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label"><system-label label="LBL_DESCRIPTION"/></label>
+                        <div class="slds-form-element__control">
+                            <system-input-textarea [ngModel]="row().description" [disabled]="true"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-top_xx-small slds-medium-m-top_none">
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label"><system-label label="LBL_COMMENT"/></label>
+                        <div class="slds-form-element__control">
+                            <system-input-textarea [ngModel]="row().review_comment" (ngModelChange)="setField('review_comment', $event)"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

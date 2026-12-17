@@ -1,0 +1,26 @@
+@if (displayHomeAssistant) {
+<div class="slds-grid">
+  <system-split-container (onExpand)="cdRef.detectChanges()">
+    <system-split-container-left containerClass="slds-col slds-large-size_3-of-4 slds-medium-size_1-of-2">
+      @if (hasDashboardSet) {
+      <home-dashboardset-container></home-dashboardset-container>
+      } @else {
+      <home-dashboard></home-dashboard>
+      }
+    </system-split-container-left>
+    <system-split-container-right containerClass="slds-col slds-large-size_1-of-4 slds-medium-size_1-of-2">
+      <home-assistant></home-assistant>
+    </system-split-container-right>
+  </system-split-container>
+</div>
+} @if (!displayHomeAssistant) {
+<div class="slds-grid">
+  <div class="slds-col slds-size_1-of-1">
+    @if (hasDashboardSet) {
+    <home-dashboardset-container></home-dashboardset-container>
+    } @else {
+    <home-dashboard></home-dashboard>
+    }
+  </div>
+</div>
+}

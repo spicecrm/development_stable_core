@@ -1,0 +1,13 @@
+<system-modal size="large" class="spice-modal_full-height">
+  <system-modal-header (close)="close()">
+    <system-label [label]="titlelabel"/>
+  </system-modal-header>
+  <system-modal-content margin="none" [grow]="true" [scrollable]="false">
+    <system-dynamic-component component="EmailComposerPanel" (componentref)="onComposerCreated($event)"/>
+  </system-modal-content>
+  @if (composerFooter()) {
+  <system-modal-footer>
+    <ng-container [ngTemplateOutlet]="composerFooter()()"/>
+  </system-modal-footer>
+  }
+</system-modal>

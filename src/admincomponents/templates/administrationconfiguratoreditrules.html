@@ -1,0 +1,82 @@
+<div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+  <h3 class="slds-text-heading_small slds-col_bump-right"><system-label label="LBL_EDIT_RULES"/></h3>
+  <button class="slds-button slds-button_neutral" [disabled]="disabled()" (click)="addRule()">
+    <system-button-icon icon="add" position="left"/><system-label label="LBL_ADD_RULE"/>
+  </button>
+</div>
+<ul class="slds-has-dividers_around-space spice-configurator-edit-rules" cdkDropList [cdkDropListData]="rows()" [cdkDropListDisabled]="disabled()" (cdkDropListDropped)="dropRule($event)">
+  @for (row of rows(); track row.rule.id; let ruleIndex = $index) {
+  <li class="slds-item slds-m-bottom_small slds-p-vertical_small" cdkDrag cdkDragLockAxis="y" cdkDragBoundary=".spice-configurator-edit-rules" [cdkDragDisabled]="disabled()">
+    <div class="slds-grid slds-grid_vertical-align-center slds-wrap">
+      <system-utility-icon cdkDragHandle class="spice-drag-handle slds-m-right_x-small slds-m-vertical_xx-small" icon="drag_and_drop" size="x-small" system-title="LBL_MOVE"/>
+      <button class="slds-button slds-button_icon slds-m-right_x-small slds-m-vertical_xx-small" (click)="toggleRule(row.rule.id)" [system-title]="expandedRuleId() == row.rule.id ? 'LBL_COLLAPSE' : 'LBL_EXPAND'">
+        <system-button-icon [icon]="expandedRuleId() == row.rule.id ? 'chevrondown' : 'chevronright'"/>
+      </button>
+      <div class="slds-col slds-m-right_x-small slds-m-vertical_xx-small">
+        <input class="slds-input" [disabled]="disabled()" [ngModel]="row.rule.name" (ngModelChange)="updateRule($index, {name: $event})"/>
+      </div>
+      <span class="slds-text-body_small slds-text-color_weak slds-m-right_small slds-m-vertical_xx-small">
+        {{row.conditionCount}} <system-label label="LBL_CONDITIONS"/>, {{row.actions.length}} <system-label label="LBL_ACTIONS"/>
+      </span>
+      <button class="slds-button slds-button_icon slds-m-vertical_xx-small" [disabled]="disabled()" (click)="removeRule($index)" system-title="LBL_DELETE">
+        <system-button-icon icon="delete"/>
+      </button>
+    </div>
+    @if (expandedRuleId() == row.rule.id) {
+    <div class="slds-p-top_small slds-p-left_large">
+      <div class="slds-text-title slds-m-bottom_x-small"><system-label label="LBL_CONDITIONS"/></div>
+      <administration-configurator-condition-group [fields]="fields()" [disabled]="disabled()" [ngModel]="row.rule.condition" (ngModelChange)="setCondition($index, $event)"/>
+      <div class="slds-text-title slds-m-top_medium slds-m-bottom_x-small"><system-label label="LBL_ACTIONS"/></div>
+      <div class="slds-box slds-box_x-small">
+        <div class="slds-grid slds-grid_align-end slds-m-top_x-small slds-m-bottom_small">
+          <button class="slds-button slds-button_neutral" [disabled]="disabled()" (click)="addAction($index)">
+            <system-button-icon icon="add" position="left"/><system-label label="LBL_ADD_ACTION"/>
+          </button>
+        </div>
+        @for (actionRow of row.actions; track $index; let actionIndex = $index) {
+        <div class="slds-grid slds-wrap slds-grid_vertical-align-start slds-gutters_xx-small slds-m-bottom_small">
+          <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+            <system-select [idOnly]="true" [disabled]="disabled()" [ngModel]="actionRow.action.type" (ngModelChange)="updateAction(ruleIndex, actionIndex, {type: $event})">
+              @for (option of actionTypeOptions(); track option.value) {
+              <system-select-option [value]="option.value" [display]="option.display"/>
+              }
+            </system-select>
+          </div>
+          <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+            <system-select [idOnly]="true" [disabled]="disabled()" [ngModel]="actionRow.action.field" (ngModelChange)="updateAction(ruleIndex, actionIndex, {field: $event})">
+              @for (option of fieldOptions(); track option.value) {
+              <system-select-option [value]="option.value" [display]="option.display"/>
+              }
+            </system-select>
+          </div>
+          <div class="slds-col slds-grow">
+            @if (actionRow.action.type == 'setAttribute') {
+            <div class="slds-grid slds-grid_vertical-align-center">
+              <system-select class="slds-grow" [idOnly]="true" [disabled]="disabled()" [ngModel]="actionRow.action.attribute" (ngModelChange)="updateAction(ruleIndex, actionIndex, {attribute: $event})">
+                @for (option of attributeOptions(); track option.value) {
+                <system-select-option [value]="option.value" [display]="option.display"/>
+                }
+              </system-select>
+              <system-checkbox class="slds-m-left_x-small" [disabled]="disabled()" [ngModel]="actionRow.action.value" (ngModelChange)="updateAction(ruleIndex, actionIndex, {value: $event})"/>
+            </div>
+            } @else {
+            <administration-configurator-field-value-input [field]="actionRow.field" [disabled]="disabled() || !actionRow.action.field" [ngModel]="actionRow.action.value" (ngModelChange)="updateAction(ruleIndex, actionIndex, {value: $event})"/>
+            }
+          </div>
+          <div class="slds-col slds-grow-none">
+            <button class="slds-button slds-button_icon" [disabled]="disabled()" (click)="removeAction(ruleIndex, actionIndex)" system-title="LBL_REMOVE">
+              <system-button-icon icon="delete"/>
+            </button>
+          </div>
+        </div>
+        } @empty {
+        <div class="slds-text-color_weak slds-m-bottom_x-small"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+        }
+      </div>
+    </div>
+    }
+  </li>
+  } @empty {
+  <li class="slds-item slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></li>
+  }
+</ul>

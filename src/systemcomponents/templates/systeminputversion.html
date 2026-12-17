@@ -1,0 +1,9 @@
+@if (versions.length > 0) {
+<system-select [(ngModel)]="value" [disabled]="_disabled">
+  @for (option of versions; track option.value) {
+  <system-select-option [value]="option.value" [display]="option.value" />
+  }
+</system-select>
+} @if (versions.length == 0) {
+<system-input-text [ngModel]="_value" (ngModelChange)="setTextValue($event)" [disabled]="_disabled"/>
+}

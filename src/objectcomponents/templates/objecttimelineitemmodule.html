@@ -1,0 +1,72 @@
+<!--
+SpiceUI 2021.01.001
+
+Copyright (c) 2016-present, SpiceCRM Flexco - All rights reserved.
+Redistribution and use in source and binary forms, without modification, are permitted provided that the following conditions are met:
+- Redistributions of source code must retain this copyright and license notice, this list of conditions and the following disclaimer.
+- Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+- If used the SpiceCRM Logo needs to be displayed in the upper left corner of the screen in a minimum dimension of 31x31 pixels and be clearly visible, the icon needs to provide a link to http://www.spicecrm.io
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+-->
+<div class="slds-grid" [ngClass]="itemside">
+     @if (!side) {
+     <div style="width: 70px" class="slds-align_absolute-center slds-m-horizontal_none">
+          <span>{{recordDate}}</span>
+     </div>
+     } @if (!side) {
+     <div class="objecttimeline-item-nubbin-right slds-align_absolute-center"></div>
+     }
+     <section class="objecttimeline-item slds-m-vertical_medium slds-height_full" (click)="timeline.setRecord(record)">
+          @if (!timeline.smartFontSize) {
+          <div class="slds-popover__body slds-grid" [ngClass]="{'slds-grid_align-spread': side}" style="height: 90px">
+               <div style="width: 32px" class="slds-grid slds-grid_vertical slds-grid_vertical-align-center">
+                    <div style="width: 32px" class="slds-m-horizontal_xx-small">
+                         <system-icon [module]="model.module"></system-icon>
+                    </div>
+               </div>
+               <div style="width: calc(100% - 32px)" class="slds-grid slds-grid_align-spread slds-size_7-of-8">
+                    <div class="slds-m-horizontal_small slds-media slds-grid_vertical" [ngClass]="{'slds-m-left_small': !side}">
+                         <div class="slds-media__body" [ngClass]="{'slds-text-heading_medium': !timeline.smartFontSize, 'slds-text-heading_small': timeline.smartFontSize}" style="height: 45%" [system-view-provider]="{displayLabels: false}">
+                              <object-record-fieldset-horizontal-list [fieldset]="headerFieldSet"></object-record-fieldset-horizontal-list>
+                         </div>
+                         <article [ngClass]="{'slds-text-heading_small': !timeline.smartFontSize}" style="height: 55%" [system-view-provider]="{displayLabels: false}">
+                              <object-record-fieldset-horizontal-list [fieldset]="subHeaderFieldSet"></object-record-fieldset-horizontal-list>
+                         </article>
+                    </div>
+                    <object-action-menu [buttonsize]="'small'" [actionset]="actionset"></object-action-menu>
+               </div>
+          </div>
+          } @else {
+          <div class="slds-popover__body slds-grid_vertical" style="height: 90px">
+               <div class="slds-grid">
+                    <div style="width: 32px" class="slds-grid slds-grid_vertical slds-grid_vertical-align-center">
+                         <div style="width: 32px" class="slds-m-horizontal_xx-small">
+                              <system-icon [module]="model.module"></system-icon>
+                         </div>
+                    </div>
+                    <div style="width: calc(100% - 32px)" class="slds-grid slds-grid_align-spread slds-size_7-of-8">
+                         <div class="slds-m-horizontal_small slds-media slds-grid_vertical" [ngClass]="{'slds-m-left_small': !side}">
+                              <div class="slds-media__body" [ngClass]="{'slds-text-heading_medium': !timeline.smartFontSize, 'slds-text-heading_small': timeline.smartFontSize}" style="height: 45%" [system-view-provider]="{displayLabels: false}">
+                                   <object-record-fieldset-horizontal-list [fieldset]="headerFieldSet"></object-record-fieldset-horizontal-list>
+                              </div>
+                              <article [ngClass]="{'slds-text-heading_small': !timeline.smartFontSize}" style="height: 55%" [system-view-provider]="{displayLabels: false}">
+                                   <object-record-fieldset-horizontal-list [fieldset]="subHeaderFieldSet"></object-record-fieldset-horizontal-list>
+                              </article>
+                         </div>
+                    </div>
+               </div>
+               <div class="slds-align_absolute-center">
+                    <object-action-menu [buttonsize]="'xx-small'" [actionset]="actionset"></object-action-menu>
+               </div>
+          </div>
+          }
+     </section>
+     @if (side) {
+     <div class="objecttimeline-item-nubbin-left slds-align_absolute-center"></div>
+     } @if (side) {
+     <div style="width: 70px" class="slds-align_absolute-center slds-m-horizontal_none">
+          <span>{{recordDate}}</span>
+     </div>
+     }
+</div>

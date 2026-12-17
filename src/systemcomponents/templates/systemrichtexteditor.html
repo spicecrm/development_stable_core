@@ -1,0 +1,133 @@
+<div (mousedown)="activate()" (click)="onEditorClick($event)" class="slds-rich-text-editor slds-grid slds-grid_vertical slds-nowrap slds-grid slds-grid_vertical slds-theme_default" style="top: 0; right: 0; left: 0; bottom: 0" [ngStyle]="richTextStyle" [system-overlay-loading-spinner]="isLoading">
+  <!--system-richtext-toolbar [isActive]="isActive" #editorToolbar (execute)="executeCommand($event)"></system-richtext-toolbar-->
+  @if (!readOnly || readOnlyToolbar()) {
+  <div role="toolbar" style="top: 0; z-index: 2; position: sticky" class="slds-rich-text-editor__toolbar spice-richtext-editor__toolbar slds-shrink-none">
+    <ng-content select="[toolbar-start]"/>
+    <fieldset style="display: contents" [disabled]="readOnly">
+    <!--div class="slds-grid slds-rich-text-editor__spacing-wrapper" role="group" aria-label="Format font family &amp; size">
+    <div class="slds-rich-text-editor__select">
+      <div class="slds-form-element">
+        <div class="slds-form-element__control">
+          <div class="slds-select_container">
+            <select class="slds-select" [(ngModel)]="fontName" (change)="setFontName(fontName)"  tabindex="-1">
+              <option value="Tilium Web"><span style="font-family: 'Tilium Web'">Tilium Web</span></option>
+              <option value="Arial"><span style="font-family: 'Arial'">Arial</span></option>
+              <option value="Calibri"><span style="font-family: 'Calibri'">Calibri</span></option>
+              <option value="Comic Sans MS"><span style="font-family: 'Comic Sans MS'">Comic Sans MS</span></option>
+              <option value="Times New Roman"><span style="font-family: 'Times New Roman'">Times New Roman</span></option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slds-rich-text-editor__select">
+      <div class="slds-form-element">
+        <div class="slds-form-element__control">
+          <div class="slds-select_container">
+            <select class="slds-select" [(ngModel)]="fontSize" (change)="setFontSize(fontSize)"  tabindex="-1">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div-->
+    @if (extendedmode) {
+    <div class="slds-grid slds-rich-text-editor__spacing-wrapper" role="group">
+      <div class="slds-rich-text-editor__select">
+        <div class="slds-form-element">
+          <div class="slds-form-element__control">
+            <div class="slds-select_container">
+              <select class="slds-select" [ngModel]="editor?.commands.get('heading').value || 'paragraph'" (ngModelChange)="heading($event)">
+                @for (heading of headings; track heading.model) {
+                <option [value]="heading.model">{{language.getLabel(heading.label)}}{{heading.level ? ' ' + heading.level : ''}}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slds-rich-text-editor__select">
+        <div class="slds-form-element">
+          <div class="slds-form-element__control">
+            <div [system-dropdown-trigger]="false" [autoClose]="false" dropdownSelectorClass="slds-popover-container" class="slds-is-relative">
+              <button system-dropdown-trigger-button class="slds-button slds-button_icon slds-button_icon-border-filled" aria-pressed="true" tabindex="-1" system-title="LBL_STYLE">
+                <system-button-icon icon="format" />
+              </button>
+              <div class="slds-popover-container">
+                <div class="slds-popover slds-popover_small" role="tooltip">
+                  <div class="slds-popover__body" style="width: 100%; line-height: 1.1rem">
+                    <system-checkbox-group [ngModel]="editor?.commands.get('style').value" (singleValue$)="applyCustomStyle($event)">
+                      @for (customStyle of customStyleDefinitions; track customStyle.id) {
+                      <system-checkbox-group-checkbox [disabled]="!editor?.commands.get('style').enabledStyles.includes(customStyle.id)" [value]="customStyle.id">{{customStyle.display}}</system-checkbox-group-checkbox>
+                      }
+                    </system-checkbox-group>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    }
+    <system-toolbar-groups [groups]="toolbarGroups()" [activeCommands]="activeCommands()">
+      <ng-content/>
+    </system-toolbar-groups>
+    @if (isShow) {
+    <div class="spice-richtext-editor__table-picker">
+      <section aria-describedby="dialog-body-id-35" aria-label="Choose a color" class="slds-popover slds-color-picker__selector slds-show" role="dialog">
+        <div class="slds-popover__body" id="dialog-body-id-35">
+          <div class="slds-media">
+            <div class="slds-media__body">
+              <div class="slds-text-align_center">{{selectedRow}} &#215; {{selectedColumn}}</div>
+              <div id="color-picker-default" class="slds-tabs_default__content slds-show" role="tabpanel" aria-labelledby="color-picker-default__item">
+                <ul>
+                  @for (row of [1,2,3,4,5,6,7,8,9,10]; track row) {
+                  <li>
+                    <ul class="slds-color-picker__swatches" role="listbox" aria-label="Preset colors">
+                      @for (column of [1,2,3,4,5,6,7,8,9,10]; track column) {
+                      <li class="slds-color-picker__swatch" role="presentation">
+                        <span [ngClass]="{'selected' : row <= selectedRow && column <= selectedColumn}" (click)="selectTable(row,column)" class="slds-color-picker__swatch-trigger" href="#" role="option" tabindex="0">
+                          <span class="slds-swatch" style="height: 9px; width: 9px; border: solid 1px black"></span>
+                        </span>
+                      </li>
+                      }
+                    </ul>
+                  </li>
+                  }
+                </ul>
+              </div>
+              <div id="color-picker-custom" class="slds-tabs_default__content slds-hide" role="tabpanel" aria-labelledby="color-picker-custom__item"></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slds-popover__footer">
+          <div class="slds-color-picker__selector-footer slds-p-bottom_x-small slds-float_right">
+            <button class="slds-button-small slds-m-right_small slds-button_neutral" (click)="cancelTable()">Cancel</button>
+            <button class="slds-button-small slds-button_destructive" (click)="insertTable()">Done</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+    }
+    </fieldset>
+  </div>
+  }
+  <div class="slds-grid slds-grow" style="min-height: 0">
+    <div class="slds-text-color_weak slds-grow slds-height_full spice-richtext-editor slds-rich-text-editor__textarea">
+      <system-richtext-editor-content>
+        @if (cssContent) {
+        <link rel="stylesheet" type="text/css" [href]="cssContent" />
+        }
+        <div [attr.contenteditable]="true" #ckEditor></div>
+      </system-richtext-editor-content>
+    </div>
+  </div>
+</div>

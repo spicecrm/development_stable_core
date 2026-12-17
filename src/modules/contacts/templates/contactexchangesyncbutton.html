@@ -1,0 +1,10 @@
+<div class="slds-grid slds-grid_vertical-align-center">
+  @if (!isLoading) {
+  <system-utility-icon [icon]="syncicon" size="xx-small"></system-utility-icon>
+  } @if (isLoading) {
+  <system-spinner size="12"></system-spinner>
+  }
+  <div class="slds-p-left_xx-small">
+    <system-label label="LBL_OUTLOOK"></system-label>
+  </div>
+</div>

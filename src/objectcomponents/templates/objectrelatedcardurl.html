@@ -1,0 +1,44 @@
+<div class="slds-media" style="width: 300px">
+     <div class="slds-media__figure">
+          @if (!!url.icon) {
+          <system-icon [icon]="url.icon"/>
+          } @else {
+          <system-file-icon/>
+          }
+     </div>
+     <div class="slds-media__body slds-truncate">
+          <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-has-flexi-truncate">
+               <h3 class="slds-truncate slds-p-right_xxx-small" [system-title]="url.description" (click)="openUrl()">
+                    @if (!!url.url_name) {
+                    <a href="javascript:void(0);">{{url.url_name}}</a>
+                    } @else {
+                    <a href="javascript:void(0);">{{url.url}}</a>
+                    }
+               </h3>
+               @if (!uploading) {
+               <div class="slds-shrink-none">
+                    <object-url-action-menu [url]="url"></object-url-action-menu>
+               </div>
+               }
+          </div>
+          @if (!uploading) {
+          <div class="slds-tile__detail slds-text-body_small">
+               <ul class="slds-list_vertical">
+                    <li [system-title]="urlDate" class="slds-item">{{urlDate}}</li>
+               </ul>
+               @if (!!url.url_name) {
+               <div [system-title]="url.url" class="slds-text-color_weak slds-truncate">{{url.url}}</div>
+               }
+          </div>
+          } @if (uploading) {
+          <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-has-flexi-truncate">
+               <div class="slds-progress-bar">
+                    <span class="slds-progress-bar__value" [ngStyle]="progressbarstyle">
+                         <span class="slds-assistive-text">Progress: 25%</span>
+                    </span>
+               </div>
+               <div class="slds-text-align_right" style="width: 50px">{{url.uploadprogress}} %</div>
+          </div>
+          }
+     </div>
+</div>

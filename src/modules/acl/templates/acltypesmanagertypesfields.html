@@ -1,0 +1,40 @@
+<table class="slds-table slds-table_bordered slds-table_cell-buffer">
+  <thead>
+    <tr class="slds-text-title_caps">
+      <th style="width: 2.5rem" scope="col"></th>
+      <th scope="col">
+        <div class="slds-truncate">
+          <system-label label="LBL_FIELD"></system-label>
+        </div>
+      </th>
+      <th scope="col" style="width: 3rem"></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (field of aclType.aclfields; track field) {
+    <tr>
+      <td>
+        <system-utility-icon class="slds-p-right_xx-small" size="xx-small" [icon]="field.scope == 'g' ? 'world' : 'people'"></system-utility-icon>
+      </td>
+      <td>
+        <div class="slds-truncate">
+          <system-label-fieldname [module]="aclType.acltype.module" [field]="field.name" />
+          &nbsp;({{field.name}})
+        </div>
+      </td>
+      <td style="width: 3rem">
+        <button class="slds-button slds-button_icon" [disabled]="!canDelete(field)" (click)="deleteField(field)">
+          <system-button-icon icon="delete"></system-button-icon>
+        </button>
+      </td>
+    </tr>
+    }
+    <tr>
+      <td colspan="3" class="slds-text-align_center">
+        <button class="slds-button slds-button_icon" [disabled]="changescope == 'none' || !aclType.acltype?.id" (click)="addField()">
+          <system-button-icon icon="add"/>
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>

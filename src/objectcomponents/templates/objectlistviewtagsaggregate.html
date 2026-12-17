@@ -1,0 +1,31 @@
+<div class="slds-filters__item slds-p-horizontal_small slds-p-vertical_xx-small">
+     <div class="slds-grid slds-grid_vertical-align-center slds-p-vertical_xx-small">
+          <system-utility-icon class="slds-m-right_xx-small" [style.cursor]="hasItems ? 'pointer' : 'default'" [icon]="collapsed ? 'down' : 'up'" size="x-small" [colorclass]="hasItems ? 'slds-icon-text-default' : 'slds-icon-text-light'" (click)="toggleCollapsed()"/>
+          @if (!collapsed && hasItems) {
+          <system-input-search class="slds-grow" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"/>
+          <system-venn-toggle-button class="slds-m-left_x-small slds-shrink-none" [ngModel]="isMatchAll" (ngModelChange)="setMatchAll($event)" [disabled]="!hasSelectedTags"/>
+          } @else {
+          <div class="slds-grow" [style.cursor]="hasItems ? 'pointer' : 'default'" (click)="toggleCollapsed()">
+               <system-label label="LBL_TAGS"/> ({{tagCount}})
+               @if (collapsed && selectedTagCount > 0) {
+               <span class="slds-p-left_xx-small">· {{selectedTagCount}} <system-label label="LBL_SELECTED"/></span>
+               }
+          </div>
+          }
+     </div>
+     @if (!collapsed) {
+     @if (modellist.isLoading) {
+     <div class="slds-m-top_x-small slds-grid slds-wrap slds-grid_align-center slds-grid_vertical-align-center">
+          @for (word of stencilWords; track $index) {
+          <div class="slds-p-horizontal_xx-small slds-line-height_reset" [style.padding-block.px]="word.space">
+               <div class="slds-truncate" [style.width.px]="word.width" [style.font-size.px]="word.height"><system-stencil/></div>
+          </div>
+          }
+     </div>
+     } @else {
+     <div class="slds-m-top_x-small spice-animate-fade-enter">
+          <system-word-cloud [items]="cloudItems" (select$)="toggleCloudItem($event)"/>
+     </div>
+     }
+     }
+</div>

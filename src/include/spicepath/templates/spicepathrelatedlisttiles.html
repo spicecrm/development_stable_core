@@ -1,0 +1,9 @@
+<object-related-card [componentconfig]="componentconfig">
+     @if (aclAccess) { @for (relateditem of relatedmodels.items; track relateditem) {
+     <div class="slds-p-around_xx-small slds-size_1-of-1">
+          <spice-path-related-list-tile class="slds-box slds-box_x-small slds-media slds-card__tile" [componentset]="componentconfig.componentset" [data]="relateditem" [module]="relatedmodels.relatedModule"></spice-path-related-list-tile>
+     </div>
+     } } @else {
+     <system-illustration-no-access></system-illustration-no-access>
+     }
+</object-related-card>

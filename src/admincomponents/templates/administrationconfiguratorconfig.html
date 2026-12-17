@@ -1,0 +1,39 @@
+<div class="slds-form-element slds-m-bottom_medium">
+  <label class="slds-form-element__label"><system-label label="LBL_DICTIONARY"/></label>
+  <div class="slds-form-element__control">
+    <system-input-dictionary [useName]="true" [ngModel]="dictionary()" (ngModelChange)="changeDictionary($event)"/>
+  </div>
+</div>
+<div class="slds-border_top slds-p-top_medium slds-m-bottom_medium">
+  <administration-configurator-config-fields [columns]="columns()" [columnsLoading]="columnsLoading()" [ngModel]="fields()" (ngModelChange)="setFields($event)"/>
+</div>
+<div class="slds-border_top slds-p-top_medium slds-m-bottom_medium">
+  <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+    <h3 class="slds-text-heading_small slds-col_bump-right"><system-label label="LBL_RELOAD_TASKS"/></h3>
+    <button class="slds-button slds-button_neutral" (click)="addReloadTask()">
+      <system-button-icon icon="add" position="left"/><system-label label="LBL_ADD_TASK"/>
+    </button>
+  </div>
+  @for (row of reloadTaskRows(); track $index) {
+  <div class="slds-grid slds-grid_vertical-align-start slds-m-bottom_xx-small">
+    <div class="slds-form-element slds-grow" [class.slds-has-error]="row.isUnknown">
+      <system-select [idOnly]="true" [ngModel]="row.task" (ngModelChange)="setReloadTask($index, $event)">
+        @for (option of row.options; track option) {
+        <system-select-option [value]="option" [display]="option"/>
+        }
+      </system-select>
+      @if (row.isUnknown) {
+      <div class="slds-form-element__help"><system-label label="LBL_LOAD_TASK_ITEM_UNKNOWN"/></div>
+      }
+    </div>
+    <button class="slds-button slds-button_icon slds-m-left_xx-small" (click)="removeReloadTask($index)" system-title="LBL_REMOVE">
+      <system-button-icon icon="delete"/>
+    </button>
+  </div>
+  } @empty {
+  <div class="slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+  }
+</div>
+<div class="slds-border_top slds-p-top_medium">
+  <administration-configurator-edit-rules [fields]="fields()" [ngModel]="editRules()" (ngModelChange)="setEditRules($event)"/>
+</div>

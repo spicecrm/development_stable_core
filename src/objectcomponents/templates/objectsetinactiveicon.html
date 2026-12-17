@@ -1,0 +1,5 @@
+@if (!inProcess) {
+<system-utility-icon [icon]="manageIcon" size="xx-small" [colorclass]="filterColorClass" (click)="manageActiveState()" [title]="language.getLabel('LBL_DEACTIVATE')" [addclasses]="addClasses" />
+} @if (inProcess) {
+<system-spinner size="14"></system-spinner>
+}

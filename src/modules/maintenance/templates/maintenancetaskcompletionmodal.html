@@ -1,0 +1,61 @@
+<system-modal size="medium">
+    <system-modal-header (close)="cancel()">
+        <system-label label="LBL_MAINTENANCE_COMPLETE_AND_LOCK"/>
+    </system-modal-header>
+    <system-modal-content margin="none">
+        <div class="slds-p-around_medium">
+            @if (isChecking() && !check()) {
+                <div class="slds-p-around_medium slds-align_absolute-center"><system-spinner/></div>
+            } @else {
+                <!-- completion rules not met yet -->
+                @for (violation of violations(); track violation) {
+                    <div class="slds-text-color_error slds-p-bottom_xx-small">
+                        <system-button-icon icon="close" position="left" colorclass="slds-icon-text-error"/><system-label [label]="violation"/>
+                    </div>
+                }
+
+                <div class="slds-form-element" [class.slds-p-top_small]="violations().length > 0">
+                    <label class="slds-form-element__label"><system-label label="LBL_RESULT"/></label>
+                    <div class="slds-form-element__control">
+                        <div class="slds-select_container">
+                            <select class="slds-select" [ngModel]="result()" (ngModelChange)="chooseResult($event)">
+                                @for (option of resultOptions(); track option.value) {
+                                    <option [value]="option.value" [disabled]="option.isDisabled">{{option.label}}</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="slds-form-element__help slds-text-color_weak"><system-label label="LBL_MAINTENANCE_RESULT_HINT"/></div>
+                </div>
+
+                <div class="slds-form-element slds-p-top_small">
+                    <label class="slds-form-element__label"><system-label label="LBL_CLOSING_REMARK"/></label>
+                    <div class="slds-form-element__control">
+                        <system-input-textarea [rows]="3" [ngModel]="closingRemark()" (ngModelChange)="closingRemark.set($event)"/>
+                    </div>
+                </div>
+
+                @if (requiresSignature()) {
+                    <div class="slds-form-element slds-p-top_small">
+                        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                            <label class="slds-form-element__label"><abbr class="slds-required">*</abbr><system-label label="LBL_SIGNATURE"/></label>
+                            @if (signature()) {
+                                <button class="slds-button" (click)="clearSignature()"><system-label label="LBL_CLEAR"/></button>
+                            }
+                        </div>
+                        <div class="slds-text-body_small slds-text-color_weak slds-p-bottom_xx-small"><system-label label="LBL_MAINTENANCE_SIGN_HINT"/></div>
+                        <system-input-signature [ngModel]="signature()" (ngModelChange)="signature.set($event)"/>
+                    </div>
+                }
+            }
+        </div>
+    </system-modal-content>
+    <system-modal-footer>
+        <button class="slds-button slds-button_neutral" (click)="cancel()">
+            <system-label label="LBL_CANCEL"/>
+        </button>
+        <button class="slds-button slds-button_brand" [disabled]="!canConfirm()" (click)="confirm()">
+            <system-button-icon icon="lock" position="left"/><system-label label="LBL_MAINTENANCE_COMPLETE_AND_LOCK"/>
+        </button>
+    </system-modal-footer>
+</system-modal>

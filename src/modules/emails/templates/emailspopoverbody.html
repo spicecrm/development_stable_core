@@ -1,0 +1,7 @@
+@if (!isLoading && iframeUrl) {
+<iframe style="height: 400px" [src]="iframeUrl" style="resize: vertical" width="100%" frameborder="0" seamless="true" sandbox></iframe>
+} @if (isLoading) {
+<div class="slds-p-around_small">
+  <system-stencil></system-stencil>
+</div>
+}

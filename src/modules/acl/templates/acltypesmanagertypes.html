@@ -1,0 +1,50 @@
+<div style="height: 100%">
+  <div class="slds-grid slds-grid_vertical-align-center slds-p-around_x-small slds-border_bottom">
+    <h2 class="slds-text-heading_small">
+      <system-label label="LBL_MODULES"></system-label>
+    </h2>
+    <input class="slds-col_bump-left slds-size_1-of-2 slds-input" system-placeholder="LBL_FILTER" [(ngModel)]="filter" />
+  </div>
+  <div class="slds-scrollable" system-to-bottom>
+    @if (loading) {
+    <div class="slds-p-around_medium slds-align_absolute-center">
+      <system-spinner></system-spinner>
+    </div>
+    } @else {
+    <table class="slds-table slds-table_header-fixed slds-table_bordered slds-table_cell-buffer">
+      <thead>
+        <tr class="slds-text-title_caps">
+          <th style="width: 2.5rem" scope="col"></th>
+          <th scope="col">
+            <div class="slds-truncate slds-th__action">
+              <system-label label="LBL_MODULE" />
+            </div>
+          </th>
+          <th scope="col" style="width: 3rem"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (acltype of acltypeslist; track acltype) {
+        <tr (click)="selectType(acltype)" [ngClass]="{'slds-theme_shade': acltype.id == activeTypeId}">
+          <td>
+            <system-utility-icon class="slds-p-right_xx-small" size="xx-small" [icon]="acltype.scope == 'g' ? 'world' : 'people'" />
+          </td>
+          <td>
+            <div class="slds-truncate">
+              <system-link>{{acltype.module}}</system-link>
+            </div>
+          </td>
+          <td style="width: 3rem">
+            @if (acltype.usagecount > 0) {
+            <system-utility-icon icon="lock" size="x-small" addclasses="slds-icon slds-icon-text-default" />
+            } @if (acltype.usagecount == 0) {
+            <system-utility-icon icon="unlock" size="x-small" addclasses="slds-icon slds-icon-text-light" />
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+  </div>
+</div>

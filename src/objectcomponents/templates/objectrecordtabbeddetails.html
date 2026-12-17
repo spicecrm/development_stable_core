@@ -1,0 +1,20 @@
+<div class="slds-tabs_scoped slds-p-bottom_small slds-p-around_xx-small" [ngClass]="{'slds-p-around_small' : componentconfig.inModal}">
+     <ul class="slds-tabs_scoped__nav" role="tablist">
+          @for (tab of tabs; track tab; let tabindex = $index) {
+          <li class="slds-tabs_scoped__item slds-text-title_caps slds-active" [ngClass]="{'slds-active': tabindex === activeTab}" role="presentation" (click)="setActiveTab(tabindex)">
+               <a class="slds-tabs_scoped__link" href="javascript:void(0);" role="tab" aria-selected="false">
+                    @if (tab.hasErrors) {
+                    <span class="slds-badge" title="Invalid fields!">{{tab.hasErrors}}</span>
+                    } {{language.getLabel(tab.name, model.module)}}
+               </a>
+          </li>
+          }
+     </ul>
+     @for (tab of tabs; track tab; let tabindex = $index) { @if (checkRenderTab(tabindex)) {
+     <div class="slds-tabs_scoped__content slds-p-vertical_xxx-small slds-p-horizontal_none" [ngClass]="{'slds-active': showTab(tabindex)}" role="tabpanel" [hidden]="!showTab(tabindex)">
+          @if (tab.componentset) {
+          <object-tab-container-item (taberrors)="showErrorsOnTab(tabindex,$event)" [componentset]="tab.componentset"></object-tab-container-item>
+          }
+     </div>
+     } }
+</div>

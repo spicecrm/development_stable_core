@@ -1,0 +1,15 @@
+<td>
+  <system-icon [module]="model.module" size="xx-small"/>
+</td>
+@for (fieldsetfield of fieldsetfields; track fieldsetfield) {
+<td>
+  <field-container [field]="fieldsetfield.field" [fieldconfig]="fieldsetfield.fieldconfig" fielddisplayclass="slds-truncate"></field-container>
+</td>
+}
+<td class="slds-cell-shrink">
+  @if (editmode) {
+  <button type="button" class="slds-button slds-button_icon" system-title="LBL_DELETE" (click)="removeItem($event)">
+    <system-button-icon icon="delete"/>
+  </button>
+  }
+</td>

@@ -1,0 +1,5 @@
+@if (isAdmin()) {
+<div class="slds-p-around_xx-small" style="cursor: pointer" [title]="language.getLabel('LBL_WORKBENCH')" (click)="goAdmin()">
+  <system-utility-icon [icon]="'setup'" [size]="'x-small'"></system-utility-icon>
+</div>
+}

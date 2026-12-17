@@ -1,0 +1,98 @@
+<div class="slds-p-around_small">
+    <div>
+        @if (isLoading()) {
+            <management-objective-stencil/>
+        } @else {
+            <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-grid_align-spread slds-border_bottom slds-p-bottom_x-small slds-m-bottom_small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3 slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+                    @if (isScorecard()) {
+                        <span>{{rows().length}} <system-label label="LBL_MANAGEMENTOBJECTIVES"/></span>
+                        @if (withoutPerspectiveCount() > 0) {
+                            <span class="slds-m-left_x-small slds-text-color_error">· {{withoutPerspectiveCount()}} <system-label label="LBL_MANAGEMENTOBJECTIVES_NO_PERSPECTIVE"/></span>
+                        }
+                    } @else {
+                        <div class="slds-progress-bar slds-progress-bar_medium slds-size_1-of-4 slds-shrink-none slds-m-right_small">
+                            <span class="slds-progress-bar__value" [class.slds-progress-bar__value_success]="isWeightComplete()" [style.width.%]="weightBarWidth()"></span>
+                        </div>
+                        <span [class.slds-text-color_success]="isWeightComplete()" [class.slds-text-color_error]="!isWeightComplete()">
+                            <system-label label="LBL_WEIGHT"/> {{weightSum()}} %
+                        </span>
+                        <span class="slds-m-left_x-small slds-text-color_weak">· {{rows().length}} <system-label label="LBL_MANAGEMENTOBJECTIVES"/></span>
+                        @if (withoutParentCount() > 0 && plan()?.parent_type == 'Employees') {
+                            <span class="slds-m-left_x-small slds-text-color_weak">· {{withoutParentCount()}} <system-label label="LBL_MANAGEMENTOBJECTIVES_WITHOUT_PARENT"/></span>
+                        }
+                    }
+                </div>
+                <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-grid_align-end slds-m-bottom_x-small">
+                    <ng-content/>
+                    <div class="slds-m-left_small">
+                        @if (isEditing()) {
+                            <button class="slds-button slds-button_neutral" [disabled]="isSaving()" (click)="discard()"><system-label label="LBL_DISCARD"/></button>
+                            <button class="slds-button slds-button_brand" [disabled]="isSaving()" (click)="saveDraft()"><system-label label="LBL_SAVE"/></button>
+                        } @else if (isEditable()) {
+                            <button class="slds-button slds-button_neutral" (click)="isEditing.set(true)"><system-label label="LBL_EDIT"/></button>
+                        }
+                    </div>
+                </div>
+            </div>
+            @if (isEditing()) {
+                <div class="slds-grid slds-p-horizontal_small slds-text-title_caps slds-show_medium">
+                    <div class="slds-col slds-grid slds-gutters_x-small">
+                        <div class="slds-col" [class.slds-size_5-of-12]="!isScorecard()" [class.slds-size_6-of-12]="isScorecard()"><system-label label="LBL_MANAGEMENTOBJECTIVE"/></div>
+                        <div class="slds-col slds-size_2-of-12"><system-label label="LBL_OBJECTIVE_TYPE"/></div>
+                        <div class="slds-col slds-size_4-of-12"><system-label label="LBL_TARGET_VALUE"/></div>
+                        @if (!isScorecard()) {
+                            <div class="slds-col slds-size_1-of-12"><system-label label="LBL_WEIGHT"/></div>
+                        }
+                    </div>
+                    <div class="slds-grid slds-shrink-none slds-m-left_small slds-hidden">
+                        @if (!isScorecard()) {
+                            <span class="slds-button slds-button_icon"><system-button-icon icon="target"/></span>
+                        }
+                        <span class="slds-button slds-button_icon slds-m-left_xx-small"><system-button-icon icon="delete"/></span>
+                    </div>
+                </div>
+            }
+            <fieldset [disabled]="isSaving()">
+                @if (isScorecard()) {
+                    <div cdkDropListGroup>
+                        @for (group of perspectiveGroups(); track group.perspective.value) {
+                            <div class="slds-box slds-box_small slds-theme_shade slds-m-top_small">
+                                <management-objective-perspective-header [perspective]="group.perspective">
+                                    @if (isEditing() && group.perspective.value) {
+                                        <button class="slds-button slds-button_icon slds-button_icon-border-filled" system-title="LBL_MANAGEMENTOBJECTIVES_ADD" (click)="addRowTo(group.perspective.value)">
+                                            <system-button-icon icon="add"/>
+                                        </button>
+                                    }
+                                </management-objective-perspective-header>
+                                <div cdkDropList [cdkDropListData]="group.perspective.value" [cdkDropListDisabled]="!isEditable()" (cdkDropListDropped)="moveRowToPerspective($event)">
+                                    @for (row of group.rows; track row.id) {
+                                        <management-objective-plan-set-item cdkDrag class="slds-drag--preview" [row]="row" [isEditable]="isEditing()" [isSortable]="isEditable()" [isParentPickable]="false" [isScorecard]="true"
+                                                                            (change$)="updateRow(indexOfRow(row), $event)" (delete$)="removeRow(indexOfRow(row))"/>
+                                    } @empty {
+                                        <div class="slds-p-around_x-small slds-text-body_small slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                } @else {
+                    <div cdkDropList [cdkDropListDisabled]="!isEditable()" (cdkDropListDropped)="moveRow($event)">
+                        @for (row of rows(); track row.id; let index = $index) {
+                            <management-objective-plan-set-item cdkDrag class="slds-drag--preview" [row]="row" [isEditable]="isEditing()" [isSortable]="isEditable()" [isParentPickable]="plan()?.parent_type == 'Employees'"
+                                                                (change$)="updateRow(index, $event)" (delete$)="removeRow(index)" (pickParent$)="pickParent(index)"/>
+                        } @empty {
+                            <div class="slds-p-around_medium slds-text-align_center slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></div>
+                        }
+                    </div>
+                    @if (isEditing()) {
+                        <button class="slds-button slds-button_neutral slds-button_stretch slds-m-top_small" (click)="addRow()">
+                            <system-button-icon icon="add" position="left"/>
+                            <system-label label="LBL_MANAGEMENTOBJECTIVES_ADD"/>
+                        </button>
+                    }
+                }
+            </fieldset>
+        }
+    </div>
+</div>

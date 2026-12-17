@@ -1,0 +1,82 @@
+<div (dblclick)="startEditing()">
+<div class="slds-grid slds-grid_vertical-align-center">
+  @if (displayLabel) {
+  <field-label [fieldname]="fieldname" [fieldconfig]="fieldconfig"/>
+  }
+  @if (!isEditMode() && isEditable()) {
+  <button class="slds-button slds-button_icon spice-button-icon-light slds-col_bump-left" (click)="startEditing()">
+    <system-button-icon icon="edit"/>
+  </button>
+  }
+</div>
+@if (isEditMode() || entries().length > 0) {
+<div class="slds-box slds-p-around_none">
+  @if (isEditMode()) {
+  <div class="slds-media slds-p-vertical_x-small slds-p-horizontal_small">
+    <div class="slds-media__figure">
+      <span class="slds-avatar slds-avatar_circle slds-avatar_x-small">
+        <abbr class="slds-avatar__initials" [title]="authorName">{{authorInitials}}</abbr>
+      </span>
+    </div>
+    <div class="slds-media__body">
+      <div class="slds-grid slds-grid_vertical-align-center slds-wrap slds-m-bottom_xx-small">
+        @if (currentAuthorModel) {
+        <span class="slds-text-title_bold slds-m-right_x-small" [system-model-provider]="currentAuthorModel" [system-view-provider]="{displayLabels: false}">
+          <field-container field="full_name" [fieldconfig]="{link: true}" fielddisplayclass="slds-truncate"/>
+        </span>
+        } @else {
+        <span class="slds-text-title_bold slds-m-right_x-small">{{authorName}}</span>
+        }
+        <span class="slds-text-color_weak slds-text-body_small"><system-display-datetime [date]="draftTimestamp()"/></span>
+      </div>
+      <textarea #focus class="slds-textarea" [rows]="inputRows" [placeholder]="placeholder" [ngModel]="newLogEntry()" (ngModelChange)="setNewLogEntry($event)"></textarea>
+    </div>
+  </div>
+  }
+  @for (entry of visibleEntries(); track entry.key; let isFirst = $first) {
+  <div class="slds-media slds-p-vertical_x-small slds-p-horizontal_small" [class.slds-border_top]="!isFirst || isEditMode()">
+    <div class="slds-media__figure">
+      <span class="slds-avatar slds-avatar_circle slds-avatar_x-small">
+        <abbr class="slds-avatar__initials" [title]="entry.authorName">{{entry.initials}}</abbr>
+      </span>
+    </div>
+    <div class="slds-media__body">
+      <div class="slds-grid slds-grid_vertical-align-center slds-wrap">
+        @if (entry.authorModel) {
+        <span class="slds-text-title_bold slds-m-right_x-small" [system-model-provider]="entry.authorModel" [system-view-provider]="{displayLabels: false}">
+          <field-container field="full_name" [fieldconfig]="{link: true}" fielddisplayclass="slds-truncate"/>
+        </span>
+        } @else {
+        <span class="slds-text-title_bold slds-m-right_x-small">{{entry.authorName}}</span>
+        }
+        <span class="slds-text-color_weak slds-text-body_small"><system-display-datetime [date]="entry.timestamp"/></span>
+        @if (entry.isNew) {
+        <span class="slds-badge slds-theme_success slds-m-left_x-small"><system-label label="LBL_NEW"/></span>
+        }
+      </div>
+      @for (line of entry.lines; track $index) {
+      <div>{{line}}</div>
+      }
+      @if (entry.isTruncated) {
+      <a class="slds-text-link" href="javascript:void(0);" [attr.aria-expanded]="entry.isExpanded" (click)="toggleExpanded(entry.key)"><system-label [label]="entry.isExpanded ? 'LBL_LESS' : 'LBL_MORE'"/></a>
+      }
+    </div>
+  </div>
+  }
+</div>
+@if (entries().length > 0) {
+<div class="slds-grid slds-grid_vertical-align-center slds-grid_align-end slds-p-horizontal_small slds-p-vertical_xx-small">
+  <span class="slds-text-color_weak">{{entries().length}} <system-label [label]="countLabel()"/></span>
+  @if (canExpandTrail()) {
+  <button class="slds-button slds-button_icon slds-m-left_xx-small" [attr.aria-expanded]="isTrailExpanded()" (click)="toggleTrail()">
+    <system-button-icon [icon]="isTrailExpanded() ? 'chevronup' : 'chevrondown'"/>
+  </button>
+  }
+</div>
+}
+} @else {
+<div class="slds-box slds-box_x-small slds-text-color_weak">
+  <system-label label="MSG_NO_RECORDS_FOUND"/>
+</div>
+}
+</div>

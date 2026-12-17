@@ -1,0 +1,47 @@
+@if (!isEditMode){
+<spice-page-builder-block-chrome [element]="element" icon="text" label="LBL_TEXT"
+  (edit$)="edit()" (duplicate$)="duplicate()" (save$)="spicePageBuilderService.saveCustomElement(element, 'item')" (delete$)="delete$.emit()">
+  <article (dblclick)="edit()" class="spice-drop-zone-content">
+    <div [style.background-color]="element.attributes['container-background-color']">
+      <div [innerHTML]="element.content" [ngStyle]="style"></div>
+    </div>
+  </article>
+</spice-page-builder-block-chrome>
+} @else {
+<div [ngStyle]="editorStyle">
+  @if (!element.attributes['media-article-part']) {
+  <div class="slds-grid slds-size_1-of-1 slds-scrollable_y slds-height_full slds-p-around_xx-small" style="min-height: 0">
+    @switch (element.attributes['editor-type']) { @case ('html') {
+    <system-html-editor innerheight="100%" [resizeable]="false" [(ngModel)]="element.content" (ngModelChange)="onContentChange()" class="slds-size_1-of-1 slds-height_full spice-page-builder-text-editor"></system-html-editor>
+    } @default {
+    <system-richtext-editor innerheight="100%" [resizeable]="false" [(ngModel)]="element.content" (ngModelChange)="onContentChange()" class="slds-size_1-of-1 slds-height_full spice-page-builder-text-editor"></system-richtext-editor>
+    } }
+  </div>
+  } @else {
+  <div class="slds-height_full slds-p-around_x-small">
+    <div class="slds-size_1-of-2 slds-m-bottom_small">
+      <spice-page-builder-input-article-part type="article" [(ngModel)]="element.attributes['media-article-part']" (ngModelChange)="handleMediaAttributeChange($event)" />
+    </div>
+    <div [innerHtml]="element.content"></div>
+  </div>
+  }
+</div>
+<div style="max-height: 50%" class="slds-scrollable_y">
+  <system-section titlelabel="LBL_STYLING" class="spice-collapsible-tab-grow" [expanded]="styleExpanded" (toggleExpanded)="styleExpanded = $event">
+    <div class="slds-size_1-of-1 slds-height_full slds-p-horizontal_xx-small slds-p-vertical_x-small slds-scrollable_y">
+      <div class="slds-size_1-of-1 slds-grid slds-wrap">
+        <div class="slds-form-element slds-grid slds-size_1-of-1 slds-grid">
+          <div class="slds-size_1-of-2">
+            <label class="slds-form-element__label"><system-label label="LBL_EDIT_WITH"></system-label></label>
+            <system-input-radio-button-group [(ngModel)]="element.attributes['editor-type']" [inputOptions]="[{value: 'richText', label: 'LBL_RICH_TEXT_EDITOR'}, {value: 'html', label: 'LBL_HTML'}]" class="spice-display-block"></system-input-radio-button-group>
+          </div>
+          <div class="slds-size_1-of-2">
+            <spice-page-builder-input-article-part type="article" [(ngModel)]="element.attributes['media-article-part']" (ngModelChange)="handleMediaAttributeChange($event)" />
+          </div>
+        </div>
+        <spice-page-builder-element-attributes class="slds-size_1-of-1" [attributesList]="attributesList" [element]="element" />
+      </div>
+    </div>
+  </system-section>
+</div>
+}

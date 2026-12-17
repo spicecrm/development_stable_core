@@ -1,0 +1,164 @@
+<div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+  <h3 class="slds-text-heading_small slds-col_bump-right"><system-label label="LBL_FIELDS"/></h3>
+  <button class="slds-button slds-button_neutral" [disabled]="disabled() || columnsLoading() || isComplete()" (click)="addField()">
+    <system-button-icon icon="add" position="left"/><system-label label="LBL_ADD_FIELD"/>
+  </button>
+</div>
+<div class="slds-scrollable_x">
+  <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+    <thead>
+      <tr class="slds-line-height_reset">
+        <th scope="col"></th>
+        <th scope="col"><system-label label="LBL_NAME"/></th>
+        <th scope="col"><system-label label="LBL_TYPE"/></th>
+        <th scope="col" class="slds-text-align_center"><system-label label="LBL_HIDDEN"/></th>
+        <th scope="col" class="slds-text-align_center"><system-label label="LBL_DETAIL_ONLY"/></th>
+        <th scope="col" class="slds-text-align_center"><system-label label="LBL_READONLY"/></th>
+        <th scope="col" class="slds-text-align_center"><system-label label="LBL_REQUIRED"/></th>
+        <th scope="col"></th>
+      </tr>
+    </thead>
+    <tbody cdkDropList [cdkDropListData]="rows()" [cdkDropListDisabled]="disabled()" (cdkDropListDropped)="dropField($event)" class="spice-configurator-fields-rows">
+      @for (row of rows(); track $index; let fieldIndex = $index) {
+      <tr class="slds-align-top" cdkDrag cdkDragLockAxis="y" cdkDragBoundary=".spice-configurator-fields-rows" [cdkDragDisabled]="disabled()">
+        <td class="slds-cell-shrink slds-text-align_center">
+          <system-utility-icon cdkDragHandle class="spice-drag-handle" icon="drag_and_drop" size="x-small" system-title="LBL_MOVE"/>
+        </td>
+        <td>
+          <div class="slds-form-element" [class.slds-has-error]="row.isNotInDictionary || !row.field.name">
+            <system-select [idOnly]="true" [disabled]="disabled() || columnsLoading() || columns().length == 0" [ngModel]="row.field.name" (ngModelChange)="updateField(fieldIndex, {name: $event})">
+              @for (name of row.nameOptions; track name) {
+              <system-select-option [value]="name" [display]="name"/>
+              }
+            </system-select>
+            @if (row.isNotInDictionary) {
+            <div class="slds-form-element__help"><system-label label="LBL_FIELD_NOT_IN_DICTIONARY"/></div>
+            }
+          </div>
+        </td>
+        <td>
+          <system-select [idOnly]="true" [disabled]="disabled()" [ngModel]="row.field.type || 'string'" (ngModelChange)="setType(fieldIndex, $event)">
+            @for (type of fieldTypes; track type) {
+            <system-select-option [value]="type" [display]="type"/>
+            }
+          </system-select>
+        </td>
+        <td class="slds-text-align_center"><system-checkbox [disabled]="disabled()" [ngModel]="!!row.field.hidden" (ngModelChange)="updateField(fieldIndex, {hidden: $event})"/></td>
+        <td class="slds-text-align_center"><system-checkbox [disabled]="disabled()" [ngModel]="!!row.field.detailonly" (ngModelChange)="updateField(fieldIndex, {detailonly: $event})"/></td>
+        <td class="slds-text-align_center"><system-checkbox [disabled]="disabled()" [ngModel]="!!row.field.readonly" (ngModelChange)="updateField(fieldIndex, {readonly: $event})"/></td>
+        <td class="slds-text-align_center"><system-checkbox [disabled]="disabled()" [ngModel]="!!row.field.required" (ngModelChange)="updateField(fieldIndex, {required: $event})"/></td>
+        <td>
+          <div class="slds-grid slds-grid_align-end">
+            @if (row.hasSettings) {
+            <button class="slds-button slds-button_icon slds-button_icon-border-filled" (click)="toggleSettings(fieldIndex)" [system-title]="expandedIndex() == fieldIndex ? 'LBL_COLLAPSE' : 'LBL_EXPAND'">
+              <system-button-icon [icon]="expandedIndex() == fieldIndex ? 'chevronup' : 'chevrondown'"/>
+            </button>
+            }
+            <button class="slds-button slds-button_icon slds-m-left_xx-small" [disabled]="disabled()" (click)="removeField(fieldIndex)" system-title="LBL_DELETE">
+              <system-button-icon icon="delete"/>
+            </button>
+          </div>
+        </td>
+      </tr>
+      @if (row.hasSettings && expandedIndex() == fieldIndex) {
+      <tr>
+        <td></td>
+        <td colspan="7">
+          @switch (row.field.type) {
+          @case ('enum') {
+          <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+            <div class="slds-text-title slds-col_bump-right"><system-label label="LBL_OPTIONS"/></div>
+            <button class="slds-button slds-button_neutral" [disabled]="disabled()" (click)="addOption(fieldIndex)">
+              <system-button-icon icon="add" position="left"/><system-label label="LBL_ADD"/>
+            </button>
+          </div>
+          @for (option of row.options; track $index; let optionIndex = $index) {
+          <div class="slds-grid slds-gutters_xx-small slds-m-bottom_xx-small">
+            <div class="slds-col slds-size_1-of-2"><input class="slds-input" [disabled]="disabled()" system-placeholder="LBL_VALUE" [ngModel]="option.value" (ngModelChange)="updateOption(fieldIndex, optionIndex, {value: $event})"/></div>
+            <div class="slds-col slds-grow"><input class="slds-input" [disabled]="disabled()" system-placeholder="LBL_LABEL" [ngModel]="option.label" (ngModelChange)="updateOption(fieldIndex, optionIndex, {label: $event})"/></div>
+            <div class="slds-col slds-grow-none">
+              <button class="slds-button slds-button_icon" [disabled]="disabled()" (click)="removeOption(fieldIndex, optionIndex)" system-title="LBL_REMOVE">
+                <system-button-icon icon="delete"/>
+              </button>
+            </div>
+          </div>
+          }
+          }
+          @case ('foreign') {
+          <div class="slds-grid slds-wrap slds-gutters_xx-small">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+              <div class="slds-form-element">
+                <label class="slds-form-element__label"><system-label label="LBL_DICTIONARY"/></label>
+                <div class="slds-form-element__control">
+                  <system-input-dictionary [useName]="true" [disabled]="disabled()" [ngModel]="row.field.foreign?.dictionary" (ngModelChange)="updateForeign(fieldIndex, {dictionary: $event})"/>
+                </div>
+              </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+              <div class="slds-form-element">
+                <label class="slds-form-element__label"><system-label label="LBL_VALUE"/></label>
+                <div class="slds-form-element__control">
+                  <input class="slds-input" [disabled]="disabled()" [ngModel]="row.field.foreign?.value" (ngModelChange)="updateForeign(fieldIndex, {value: $event})"/>
+                </div>
+              </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+              <div class="slds-form-element">
+                <label class="slds-form-element__label"><system-label label="LBL_DISPLAY"/></label>
+                <div class="slds-form-element__control">
+                  <input class="slds-input" [disabled]="disabled()" [ngModel]="row.field.foreign?.display" (ngModelChange)="updateForeign(fieldIndex, {display: $event})"/>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+          @case ('json') {
+          <div class="slds-grid slds-wrap slds-gutters_xx-small">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+              <div class="slds-form-element">
+                <label class="slds-form-element__label"><system-label label="LBL_JSON_SCHEMA"/></label>
+                <div class="slds-form-element__control">
+                  <system-select [idOnly]="true" [disabled]="disabled()" [ngModel]="row.field.jsonschema" (ngModelChange)="updateField(fieldIndex, {jsonschema: $event})">
+                    @for (option of jsonSchemaOptions; track option.value) {
+                    <system-select-option [value]="option.value" [display]="option.display"/>
+                    }
+                  </system-select>
+                </div>
+              </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+              <div class="slds-form-element">
+                <label class="slds-form-element__label"><system-label label="LBL_JSON_SCHEMA_FIELD"/></label>
+                <div class="slds-form-element__control">
+                  <system-select [idOnly]="true" [disabled]="disabled() || jsonSchemaIdFields().length == 0" [ngModel]="row.field.jsonschemafield" (ngModelChange)="updateField(fieldIndex, {jsonschemafield: $event})">
+                    @for (name of jsonSchemaIdFields(); track name) {
+                    <system-select-option [value]="name" [display]="name"/>
+                    }
+                  </system-select>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+          @case ('fieldname') {
+          <div class="slds-form-element slds-size_1-of-1 slds-medium-size_1-of-2">
+            <label class="slds-form-element__label"><system-label label="LBL_MODULEFIELD"/></label>
+            <div class="slds-form-element__control">
+              <system-select [idOnly]="true" [disabled]="disabled() || moduleFields().length == 0" [ngModel]="row.field.modulefield" (ngModelChange)="updateField(fieldIndex, {modulefield: $event})">
+                @for (name of moduleFields(); track name) {
+                <system-select-option [value]="name" [display]="name"/>
+                }
+              </system-select>
+            </div>
+          </div>
+          }
+          }
+        </td>
+      </tr>
+      }
+      } @empty {
+      <tr><td colspan="8" class="slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></td></tr>
+      }
+    </tbody>
+  </table>
+</div>

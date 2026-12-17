@@ -1,0 +1,67 @@
+# hide heasders
+<IfModule mod_headers.c>
+  Header unset X-Powered-By
+  Header always unset X-Powered-By
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none';"
+  # the office editor (Collabora) repeats its WOPI access token as Bearer header, which would be taken for an api key;
+  # THE_REQUEST, because REQUEST_URI is already the rewritten index.php when the headers are set
+  RequestHeader set force-authorization-none "true" "expr=%{THE_REQUEST} =~ m#/common/officeeditor/wopi/#"
+  # the LTI tool sends its platform access token as Bearer header, which would be taken for an api key
+  RequestHeader set force-authorization-none "true" "expr=%{THE_REQUEST} =~ m#/module/LMSCourseUnits/[^/]+/lti/lineitem#"
+  # the LTI launch page posts the launch message to the tool and runs inside the iframe of the training modal,
+  # and the tool posts the deep linking response of a content selection back into the same iframe;
+  # THE_REQUEST, because REQUEST_URI is already the rewritten index.php when the headers are set
+  Header always unset X-Frame-Options "expr=%{THE_REQUEST} =~ m#/module/(LMSUnitProgress/lti/authorize|LMSCourseUnits/lti/selection/return)#"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors *;" "expr=%{THE_REQUEST} =~ m#/module/(LMSUnitProgress/lti/authorize|LMSCourseUnits/lti/selection/return)#"
+</IfModule>
+# Remove server signature
+ServerSignature Off
+
+RewriteEngine On
+
+# Some hosts may require you to use the `RewriteBase` directive.
+# If you need to use the `RewriteBase` directive, it should be the
+# absolute physical path to the directory that contains this htaccess file.
+#
+# RewriteBase /
+
+# RewriteCond %{REQUEST_METHOD} OPTIONS
+# RewriteRule ^(.*)$ $1 [R=200,L]
+
+# RewriteCond %{REQUEST_FILENAME} !-f
+# RewriteRule "^(.*)KREST(.*)" "$1/$2" [R=302,L]
+
+
+RewriteCond %{REQUEST_URI} ^(.*)soap(.*)$
+RewriteRule ^ include/Soap/soap.php [QSA,L]
+#RewriteRule ^ soap.php [QSA,L]
+
+RewriteCond %{REQUEST_URI} ^(.*)install(.*)$ [OR]
+RewriteCond %{REQUEST_URI} ^(.*)install(\.php)$
+RewriteRule ^ include/SpiceInstaller/install.php [QSA,L]
+
+# use the rewrite rule below if loaded as CLI in Apache
+# CGIPassAuth shoudl not require the rewrite rule as below .. it is causing errors in latest apache builds
+CGIPassAuth On
+#<IfModule !mod_php.so>
+#    RewriteRule ^ index.php?PHP_AUTH_DIGEST_RAW=%{HTTP:Authorization} [QSA,L]
+#</IfModule>
+
+# the default rewrite
+RewriteRule ^ index.php [QSA,L]
+
+#deny any unauthorized file access
+<Files *.*>
+    Order Deny,Allow
+    Deny from all
+</Files>
+<FilesMatch "index.php|install.php|soap.php">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+

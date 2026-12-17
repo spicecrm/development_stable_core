@@ -1,0 +1,9 @@
+<div class="slds-height_full">
+  <div #headercontainer class="slds-grid slds-grid_vertical-align-center slds-border_bottom slds-p-around_x-small">
+    <system-icon module="Calendar" size="small"></system-icon>
+    <h2 class="slds-text-heading_medium slds-truncate">{{title}}</h2>
+  </div>
+  <div [ngStyle]="contentStyle" class="slds-size_1-of-1">
+    <calendar-sheet-schedule [setdate]="calendarDate" [availableCalendars]="calendar.availableCalendars" (untildate$)="scheduleUntilDate = $event"></calendar-sheet-schedule>
+  </div>
+</div>

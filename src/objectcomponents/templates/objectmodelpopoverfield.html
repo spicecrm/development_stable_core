@@ -1,0 +1,8 @@
+@if (fieldname) {
+<div class="slds-p-vertical_xx-small slds-p-horizontal_large" [ngClass]="{'slds-hide' : hidden}">
+     @if (!fieldconfig.hidelabel) {
+     <field-label [fieldname]="fieldname"></field-label>
+     }
+     <field-container [fieldname]="fieldname" [fieldconfig]="fieldconfig"></field-container>
+</div>
+}

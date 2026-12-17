@@ -1,0 +1,21 @@
+<system-modal size="large">
+  <system-modal-header (close)="close()">
+    <system-label [label]="isReadOnly() ? 'LBL_CONFIGURATION' : 'LBL_EDIT'"/>
+  </system-modal-header>
+  <system-modal-content margin="x-small">
+    <system-json-object [disabled]="isReadOnly()" [schema]="schema()" [showRequiredErrors]="showRequiredErrors()" [ngModel]="value()" (ngModelChange)="value.set($event)"/>
+  </system-modal-content>
+  <system-modal-footer>
+    @if (isReadOnly()) {
+    <button class="slds-button slds-button_neutral" (click)="close()"><system-label label="LBL_CLOSE"/></button>
+    } @else {
+    <div class="slds-grid slds-grid_vertical-align-center">
+      <button class="slds-button slds-button_icon slds-button_icon-border-filled slds-col_bump-right" (click)="openPasteModal()" system-title="LBL_PASTE">
+        <system-button-icon icon="paste"/>
+      </button>
+      <button class="slds-button slds-button_neutral" (click)="close()"><system-label label="LBL_CANCEL"/></button>
+      <button class="slds-button slds-button_brand" (click)="confirm()"><system-label label="LBL_OK"/></button>
+    </div>
+    }
+  </system-modal-footer>
+</system-modal>

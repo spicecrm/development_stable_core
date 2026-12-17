@@ -1,0 +1,67 @@
+<div class="slds-form-element slds-m-bottom_x-small">
+    <label class="slds-form-element__label">
+        <system-label label="LBL_NAME"/>
+        <system-utility-icon [icon]="itemData().scope == 'global' ? 'world' : 'user'" addclasses="slds-icon slds-icon-text-default" size="xx-small" style="user-select: none"/>
+    </label>
+
+    <div class="slds-form-element__control">
+        @if(fieldsetData()){
+            <input [disabled]="!fieldsetManager.canEdit()" type="text" class="slds-input" [(ngModel)]="fieldsetData().name"/>
+        } @else {
+            <div class="slds-text-color_error">undefined</div>
+        }
+    </div>
+</div>
+<div class="slds-form-element slds-m-bottom_x-small">
+    <label class="slds-form-element__label" >ID of Parent Fieldset</label>
+    <div class="slds-form-element__control">
+        <input type="text" class="slds-input" [ngModel]="itemData().fieldset_id" disabled/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-bottom_x-small">
+    <label class="slds-form-element__label" >ID of Parent Fieldset Element</label>
+    <div class="slds-form-element__control">
+        <input type="text" class="slds-input" [ngModel]="itemData().id" disabled/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-bottom_x-small">
+    <label class="slds-form-element__label" >ID of Fieldset</label>
+    <div class="slds-form-element__control">
+        <input type="text" class="slds-input" [ngModel]="itemData().fieldset" disabled/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_x-small">
+    <label class="slds-form-element__label"><system-label label="LBL_PACKAGE"/></label>
+    <div class="slds-form-element__control">
+        <system-input-package [disabled]="!fieldsetManager.canEdit()" [(ngModel)]="itemData().package"/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_x-small">
+    <label class="slds-form-element__label"><system-label label="LBL_VERSION"/></label>
+    <div class="slds-form-element__control">
+        <system-input-version [disabled]="!fieldsetManager.canEdit()" [(ngModel)]="itemData().version"/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_x-small">
+    <label class="slds-form-element__label"><system-label label="LBL_FORMCLASS"/></label>
+    <div class="slds-form-element__control">
+        <input [disabled]="!fieldsetManager.canEdit()" type="text" class="slds-input" [(ngModel)]="fieldConfig().formclass"/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-vertical_x-small">
+    <system-checkbox [(ngModel)]="fieldConfig().direction">
+        <system-label label="LBL_VERTICAL"/>
+    </system-checkbox>
+</div>
+<div class="slds-form-element slds-m-top_x-small">
+    <label class="slds-form-element__label"><system-label label="LBL_WIDTH"/> (number of parts, leave blank for 1)</label>
+    <div class="slds-form-element__control">
+        <input [disabled]="!fieldsetManager.canEdit()" type="text" class="slds-input" [(ngModel)]="fieldConfig().width"/>
+    </div>
+</div>
+<div class="slds-form-element slds-m-top_x-small">
+    <label class="slds-form-element__label"><system-label label="LBL_REQUIREDMODELSTATE"/></label>
+    <div class="slds-form-element__control">
+        <input [disabled]="!fieldsetManager.canEdit()" type="text" class="slds-input" [(ngModel)]="fieldConfig().requiredmodelstate"/>
+    </div>
+</div>

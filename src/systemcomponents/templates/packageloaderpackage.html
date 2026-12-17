@@ -1,0 +1,86 @@
+<article class="slds-card slds-card_boundary slds-m-around_none slds-height_full" [style.border]="isCoreToLoad() ? '2px solid var(--slds-g-color-brand-base-50, #0176d3)' : null">
+  <div class="slds-grid slds-grid_vertical slds-height_full" [class.slds-p-around_small]="!isCompact()" [class.slds-p-around_x-small]="isCompact()">
+    <div class="slds-grid slds-grid_vertical-align-start">
+      <div class="slds-no-flex slds-p-right_x-small" [style.opacity]="step() ? 0.5 : 1">
+        @switch (view().state) {
+        @case ('loaded') {
+        <system-utility-icon icon="success" size="x-small" colorclass="slds-icon-text-success"/>
+        }
+        @case ('available') {
+        <system-utility-icon icon="routing_offline" size="x-small" colorclass="slds-icon-text-light"/>
+        }
+        @default {
+        <system-utility-icon icon="warning" size="x-small" colorclass="slds-icon-text-warning"/>
+        }
+        }
+      </div>
+      <div class="slds-col slds-grow slds-has-flexi-truncate" [style.opacity]="step() ? 0.5 : 1">
+        <div class="slds-grid slds-grid_vertical-align-center">
+          <h3 class="slds-text-heading_small slds-truncate slds-p-right_x-small" [title]="view().package.name">{{view().package.name}}</h3>
+        </div>
+        <code class="slds-text-font_monospace slds-text-body_small slds-text-color_weak">{{view().package.package}}</code>
+      </div>
+      <div class="slds-no-flex slds-p-left_x-small slds-grid slds-grid_vertical-align-center">
+        @if (step()) {
+        <system-spinner size="14"/>
+        <span class="slds-p-left_x-small slds-text-body_small"><system-label [label]="stepLabel()"/></span>
+        } @else {
+        @switch (view().state) {
+        @case ('loaded') {
+        <div class="slds-button-group" role="group">
+          <button class="slds-button slds-button_neutral" [disabled]="isOtherTaskRunning()" (click)="loadPackage()"><system-label label="LBL_RELOAD"/></button>
+          @if (!isCore()) {
+          <button class="slds-button slds-button_neutral" [disabled]="isOtherTaskRunning() || !!view().removeBlockedReason" [title]="view().removeBlockedReason ?? ''" (click)="removePackage()"><system-label label="LBL_REMOVE"/></button>
+          }
+        </div>
+        }
+        @default {
+        <button class="slds-button slds-button_brand" [disabled]="isOtherTaskRunning() || !!view().loadBlockedReason" [title]="view().loadBlockedReason ?? ''" (click)="loadPackage()"><system-label label="LBL_LOAD"/></button>
+        }
+        }
+        }
+      </div>
+    </div>
+    @if (isCoreToLoad()) {
+    <p class="slds-p-top_x-small slds-text-title_bold" [style.color]="'var(--slds-g-color-brand-base-50, #0176d3)'"><system-label label="LBL_PACKAGE_CORE_LOAD_FIRST"/></p>
+    }
+    <div class="slds-p-top_x-small" [style.opacity]="step() ? 0.5 : 1">
+      @if (isCompact()) {
+      <p class="slds-truncate" [title]="view().package.description ?? ''">{{view().package.description}}</p>
+      } @else {
+      <p class="slds-line-clamp_x-small" [title]="view().package.description ?? ''">{{view().package.description}}</p>
+      }
+    </div>
+    <div class="slds-grid slds-grid_vertical slds-col_bump-top slds-p-top_x-small" [style.opacity]="step() ? 0.5 : 1">
+      @if (hasRequirements()) {
+      <div class="slds-grid slds-wrap slds-grid_vertical-align-center">
+        @if (!isCompact()) {
+        <span class="slds-text-body_small slds-text-color_weak slds-p-right_x-small"><system-label label="LBL_PACKAGE_REQUIRES"/></span>
+        }
+        @for (requirement of view().requirements; track requirement.kind + requirement.key) {
+        <span class="slds-badge slds-badge_lightest slds-m-right_xx-small slds-m-vertical_xxx-small">
+          <span class="slds-badge__icon slds-badge__icon_left">
+            <system-utility-icon [icon]="requirement.kind == 'extension' ? 'apex_plugin' : 'archive'" size="xx-small" [colorclass]="requirement.isMet ? 'slds-icon-text-success' : 'slds-icon-text-error'"/>
+          </span>
+          {{requirement.label}}
+        </span>
+        }
+      </div>
+      }
+      @if (!isCompact() && view().usedBy.length > 0) {
+      <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-p-top_xx-small">
+        <span class="slds-text-body_small slds-text-color_weak slds-p-right_x-small"><system-label label="LBL_PACKAGE_REQUIRED_BY"/></span>
+        @for (name of view().usedBy; track name) {
+        <span class="slds-badge slds-m-right_xx-small slds-m-vertical_xxx-small">{{name}}</span>
+        }
+      </div>
+      }
+      @if (!isCompact() && view().state == 'blocked' && view().loadBlockedReason) {
+      <p class="slds-text-body_small slds-text-color_error slds-p-top_xx-small">{{view().loadBlockedReason}}</p>
+      }
+    </div>
+    @if (step() == 'configuration') {
+    <system-loader-progress class="slds-size_full slds-p-top_x-small"/>
+    }
+  </div>
+</article>

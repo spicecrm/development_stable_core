@@ -1,0 +1,317 @@
+<?php
+/***** SPICE-HEADER-SPACEHOLDER *****/
+use SpiceCRM\includes\RESTManager;
+use SpiceCRM\modules\Dashboards\api\controllers\DashboardManagerController;
+use SpiceCRM\includes\Middleware\ValidationMiddleware;
+
+/**
+ * get a Rest Manager Instance
+ */
+$RESTManager = RESTManager::getInstance();
+
+$routes = [
+    [
+        'method'      => 'get',
+        'route'       => '/module/Dashboards/dashlets',
+        'class'       => DashboardManagerController::class,
+        'function'    => 'getGlobalAndCustomDashlet',
+        'description' => 'selects all global and custom dashlets',
+        'options'     => ['noAuth' => false, 'adminOnly' => false],
+    ],
+    [
+        'method'      => 'post',
+        'route'       => '/module/Dashboards/dashlets/{dashletId}',
+        'class'       => DashboardManagerController::class,
+        'function'    => 'replaceDashlet',
+        'description' => 'replaces into the database',
+        'options'     => ['noAuth' => false, 'adminOnly' => true, 'validate' => true],
+        'parameters'  => [
+            'dashletId' => [
+                'in'          => 'path',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+                'required'    => false,
+                'description' => 'GUID of the dashlet',
+            ],
+            'acl_action'      => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'ACL action',
+            ],
+            'component'       => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'Name of the component class',
+            ],
+            'componentconfig' => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_COMPLEX,
+                'required'    => false,
+                'description' => 'Configuration of the component',
+            ],
+            'description'     => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'Description of the dashlet',
+            ],
+            'icon'            => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'Dashlet icon',
+            ],
+
+            'id'              => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+                'required'    => true,
+                'description' => 'GUID of the dashlet',
+            ],
+
+            'label'           => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'Dashlet label',
+            ],
+            'module'          => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_MODULE,
+                'required'    => false,
+                'description' => 'Module name',
+            ],
+            'name'            => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'Name of the dashlet',
+            ],
+            'sortfield'        => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'name of a of a fied to sort after',
+            ],
+            'sortdirection'   => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'sort direction for sort field',
+            ],
+            'type'     => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'a type',
+            ],
+            'version'     => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'a spicecrm release number',
+            ],
+            'package'     => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'a spicecrm package name',
+            ],
+            'type' => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_ENUM,
+                'required'    => false,
+                'description' => 'the scope',
+                'options' => ['global', 'custom']
+            ],
+            'package' => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'the Package'
+            ],
+            'version' => [
+                'in'          => 'body',
+                'type'        => ValidationMiddleware::TYPE_STRING,
+                'required'    => false,
+                'description' => 'the Version'
+            ],
+        ],
+    ],
+    [
+        'method'      => 'delete',
+        'route'       => '/module/Dashboards/dashlets/{dashletId}',
+        'class'       => DashboardManagerController::class,
+        'function'    => 'deleteDashlet',
+        'description' => 'deletes a dashlet depending on the id',
+        'options'     => ['noAuth' => false, 'adminOnly' => true, 'validate' => true],
+        'parameters'  => [
+            'dashletId' => [
+                'in'          => 'path',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+                'required'    => true,
+                'description' => 'GUID of the dashlet',
+            ],
+        ],
+    ],
+    [
+        'method'      => 'post',
+        'route'       => '/module/Dashboards/{dashboardId}/components',
+        'class'       => DashboardManagerController::class,
+        'function'    => 'addDashboardComponents',
+        'description' => 'Saves dashboard component',
+        'options'     => ['noAuth' => false, 'adminOnly' => false, 'validate' => true, 'excludeBodyValidation' => true],
+        'parameters'  => [
+            'dashboardId'     => [
+                'in'          => 'path',
+                'type'        => ValidationMiddleware::TYPE_GUID,
+                'required'    => true,
+                'description' => 'GUID of the dashboard',
+            ],
+            ValidationMiddleware::ANONYMOUS_ARRAY => [
+                'in'         => 'body',
+                'type'       => ValidationMiddleware::TYPE_ARRAY,
+                'required'   => true,
+                'subtype'    => [
+                    'type'       => ValidationMiddleware::TYPE_OBJECT,
+                    'parameters' => [
+                        'acl_action'       => [
+                            'type'        => ValidationMiddleware::TYPE_STRING,
+                            'required'    => false,
+                            'description' => 'Name of the acl action',
+                        ],
+                        'component'       => [
+                            'type'        => ValidationMiddleware::TYPE_STRING,
+                            'required'    => true,
+                            'description' => 'Name of the component class',
+                        ],
+                        'componentconfig' => [
+                            'type'        => ValidationMiddleware::TYPE_COMPLEX,
+                            'required'    => false,
+                            'description' => 'Configuration of the dashboard component. Saved as JSON in the DB.',
+                        ],
+                        'refresh_interval' => [
+                            'type' => ValidationMiddleware::TYPE_NUMERIC,
+                            'required' => false,
+                            'description' => 'Interval which determines when a dashlet component should refresh itself',
+                        ],
+                        'created_by'      => [
+                            'type'        => ValidationMiddleware::TYPE_GUID,
+                            'required'    => false,
+                            'description' => 'GUID of the creator user',
+                        ],
+                        'dashboard_id'    => [
+                            'type'        => ValidationMiddleware::TYPE_GUID,
+                            'required'    => true,
+                            'description' => 'GUID of the dashboard',
+                        ],
+                        'dashlet_id'      => [
+                            'type'        => ValidationMiddleware::TYPE_GUID,
+                            'required'    => false,
+                            'description' => 'GUID of the dashlet',
+                        ],
+                        'dashletconfig'      => [
+                            'type'        => ValidationMiddleware::TYPE_ARRAY,
+                            'required'    => false,
+                            'description' => 'config of the dashlet',
+                        ],
+                        'date_entered'    => [
+                            'type'        => ValidationMiddleware::TYPE_DATETIME,
+                            'required'    => false,
+                            'description' => 'Date entered',
+                        ],
+                        'date_indexed'    => [
+                            'type'        => ValidationMiddleware::TYPE_DATETIME,
+                            'required'    => false,
+                            'description' => 'Date indexed',
+                        ],
+                        'date_modified'   => [
+                            'type'        => ValidationMiddleware::TYPE_DATETIME,
+                            'required'    => false,
+                            'description' => 'Date modified',
+                        ],
+                        'deleted'         => [
+                            'type'        => ValidationMiddleware::TYPE_NUMERIC, // should be boolean tho
+                            'required'    => false,
+                            'description' => 'Deleted flag',
+                        ],
+                        'description'     => [
+                            'type'        => ValidationMiddleware::TYPE_STRING,
+                            'required'    => false,
+                            'description' => 'Description',
+                        ],
+                        'icon'      => [
+                            'type'        => ValidationMiddleware::TYPE_STRING,
+                            'required'    => false,
+                            'description' => 'icon name',
+                        ],
+                        'id'              => [
+                            'type'        => ValidationMiddleware::TYPE_GUID,
+                            'required'    => true,
+                            'description' => 'GUID of the dashboard component',
+                        ],
+                        'label'      => [
+                            'type'        => ValidationMiddleware::TYPE_STRING,
+                            'required'    => false,
+                            'description' => 'label name',
+                        ],
+                        'modified_user_id' => [
+                            'type'        => ValidationMiddleware::TYPE_GUID,
+                            'required'    => false,
+                            'description' => 'GUID of the user who modified it',
+                        ],
+                        'module'      => [
+                            'type'        => ValidationMiddleware::TYPE_MODULE,
+                            'required'    => false,
+                            'description' => 'module name',
+                        ],
+                        'name'            => [
+                            'type'        => ValidationMiddleware::TYPE_STRING,
+                            'required'    => true,
+                            'description' => 'The name of the dashboard component',
+                        ],
+                        'position'        => [
+                            'type'        => ValidationMiddleware::TYPE_OBJECT,
+                            'required'    => true,
+                            'description' => 'Position configuration. Saved as a JSON in the DB.',
+                            'parameters'  => [
+                                'top'    => [
+                                    'type'        => ValidationMiddleware::TYPE_NUMERIC,
+                                    'required'    => true,
+                                    'description' => '',
+                                ],
+                                'left'   => [
+                                    'type'        => ValidationMiddleware::TYPE_NUMERIC,
+                                    'required'    => true,
+                                    'description' => '',
+                                ],
+                                'width'  => [
+                                    'type'        => ValidationMiddleware::TYPE_NUMERIC,
+                                    'required'    => true,
+                                    'description' => '',
+                                ],
+                                'height' => [
+                                    'type'        => ValidationMiddleware::TYPE_NUMERIC,
+                                    'required'    => true,
+                                    'description' => '',
+                                ],
+                            ],
+                        ],
+                        'tags' => [
+                            'type'        => ValidationMiddleware::TYPE_STRING, // maybe array tho
+                            'required'    => false,
+                            'description' => 'Tags',
+                        ],
+                    ],
+                ]
+            ],
+        ],
+    ],
+];
+
+/**
+ * register the Extension
+ */
+$RESTManager->registerExtension('dashboards', '1.0', [], $routes);
+

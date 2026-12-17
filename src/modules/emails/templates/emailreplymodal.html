@@ -1,0 +1,24 @@
+<system-modal size="large">
+  <system-modal-header module="Emails" (close)="close()">
+    <system-label [label]="titlelabel"/>
+    <system-modal-header-right>
+      <button class="slds-button slds-button_icon" system-title="LBL_DOCK" (click)="dock()">
+        <system-button-icon icon="dock_panel"/>
+      </button>
+    </system-modal-header-right>
+  </system-modal-header>
+  <system-modal-content margin="none">
+    @if (isReady()) {
+    <email-composer-panel [hasExternalFooter]="true" (action$)="handleComposerAction($event)"/>
+    } @else {
+    <div class="slds-is-relative slds-p-around_xx-large">
+      <system-spinner/>
+    </div>
+    }
+  </system-modal-content>
+  @if (composer()?.footerTemplate()) {
+  <system-modal-footer>
+    <ng-container [ngTemplateOutlet]="composer().footerTemplate()"/>
+  </system-modal-footer>
+  }
+</system-modal>

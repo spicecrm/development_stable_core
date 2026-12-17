@@ -1,0 +1,12 @@
+<td class="slds-hide_medium">
+  <div class="slds-grid slds-grid_vertical-align-center slds-p-around_xx-small">
+    <system-icon [module]="model.module" size="xx-small" divClass="slds-p-right_xx-small"></system-icon>
+    <div class="slds-text-align_left slds-truncate slds-grow" (click)="navigateDetail($event)">{{model.data.summary_text}}</div>
+    <system-utility-icon [icon]="expandicon" size="xx-small" (click)="toggleexpanded()"></system-utility-icon>
+  </div>
+</td>
+@if (isexpanded) { @for (item of listfields; track item) {
+<td scope="row" (click)="navigateDetail($event)" [attr.data-label]="language.getFieldDisplayName(module, item.field)">
+  <field-container [field]="item.field" [fieldconfig]="item.fieldconfig" [fielddisplayclass]="'slds-truncate'"></field-container>
+</td>
+} }

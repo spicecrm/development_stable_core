@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "environments/*": ["./environments/*"]
+    },
+    "strict": false,
+    "useDefineForClassFields": false,
+    "sourceMap": true,
+    "declaration": false,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "importHelpers": true,
+    "skipLibCheck": true,
+    "emitDecoratorMetadata": false,
+    "target": "es2022",
+    "module": "esnext",
+    "types": [
+      "node"
+    ],
+    "typeRoots": [
+      "node_modules/@types"
+    ],
+  },
+  "include": [
+    "src/**/*",
+    "environments/environment.ts"
+  ],
+  "angularCompilerOptions": {
+    "strictTemplates": false,
+    "strictInjectionParameters": true,
+  }
+}

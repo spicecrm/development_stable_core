@@ -1,0 +1,18 @@
+<system-modal size="prompt">
+  <system-modal-header [hiddenCloseButton]="true">
+    <system-label label="MSG_SESSIONEXPIRED"/>
+  </system-modal-header>
+  <system-modal-content margin="medium" [system-overlay-loading-spinner]="loggingIn()">
+    <div class="slds-grid slds-grid_vertical">
+      <div class="slds-p-vertical_small slds-align_absolute-center">
+        <system-label label="MSG_SESSIONEXPIRED" length="long"/>
+      </div>
+      <global-login-form [fixedUsername]="session.authData.userName" [issuer]="issuer" [disabled]="loggingIn()" (credentials$)="relogin($event)"/>
+      <div class="slds-p-top_small slds-m-top_small slds-border_top">
+        <button class="slds-button slds-button_neutral slds-button_stretch" (click)="logout()">
+          <system-label label="LBL_LOGOUT"/>
+        </button>
+      </div>
+    </div>
+  </system-modal-content>
+</system-modal>

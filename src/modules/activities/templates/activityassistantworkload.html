@@ -1,0 +1,35 @@
+@if (!week()) {
+<div class="slds-grid slds-wrap slds-gutters_xx-small">
+  @for (day of stencilDays; track day) {
+  <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-5 slds-p-bottom_xx-small">
+    <div class="spice-assistant-day slds-p-horizontal_x-small slds-p-vertical_xx-small slds-theme_default">
+      <system-stencil class="slds-show slds-m-bottom_xx-small"/>
+      <system-stencil class="slds-show slds-size_1-of-2"/>
+    </div>
+  </div>
+  }
+</div>
+} @else {
+<div class="slds-grid slds-wrap slds-gutters_xx-small">
+  @for (day of days(); track day.date) {
+  <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-5 slds-p-bottom_xx-small">
+    <div class="spice-assistant-day slds-p-horizontal_x-small slds-p-vertical_xx-small slds-theme_default" [class.spice-assistant-day-today]="day.isToday" [class.spice-assistant-day-absent]="day.absence" [class.spice-assistant-day-high]="day.isHigh" [title]="day.tooltip">
+      <div class="slds-grid slds-grid_align-spread slds-text-body_small">
+        <span class="slds-truncate">{{day.label}}</span>
+        <span [class.slds-text-color_error]="day.isHigh">{{day.booked}} / {{day.capacity}} h</span>
+      </div>
+      <div class="slds-progress-bar spice-assistant-bar slds-m-vertical_xx-small">
+        <span class="slds-progress-bar__value" [style.width.%]="day.percent"></span>
+      </div>
+      <div class="slds-text-body_small slds-text-color_weak slds-truncate">
+        @if (day.absence) {
+        {{day.absence}}@if (day.appointments > 0) { · {{day.appointments}} <system-label [label]="day.absenceActivityLabel"/>}
+        } @else {
+        {{day.appointments}} <system-label [label]="day.activityLabel"/>@if (day.isOverbooked) { · <span class="slds-text-color_error"><system-label label="LBL_OVERBOOKED"/></span>}
+        }
+      </div>
+    </div>
+  </div>
+  }
+</div>
+}

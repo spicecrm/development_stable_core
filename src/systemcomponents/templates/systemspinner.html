@@ -1,0 +1,27 @@
+@if (!asOverlay) {
+<div class="slds-grid slds-grid_vertical">
+  <div class="cssload-container">
+    <div class="cssload-double-torus" [ngStyle]="spinnerStyle"></div>
+  </div>
+  @if (message) {
+  <div class="slds-m-top_x-small">
+    <system-label [label]="message"></system-label>
+  </div>
+  }
+</div>
+} @else {
+@if (cancellable) {
+<button type="button" class="spice-overlay-spinner-puck spice-overlay-spinner-puck_cancel" [system-title]="'LBL_CANCEL'" (click)="onCancel()">
+  <div class="cssload-container">
+    <div class="cssload-double-torus"></div>
+  </div>
+  <system-utility-icon class="spice-overlay-spinner-puck__icon" icon="close" size="x-small"></system-utility-icon>
+</button>
+} @else {
+<div class="spice-overlay-spinner-puck">
+  <div class="cssload-container">
+    <div class="cssload-double-torus"></div>
+  </div>
+</div>
+}
+}

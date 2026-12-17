@@ -1,0 +1,36 @@
+<!--
+<div *ngIf="!isHidden" class="slds-box slds-m-around_xx-small" (system-drop-url)="urlDrop($event)">
+  -->
+
+@if (!isHidden) {
+<div
+  class="slds-box slds-m-around_xx-small"
+  (system-drop-file)="fileDrop($event)"
+>
+  <div>
+    <div
+      class="slds-card__body_inner slds-grid slds-wrap slds-grid_pull-padded"
+    >
+      @for (url of modelurls; track url) {
+      <spice-url-item
+        [modelurls]="modelurls"
+        [urlItem]="url"
+        [editmode]="editing"
+        class="slds-media slds-size_1-of-1"
+      ></spice-url-item>
+      }
+    </div>
+    @if (modelurls.loading) {
+    <div class="slds-p-around_x-small slds-align_absolute-center">
+      <div class="slds-grid slds-grid_vertical-align-center">
+        <system-spinner size="14"></system-spinner>
+        <system-label
+          class="slds-p-left_x-small"
+          label="LBL_INITIALIZING"
+        ></system-label>
+      </div>
+    </div>
+    }
+  </div>
+</div>
+}

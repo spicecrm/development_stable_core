@@ -1,0 +1,9 @@
+@if (versions.length > 0) {
+<system-select [(ngModel)]="version" (ngModelChange)="selectVersion($event)">
+  @for (option of versions; track option.enumvalue) {
+  <system-select-option [value]="option.enumvalue" [display]="option.enumvalue" />
+  }
+</system-select>
+} @if (versions.length == 0) {
+<system-input-text />
+}

@@ -1,0 +1,5 @@
+<system-select [(ngModel)]="field" [disabled]="disabled">
+  @for (option of _fields; track option) {
+  <system-select-option [value]="option.id" [display]="option.name" />
+  }
+</system-select>

@@ -1,0 +1,100 @@
+<div class="slds-p-around_small slds-border_bottom" [class.spice-maintenance-step_finding]="isFinding() || isOutOfRange()">
+    <div class="slds-grid slds-wrap slds-gutters_x-small">
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_7-of-12 slds-p-bottom_x-small">
+            <div class="slds-text-heading_small slds-grid slds-grid_vertical-align-center slds-wrap">
+                <span class="slds-text-color_weak slds-m-right_x-small">#{{step().sequence}}</span>{{step().name}}
+                @if (planName()) {
+                    <span class="slds-badge slds-badge_lightest slds-m-left_x-small">{{planName()}}</span>
+                }
+                @if (isFinding() || isOutOfRange()) {
+                    <span class="slds-badge slds-theme_error slds-m-left_x-small"><system-label label="LBL_FINDING"/></span>
+                }
+                <!-- the documents and attached files of the plan step, previewed right from here -->
+                @if (fileSets().length > 0) {
+                    <maintenance-reference-files [fileSets]="fileSets()"/>
+                }
+            </div>
+            @if (step().instructions) {
+                <p class="slds-text-body_small slds-text-color_weak">{{step().instructions}}</p>
+            }
+        </div>
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_5-of-12 slds-p-bottom_x-small">
+            <div class="slds-grid slds-grid_align-end slds-grid_vertical-align-center slds-wrap">
+                @switch (step().step_type) {
+                    @case ('confirmation') {
+                        <div class="slds-button-group" role="group">
+                            <button class="slds-button slds-button_icon slds-button_icon-border-filled spice-maintenance-step__choice" [class.spice-maintenance-step__choice_ok]="resultCheck() === 'ok'"
+                                    [attr.aria-pressed]="resultCheck() === 'ok'" [disabled]="isLocked()" (click)="setCheck('ok')" system-title="LBL_DONE">
+                                <system-button-icon icon="check"/>
+                                <span class="slds-assistive-text"><system-label label="LBL_DONE"/></span>
+                            </button>
+                            @if (allowsNotApplicable()) {
+                                <button class="slds-button slds-button_icon slds-button_icon-border-filled spice-maintenance-step__choice" [class.spice-maintenance-step__choice_na]="resultCheck() === 'na'"
+                                        [attr.aria-pressed]="resultCheck() === 'na'" [disabled]="isLocked()" (click)="setCheck('na')" system-title="LBL_NOT_APPLICABLE">
+                                    <system-button-icon icon="ban"/>
+                                    <span class="slds-assistive-text"><system-label label="LBL_NOT_APPLICABLE"/></span>
+                                </button>
+                            }
+                        </div>
+                    }
+                    @case ('check') {
+                        <div class="slds-button-group" role="group">
+                            <button class="slds-button slds-button_icon slds-button_icon-border-filled spice-maintenance-step__choice" [class.spice-maintenance-step__choice_ok]="resultCheck() === 'ok'"
+                                    [attr.aria-pressed]="resultCheck() === 'ok'" [disabled]="isLocked()" (click)="setCheck('ok')" system-title="LBL_OK">
+                                <system-button-icon icon="check"/>
+                                <span class="slds-assistive-text"><system-label label="LBL_OK"/></span>
+                            </button>
+                            <button class="slds-button slds-button_icon slds-button_icon-border-filled spice-maintenance-step__choice" [class.spice-maintenance-step__choice_not-ok]="resultCheck() === 'not_ok'"
+                                    [attr.aria-pressed]="resultCheck() === 'not_ok'" [disabled]="isLocked()" (click)="setCheck('not_ok')" system-title="LBL_NOT_OK">
+                                <system-button-icon icon="close"/>
+                                <span class="slds-assistive-text"><system-label label="LBL_NOT_OK"/></span>
+                            </button>
+                            @if (allowsNotApplicable()) {
+                                <button class="slds-button slds-button_icon slds-button_icon-border-filled spice-maintenance-step__choice" [class.spice-maintenance-step__choice_na]="resultCheck() === 'na'"
+                                        [attr.aria-pressed]="resultCheck() === 'na'" [disabled]="isLocked()" (click)="setCheck('na')" system-title="LBL_NOT_APPLICABLE">
+                                    <system-button-icon icon="ban"/>
+                                    <span class="slds-assistive-text"><system-label label="LBL_NOT_APPLICABLE"/></span>
+                                </button>
+                            }
+                        </div>
+                    }
+                    @case ('measurement') {
+                        <div class="slds-size_1-of-2 slds-medium-size_1-of-3">
+                            <system-input-number [asNumber]="true" [disabled]="isLocked()" [ngModel]="resultValue()" (ngModelChange)="setValue($event)"/>
+                        </div>
+                        @if (step().unit) {
+                            <span class="slds-m-left_x-small">{{step().unit}}</span>
+                        }
+                        @if (range()) {
+                            <span class="slds-badge slds-m-left_x-small" [class.slds-theme_error]="isOutOfRange()" [class.slds-theme_success]="!isOutOfRange()">{{range()}}</span>
+                        }
+                    }
+                    @case ('counter_reading') {
+                        <div class="slds-size_1-of-2 slds-medium-size_1-of-3">
+                            <system-input-number [asNumber]="true" [disabled]="isLocked()" [ngModel]="resultValue()" (ngModelChange)="setValue($event)"/>
+                        </div>
+                        @if (step().unit) {
+                            <span class="slds-m-left_x-small">{{step().unit}}</span>
+                        }
+                    }
+                }
+            </div>
+        </div>
+        @if (step().step_type === 'text') {
+            <div class="slds-col slds-size_1-of-1 slds-p-bottom_x-small">
+                <system-input-textarea [rows]="3" [disabled]="isLocked()" [ngModel]="resultText()" (ngModelChange)="setText($event)"/>
+            </div>
+        }
+        <div class="slds-col slds-size_1-of-1">
+            <system-input-text system-input-text-speech-recognition-enabled [placeholder]="commentPlaceholder" [disabled]="isLocked()" [ngModel]="comment()" (ngModelChange)="setComment($event)"/>
+        </div>
+        <div class="slds-col slds-size_1-of-1 slds-p-top_xx-small">
+            <!-- the panel reads its config once, so it is created anew when the task is locked or unlocked -->
+            @if (isLocked()) {
+                <system-dynamic-component component="SpiceAttachmentsPanel" [componentconfig]="lockedAttachmentsConfig"/>
+            } @else {
+                <system-dynamic-component component="SpiceAttachmentsPanel" [componentconfig]="openAttachmentsConfig"/>
+            }
+        </div>
+    </div>
+</div>

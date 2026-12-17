@@ -1,0 +1,13 @@
+@switch (valueType) { @case ('integer') {
+<system-input-integer [(ngModel)]="value"></system-input-integer>
+} @case ('date') {
+<system-input-date [(ngModel)]="value"></system-input-date>
+} @case ('enum') {
+<system-input-enum [displayInactiveOptions]="true" [module]="module" [field]="field" [(ngModel)]="value"></system-input-enum>
+} @case ('multienum') {
+<system-input-multienum [displayInactiveOptions]="true" [module]="module" [field]="field" [(ngModel)]="value"></system-input-multienum>
+} @case ('relate') {
+<system-input-relate [module]="relatedmodule" [(ngModel)]="value"></system-input-relate>
+} @default {
+<system-input-text [(ngModel)]="value"></system-input-text>
+} }

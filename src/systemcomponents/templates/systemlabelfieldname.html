@@ -1,0 +1,3 @@
+@if (!language.inlineEditEnabled) { {{language.getFieldDisplayName(module, field, fieldconfig, length)}} } @else {
+<span (dblclick)="onDblClick($event)" (contextmenu)="onRightClick($event)">{{language.getFieldDisplayName(module, field, fieldconfig, length)}}</span>
+}

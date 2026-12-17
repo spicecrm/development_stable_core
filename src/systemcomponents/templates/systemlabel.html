@@ -1,0 +1,9 @@
+@if (!language.inlineEditEnabled) { @if (length === 'long') {
+<span [innerHTML]="sanitizer.bypassSecurityTrustHtml( getLabel() )"></span>
+} @else { {{getLabel()}} } } @else {
+<span (dblclick)="onDblClick($event)" (contextmenu)="onRightClick($event)">
+  @if (length === 'long') {
+  <span [innerHTML]="sanitizer.bypassSecurityTrustHtml( getLabel() )"></span>
+  } @else { {{getLabel()}} }
+</span>
+}

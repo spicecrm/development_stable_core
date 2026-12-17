@@ -1,0 +1,9 @@
+<div class="slds-p-around_medium slds-theme_shade slds-scrollable_y" style="height: 100vh">
+  @if (isLoading) {
+  <div class="slds-align_absolute-center slds-height_full">
+    <system-spinner></system-spinner>
+  </div>
+  } @for (newsitem of news; track newsitem) {
+  <global-newsfeed-item [item]="newsitem"></global-newsfeed-item>
+  }
+</div>

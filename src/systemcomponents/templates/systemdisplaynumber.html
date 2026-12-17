@@ -1,0 +1,9 @@
+@if (currency_id) {
+<system-display-currency-symbol class="slds-p-right_xx-small" [currencyid]="currency_id" />
+} @if (largeNumbers){ {{largeValue}}
+<span style="font-size: 75%">
+  @if (largeNumberPostfix) {
+  <system-label system-label-short [label]="'LBL_NUMBER_POSTFIX_'+largeNumberPostfix" />
+  }
+</span>
+}@else{ {{value}} }

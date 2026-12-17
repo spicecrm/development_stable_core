@@ -1,0 +1,123 @@
+<div class="slds-grid slds-wrap slds-theme_default">
+  <div class="slds-col slds-show_large slds-large-size_2-of-12 slds-border_right">
+    <div system-to-bottom>
+      <object-listview-aggregates-panel [embedded]="true"/>
+    </div>
+  </div>
+  <div class="slds-col slds-size_1-of-1 slds-theme_shade slds-p-around_small" [class.slds-large-size_10-of-12]="!assistant.selectedItem()" [class.slds-large-size_7-of-12]="assistant.selectedItem()">
+    <div class="slds-media slds-media_center slds-m-bottom_small">
+      <div class="slds-media__figure">
+        <system-icon module="Home" size="medium"/>
+      </div>
+      <div class="slds-media__body">
+        <h1 class="slds-page-header__title"><system-label label="LBL_ASSISTANT"/></h1>
+        <p class="slds-text-body_small slds-text-color_weak">
+          {{today}} · {{assistant.total()}} <system-label label="LBL_OPEN_COUNT"/> · <system-label label="LBL_ONLY_MY_ACTIVITIES"/>
+        </p>
+      </div>
+      <div class="slds-media__figure slds-media__figure_reverse">
+        <div class="slds-grid slds-grid_vertical-align-center">
+          <button type="button" class="slds-button slds-button_icon slds-button_icon-border-filled slds-hide_large slds-m-right_x-small" [class.slds-is-selected]="showAggregates()" system-title="LBL_AGGREGATES" (click)="showAggregates.set(!showAggregates())">
+            <system-button-icon icon="bucket"/>
+          </button>
+          <button type="button" class="slds-button slds-button_icon slds-button_icon-border-filled" system-title="LBL_REFRESH" [disabled]="assistant.isLoading()" (click)="refresh()">
+            <system-button-icon icon="refresh"/>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (showAggregates()) {
+    <div class="slds-hide_large slds-m-bottom_x-small slds-theme_default">
+      <object-listview-aggregates-panel [embedded]="true"/>
+    </div>
+    }
+
+    <div class="slds-m-bottom_x-small">
+      <activity-assistant-workload [reloadCount]="assistant.changeCount()"/>
+    </div>
+
+    <article class="slds-card">
+      <div class="slds-tabs_default slds-p-horizontal_small">
+        <ul class="slds-tabs_default__nav" role="tablist">
+          <li class="slds-tabs_default__item" [class.slds-is-active]="activeTab() == 'dated'" role="presentation">
+            <a class="slds-tabs_default__link" href="javascript:void(0);" role="tab" [attr.aria-selected]="activeTab() == 'dated'" (click)="activeTab.set('dated')"><system-label label="LBL_WITH_DUE_DATE"/>&nbsp;({{datedCount()}})</a>
+          </li>
+          <li class="slds-tabs_default__item" [class.slds-is-active]="activeTab() == 'undated'" role="presentation">
+            <a class="slds-tabs_default__link" href="javascript:void(0);" role="tab" [attr.aria-selected]="activeTab() == 'undated'" (click)="activeTab.set('undated')"><system-label label="LBL_NO_DUE_DATE"/>&nbsp;({{undatedItems().length}})</a>
+          </li>
+        </ul>
+      </div>
+      <div class="slds-card__body slds-card__body_inner slds-p-vertical_small slds-m-bottom_none" system-to-bottom [marginBottom]="1">
+        @if (!assistant.hasLoaded()) {
+        <div class="spice-assistant-group-header slds-p-around_x-small slds-m-bottom_x-small">
+          <system-stencil class="slds-show slds-size_1-of-4"/>
+        </div>
+        @for (row of stencilRows; track row) {
+        <div class="slds-grid">
+          <div class="spice-assistant-rail-date slds-shrink-none slds-p-right_x-small slds-p-top_small slds-grid slds-grid_vertical slds-grid_vertical-align-end">
+            <div class="slds-size_3-of-4 slds-truncate slds-m-bottom_xx-small"><system-stencil/></div>
+            <div class="slds-size_1-of-2 slds-truncate"><system-stencil/></div>
+          </div>
+          <div class="spice-assistant-rail slds-shrink-none">
+            <div class="spice-assistant-rail-dot spice-assistant-rail-dot-open"></div>
+          </div>
+          <div class="slds-col slds-p-bottom_x-small spice-assistant-rail-content">
+            <div class="spice-assistant-item slds-grid slds-grid_vertical-align-center slds-p-around_small">
+              <span class="slds-icon slds-theme_shade slds-shrink-none slds-m-right_x-small"></span>
+              <div class="slds-grow">
+                <div class="slds-grid slds-grid_align-spread slds-m-bottom_xx-small">
+                  <system-stencil class="slds-show slds-size_1-of-2"/>
+                  <system-stencil class="slds-show slds-size_1-of-6"/>
+                </div>
+                <system-stencil class="slds-show slds-size_1-of-3"/>
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+        }
+        @if (assistant.hasLoaded()) {
+        @if (activeTab() == 'dated') {
+        @for (group of datedGroups(); track group.due) {
+        <div class="spice-assistant-group-header slds-grid slds-grid_vertical-align-center slds-p-around_x-small slds-m-bottom_x-small">
+          <button type="button" class="slds-button slds-button_icon slds-m-right_x-small" (click)="toggleGroup(group.due)">
+            <system-button-icon [icon]="collapsedGroups().has(group.due) ? 'chevronright' : 'chevrondown'"/>
+          </button>
+          <span class="slds-text-heading_small" [class.slds-text-color_error]="group.due == 'overdue'"><system-label [label]="group.label"/> · {{group.items.length}}</span>
+        </div>
+        @if (!collapsedGroups().has(group.due)) {
+        @for (item of group.items; track item.module + item.id) {
+        <activity-assistant-item [item]="item"/>
+        }
+        }
+        } @empty {
+        <ng-container [ngTemplateOutlet]="noitems"/>
+        }
+        } @else {
+        @for (item of undatedItems(); track item.module + item.id) {
+        <activity-assistant-item [item]="item" [showRail]="false"/>
+        } @empty {
+        <ng-container [ngTemplateOutlet]="noitems"/>
+        }
+        }
+        }
+      </div>
+    </article>
+  </div>
+  @if (assistant.selectedItem(); as selectedItem) {
+  <div class="slds-col slds-size_1-of-1 slds-large-size_3-of-12 slds-border_left">
+    <div system-to-bottom>
+      <activity-assistant-detail [item]="selectedItem"/>
+    </div>
+  </div>
+  }
+</div>
+
+<ng-template #noitems>
+  @if (!assistant.isLoading()) {
+  <div class="slds-align_absolute-center slds-p-around_large">
+    <system-illustration-no-task/>
+  </div>
+  }
+</ng-template>

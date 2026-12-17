@@ -1,0 +1,27 @@
+@if (!isEditMode) {
+<spice-page-builder-block-chrome [element]="element" icon="type_tool" label="LBL_HEADING"
+  (edit$)="edit()" (duplicate$)="duplicate()" (save$)="spicePageBuilderService.saveCustomElement(element, 'item')" (delete$)="delete$.emit()">
+  <article (dblclick)="edit()" class="spice-drop-zone-content">
+    <div [style.background-color]="element.attributes['container-background-color']">
+      <div [innerHTML]="sanitizedContent" [ngStyle]="style"></div>
+    </div>
+  </article>
+</spice-page-builder-block-chrome>
+} @else {
+<div class="slds-form-element slds-p-horizontal_xx-small slds-p-vertical_x-small">
+  <label class="slds-form-element__label"><system-label label="LBL_HEADING_TEXT"></system-label></label>
+  <div class="slds-form-element__control">
+    <input type="text" class="slds-input" [(ngModel)]="element.content" (ngModelChange)="onContentChange()" />
+  </div>
+</div>
+<div>
+  <spice-page-builder-element-attributes [attributesList]="mainAattributesList" [element]="element" />
+</div>
+<system-section titlelabel="LBL_STYLING" [expanded]="false">
+  <div class="slds-size_1-of-1 slds-height_full slds-p-horizontal_xx-small slds-p-vertical_x-small slds-scrollable_y">
+    <div>
+      <spice-page-builder-element-attributes [attributesList]="attributesList" [element]="element" />
+    </div>
+  </div>
+</system-section>
+}

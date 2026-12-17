@@ -1,0 +1,21 @@
+@if (displayLabel) {
+<field-label [fieldname]="fieldname" [fieldconfig]="fieldconfig"></field-label>
+} @if (!isEditMode()) {
+<field-generic-display [fielddisplayclass]="fielddisplayclass" [editable]="isEditable()" [fieldconfig]="fieldconfig">
+  <div style="float: left; width: 10px; height: 10px; border-radius: 5px; margin-top: 5px; margin-right: 5px" [ngStyle]="getColor" [title]="(hideOptionLabel ? getValue() : '')"></div>
+  {{(!hideOptionLabel ? getValue() : '')}}
+</field-generic-display>
+} @if (isEditMode()) {
+<div class="slds-form-element">
+  <div class="slds-form-element__control" [ngClass]="getFieldClass()">
+    <div class="slds-select_container slds-m-vertical_xx-small">
+      <select class="slds-select" [(ngModel)]="value" (change)="changed()">
+        @for (o of options; track o) {
+        <option [value]="o.value">{{o.long}}</option>
+        }
+      </select>
+    </div>
+    <field-messages [fieldname]="fieldname"></field-messages>
+  </div>
+</div>
+}

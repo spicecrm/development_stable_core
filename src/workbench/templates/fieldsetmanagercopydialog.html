@@ -1,0 +1,48 @@
+<div role="dialog" tabindex="-1" aria-labelledby="header43" class="slds-modal slds-fade-in-open">
+    <div class="slds-modal__container">
+        <div class="slds-modal__header slds-theme_shade">
+            <button class="slds-button slds-button_icon slds-modal__close" title="Close" (click)="close()">
+                <system-button-icon [icon]="'close'" [size]="'large'"/>
+            </button>
+            <h2 id="header43" class="slds-text-heading_medium"><system-label label="LBL_COPY"/></h2>
+        </div>
+        <div class="slds-modal__content slds-p-around_medium">
+            <div class="slds-form-element">
+                <label class="slds-form-element__label"><system-label label="LBL_MODULE"/></label>
+                <div class="slds-form-element__control" style="min-width:250px;">
+                    <div class="slds-select_container">
+                        <select class="slds-select" [(ngModel)]="currentModule" [disabled]="modules.length == 0">
+                            <option value="*">*</option>
+                            @for (module of modules; track module) {
+                                <option [value]="module">{{module}}</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-form-element">
+                <label class="slds-form-element__label"><system-label label="LBL_SCOPE"/></label>
+                <div class="slds-form-element__control">
+                    <div class="slds-select_container">
+                        <select class="slds-select" [(ngModel)]="currentType">
+                            <option value="custom"><system-label label="LBL_CUSTOM"/></option>
+                            @if (fieldsetManager.editMode == 'all') {
+                                <option value="global"><system-label label="LBL_GLOBAL"/></option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-form-element">
+                <label class="slds-form-element__label"><system-label label="LBL_FIELDSET"/></label>
+                <div class="slds-form-element__control">
+                    <input type="text" class="slds-input" placeholder="name" [(ngModel)]="currentName" />
+                </div>
+            </div>
+        </div>
+        <div class="slds-modal__footer">
+            <button class="slds-button slds-button_neutral" (click)="close()"><system-label label="LBL_CANCEL"/></button>
+            <button class="slds-button slds-button_brand" [disabled]="validate()" (click)="copy()"><system-label label="LBL_SAVE"/></button>
+        </div>
+    </div>
+</div>
