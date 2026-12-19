@@ -484,16 +484,16 @@ class Compiler
                         $templateId = $node->getAttribute('data-spicetemplate');
                         if ( !in_array( $templateId, $this->idsOfParentTemplates )) { # prevents recursion (sub template is the same as template)
 
-                            $subTemplate = BeanFactory::getBean('OutputTemplates', $templateId);
+                            $subTemplate = BeanFactory::getBean('OutputTemplates', $templateId, ['ignoreACL' => true]);
                             $bodyFieldName = 'body';
 
                             if (!$subTemplate) {
-                                $subTemplate = BeanFactory::getBean('EmailTemplates', $templateId);
+                                $subTemplate = BeanFactory::getBean('EmailTemplates', $templateId, ['ignoreACL' => true]);
                                 $bodyFieldName = 'body_html';
                             }
 
                             if (!$subTemplate) {
-                                $subTemplate = BeanFactory::getBean('TextMessageTemplate', $templateId);
+                                $subTemplate = BeanFactory::getBean('TextMessageTemplate', $templateId, ['ignoreACL' => true]);
                             }
                             $subTemplate->idsOfParentTemplates = $this->idsOfParentTemplates;
 
@@ -547,7 +547,7 @@ class Compiler
      */
     private function parseMediaArticle(DOMElement $node)
     {
-        $article = BeanFactory::getBean('MediaArticles', $node->getAttribute('data-media-article'));
+        $article = BeanFactory::getBean('MediaArticles', $node->getAttribute('data-media-article'), ['ignoreACL' => true]);
 
         if (!$article) return $node;
 
@@ -574,7 +574,7 @@ class Compiler
 
                     # load the media files when needed
                     if (!$mediaFiles) {
-                        $mediaFiles = $article->get_linked_beans('mediafiles');
+                        $mediaFiles = $article->get_linked_beans_ignoreacl('mediafiles');
                     }
 
                     foreach ($mediaFiles as $mediaFile) {
@@ -862,7 +862,7 @@ class Compiler
             }
         }
 
-        $linkedBeans = $obj->get_linked_beans($parts[1], $relModule, $sort_array, $begin_index, $limit, $deleted, $optional_where); // CR1000360 added optional_where
+        $linkedBeans = $obj->get_linked_beans_ignoreacl($parts[1], $relModule, $sort_array, $begin_index, $limit, $deleted, $optional_where); // CR1000360 added optional_where
 
         if (count($parts) > 2) {
             $deepLinkedBeans = [];
@@ -1086,7 +1086,7 @@ class Compiler
                 $field = $obj->field_defs[$part];
                 switch ($field['type']) {
                     case 'link':
-                        $next_bean = $obj->get_linked_beans($field['name'], $field['bean_name'])[0];
+                        $next_bean = $obj->get_linked_beans_ignoreacl($field['name'], $field['bean_name'])[0];
                         if ($next_bean) {
                             $level++;
                             return $loopThroughParts($next_bean, $level, $keepFetchedRowValue);
@@ -1095,7 +1095,7 @@ class Compiler
                         }
                         break;
                     case 'relate':
-                        $next_bean = BeanFactory::getBean($obj->field_defs[$part]['module'], $obj->{$obj->field_defs[$part]['id_name']});
+                        $next_bean = BeanFactory::getBean($obj->field_defs[$part]['module'], $obj->{$obj->field_defs[$part]['id_name']}, ['ignoreACL' => true]);
                         if ($next_bean) {
                             $level++;
                             return $loopThroughParts($next_bean, $level);
@@ -1159,10 +1159,10 @@ class Compiler
                 $obj = new SystemTemplateFunctions();
                 break;
             case 'template':
-                $obj = BeanFactory::getBean($this->currentTemplate->_module, $this->currentTemplate->id);
+                $obj = BeanFactory::getBean($this->currentTemplate->_module, $this->currentTemplate->id, ['ignoreACL' => true]);
                 break;
             case 'root_template':
-                $obj = BeanFactory::getBean($this->rootTemplate->_module, $this->rootTemplate->id);
+                $obj = BeanFactory::getBean($this->rootTemplate->_module, $this->rootTemplate->id, ['ignoreACL' => true]);
                 break;
             case 'ai':
                 $obj = (object)[];
@@ -1528,7 +1528,7 @@ class Compiler
                 $field = $obj->field_defs[$part];
                 switch ($field['type']) {
                     case 'link':
-                        $next_bean = $obj->get_linked_beans($field['name'], $field['bean_name'])[0];
+                        $next_bean = $obj->get_linked_beans_ignoreacl($field['name'], $field['bean_name'])[0];
                         if ($next_bean) {
                             $level++;
                             return $loopThroughParts($next_bean, $level, false, $bean);

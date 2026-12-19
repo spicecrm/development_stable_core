@@ -12,11 +12,14 @@
           <abbr class="slds-indicator_unsaved" system-title="LBL_RECORD_NOT_SAVED">*</abbr>
         </span>
         }
+        @if (tabModel) {
+        <global-navigation-tab-fieldset [tabModel]="tabModel" component="GlobalNavigationTabbedMenuTab" [displayname]="tabname" [loading]="tabModel.isLoading"/>
+        } @else {
         <system-label [label]="tabname"></system-label>
+        }
       </div>
       } @else {
-      <system-spinner size="10" class="slds-p-right_x-small"></system-spinner>
-      <div><system-label label="LBL_LOADING"></system-label></div>
+      <div class="slds-truncate">---</div>
       }
     </div>
   </a>

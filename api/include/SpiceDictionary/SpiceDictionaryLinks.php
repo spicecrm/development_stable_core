@@ -72,8 +72,8 @@ class SpiceDictionaryLinks
 
     /**
      * the related records of a page, each once with the names of its links in relatedlinks
-     * @param array{where?: string, deleted?: int, offset?: int, limit?: int, sort?: array{sortfield?: string, sortdirection?: string}} $params
-     * where is a condition on the related table, searchterm and other SpiceDictionaryLink parameters are not evaluated
+     * @param array{where?: string, deleted?: int, offset?: int, limit?: int, sort?: array{sortfield?: string, sortdirection?: string}, ignoreACL?: bool} $params
+     * where is a condition on the related table, ignoreACL loads the records without the acl of the links, searchterm and other SpiceDictionaryLink parameters are not evaluated
      * @return SpiceBean[]
      * @throws \Exception when a query fails
      */
@@ -91,8 +91,8 @@ class SpiceDictionaryLinks
         }
 
         $beans = [];
-        foreach ($this->addLinkNames($relatedLinks) as $relatedId => $linkNames) {
-            $bean = BeanFactory::getBean($this->relatedModule, $relatedId);
+        foreach ($this->addLinkNames($relatedLinks, $params) as $relatedId => $linkNames) {
+            $bean = BeanFactory::getBean($this->relatedModule, $relatedId, empty($params['ignoreACL']) ? [] : ['ignoreACL' => true]);
             if (!$bean) continue;
 
             $bean->relatedlinks = $linkNames;
@@ -150,14 +150,15 @@ class SpiceDictionaryLinks
 
     /**
      * the union of the link queries, one row per link and related id
+     * @param array{ignoreACL?: bool} $params ignoreACL builds the link queries without the acl
      * @return string
      */
-    private function getLinksUnion(): string
+    private function getLinksUnion(array $params): string
     {
         $selects = [];
 
         foreach (array_values($this->links) as $index => $link) {
-            $selects[] = "SELECT '{$link->getName()}' linkname, linkquery$index.id FROM ({$link->getQuery()}) linkquery$index";
+            $selects[] = "SELECT '{$link->getName()}' linkname, linkquery$index.id FROM ({$link->getQuery(empty($params['ignoreACL']) ? [] : ['ignoreACL' => true])}) linkquery$index";
         }
 
         return implode(' UNION ALL ', $selects);
@@ -165,14 +166,14 @@ class SpiceDictionaryLinks
 
     /**
      * the where clause that selects the related records of all links, with the optional where condition
-     * @param array{where?: string, deleted?: int} $params
+     * @param array{where?: string, deleted?: int, ignoreACL?: bool} $params
      * @return string
      */
     private function getRecordWhere(array $params): string
     {
         $table = $this->relatedSeed->_tablename;
         $deleted = !empty($params['deleted']) ? 1 : 0;
-        $where = ["$table.deleted = $deleted", "$table.id IN (SELECT linksunion.id FROM (" . $this->getLinksUnion() . ") linksunion)"];
+        $where = ["$table.deleted = $deleted", "$table.id IN (SELECT linksunion.id FROM (" . $this->getLinksUnion($params) . ") linksunion)"];
 
         if (!empty($params['where'])) $where[] = "({$params['where']})";
 
@@ -202,16 +203,17 @@ class SpiceDictionaryLinks
     /**
      * fills in the names of the links each record of the page is related through, in the order of the links
      * @param array<string, string[]> $page
+     * @param array{ignoreACL?: bool} $params ignoreACL builds the link queries without the acl
      * @return array<string, string[]>
      * @throws \Exception when the query fails
      */
-    private function addLinkNames(array $page): array
+    private function addLinkNames(array $page, array $params): array
     {
         if (empty($page)) return $page;
 
         $db = DBManagerFactory::getInstance();
         $ids = implode("','", array_map(fn(string $id): string => $db->quote($id), array_keys($page)));
-        $result = $db->query("SELECT linksunion.linkname, linksunion.id FROM (" . $this->getLinksUnion() . ") linksunion WHERE linksunion.id IN ('$ids')");
+        $result = $db->query("SELECT linksunion.linkname, linksunion.id FROM (" . $this->getLinksUnion($params) . ") linksunion WHERE linksunion.id IN ('$ids')");
 
         while ($row = $db->fetchByAssoc($result)) {
             if (!in_array($row['linkname'], $page[$row['id']])) $page[$row['id']][] = $row['linkname'];

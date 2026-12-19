@@ -56,6 +56,8 @@ use SpiceCRM\includes\SpiceDictionary\SpiceDictionaryDomainValidations;
 use SpiceCRM\includes\SpiceDictionary\SpiceDictionaryIndexes;
 use SpiceCRM\includes\SpiceDictionary\SpiceDictionaryItems;
 use SpiceCRM\includes\SpiceDictionary\SpiceDictionaryRelationships;
+use SpiceCRM\includes\utils\SpiceUtils;
+use SpiceCRM\modules\SpiceACLProfiles\SpiceACLInitialProfile;
 use Throwable;
 
 class SpiceUIConfLoader
@@ -146,6 +148,10 @@ class SpiceUIConfLoader
      * @var int loaded entries count
      */
     private int $loadedEntriesCount = 0;
+    /**
+     * @var string[] ids of the sysuiroles rows this load inserted, the roles that did not exist before the load
+     */
+    private array $newRoleIds = [];
 
     /**
      * SpiceUIConfLoader constructor.
@@ -324,6 +330,12 @@ class SpiceUIConfLoader
             $this->loadTableRecords($tableName, $records, $params['packages']);
         }
 
+        # a fresh system has no ui roles assigned and no acl profile, so it looks empty after the first package load
+        $this->assignNewRolesToCurrentUser();
+        if (in_array('core', (array) ($params['packages'] ?? []))) {
+            $this->createInitialAclProfile();
+        }
+
         if(is_array($this->loadErrors) && count($this->loadErrors) > 0){
             $packages = implode(', ', $params['packages']);
             throw (new Exception("Failed to load packages $packages", 'packageLoadFailed'))->setDetails($this->loadErrors);
@@ -400,6 +412,7 @@ class SpiceUIConfLoader
         $this->loadErrors = [];
         $this->loadedTablesEntries = [];
         $this->loadedEntriesCount = 0;
+        $this->newRoleIds = [];
     }
 
     /**
@@ -430,6 +443,10 @@ class SpiceUIConfLoader
         }
 
         $hasPackageField = in_array('package', $tableCols);
+
+        # the cleanup below deletes the rows of the package before they are written again, so whether a role is new
+        # for the system can only be told from the ids present before the cleanup
+        $idsBeforeLoad = $tableName == 'sysuiroles' ? $this->getExistingIds($tableName) : [];
 
         if ($hasPackageField) {
             $this->cleanupPackageBeforeLoad($tableName, $packages);
@@ -475,12 +492,71 @@ class SpiceUIConfLoader
 
             if(empty($db->lastError())){
                 $this->loadedTablesEntries[$tableName]++;
+                if ($tableName == 'sysuiroles' && !isset($idsBeforeLoad[$record['id']])) {
+                    $this->newRoleIds[] = $record['id'];
+                }
             } else{
                 $this->loadErrors[] = ['scope' => 'records' ,'name' => $tableName, 'message' => $db->lastError()];
             }
         }
 
         $this->loadedEntriesCount += $this->loadedTablesEntries[$tableName];
+    }
+
+    /**
+     * assigns the ui roles this load inserted to the user who loads the package, unless the user has them already, and makes the first of them
+     * the default role when the user has no default role yet. roles that existed before are left alone, so a role an administrator removed
+     * from the user is not assigned again by a reload
+     * @return void
+     */
+    private function assignNewRolesToCurrentUser(): void
+    {
+        if (empty($this->newRoleIds)) return;
+
+        $userId = AuthenticationController::getInstance()->getCurrentUser()?->id;
+        if (empty($userId)) return;
+
+        try {
+            $db = DBManagerFactory::getInstance();
+            $quotedUserId = $db->quote($userId);
+
+            $assignedRoleIds = [];
+            $hasDefaultRole = false;
+            foreach ($db->fetchAll("SELECT sysuirole_id, defaultrole FROM sysuiuserroles WHERE user_id = '$quotedUserId'") ?: [] as $userRole) {
+                $assignedRoleIds[$userRole['sysuirole_id']] = true;
+                if (!empty($userRole['defaultrole'])) $hasDefaultRole = true;
+            }
+
+            foreach (array_unique($this->newRoleIds) as $roleId) {
+                if (isset($assignedRoleIds[$roleId])) continue;
+
+                $db->insertQuery('sysuiuserroles', [
+                    'id' => SpiceUtils::createGuid(),
+                    'user_id' => $userId,
+                    'sysuirole_id' => $roleId,
+                    'defaultrole' => $hasDefaultRole ? 0 : 1
+                ]);
+                $assignedRoleIds[$roleId] = true;
+                $hasDefaultRole = true;
+            }
+        } catch (Throwable $e) {
+            # the package itself is loaded at this point, a failed role assignment must not turn the load into an error
+            LoggerManager::getLogger()->fatal('SpiceUIConfLoader: assigning the new roles to user ' . $userId . ' failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * creates the initial acl profile on a fresh system, see SpiceACLInitialProfile
+     * @return void
+     */
+    private function createInitialAclProfile(): void
+    {
+        try {
+            SpiceACLInitialProfile::createIfNoneExists();
+        } catch (Throwable $e) {
+            # the package itself is loaded at this point, a failed acl setup must not turn the load into an error
+            LoggerManager::getLogger()->fatal('SpiceUIConfLoader: creating the initial acl profile failed: ' . $e->getMessage());
+        }
     }
 
     /**

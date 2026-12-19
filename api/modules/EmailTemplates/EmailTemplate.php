@@ -160,7 +160,7 @@ class EmailTemplate extends SpiceBean {
     {
         if (!$bean) return [];
 
-        $outputTemplates = $this->get_linked_beans('outputtemplates');
+        $outputTemplates = $this->get_linked_beans_ignoreacl('outputtemplates');
 
         $attachments = [];
 

@@ -78,6 +78,7 @@ import {GlobalNavigationTabbedMenuTab} from "./components/globalnavigationtabbed
 import {GlobalNavigationTabbedMoreTab} from "./components/globalnavigationtabbedmoretab";
 import {GlobalNavigationTabbedMenu} from "./components/globalnavigationtabbedmenu";
 import {GlobalNavigationTabbedSubtabItem} from "./components/globalnavigationtabbedsubtabitem";
+import {GlobalNavigationTabFieldset} from "./components/globalnavigationtabfieldset";
 import {GlobalNavigationTabbedSubTabMoreTab} from "./components/globalnavigationtabbedsubtabmoretab";
 import {GlobalNavigationTabbedSubtabs} from "./components/globalnavigationtabbedsubtabs";
 
@@ -217,6 +218,7 @@ import {GlobalFieldTranslationsLanguageButton} from "./components/globalfieldtra
         GlobalNavigationTabbedBrowserModalTabActions,
         GlobalNavigationTabbedSubtabs,
         GlobalNavigationTabbedSubtabItem,
+        GlobalNavigationTabFieldset,
         GlobalNavigationTabbedSubTabMoreTab,
         GlobalHeaderImage,
         GlobalLoginImage,

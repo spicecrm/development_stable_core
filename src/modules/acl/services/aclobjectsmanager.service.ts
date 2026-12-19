@@ -60,7 +60,7 @@ export class aclobjectsmanager {
     }
 
     get activeObjectStatus(){
-        return this._activeObjectId ? this.aclobjects.find(o => o.id == this._activeObjectId).status : '';
+        return this.aclobjects.find(o => o.id == this._activeObjectId)?.status ?? '';
     }
 
     /**
@@ -99,7 +99,8 @@ export class aclobjectsmanager {
                     let awaitmodal = this.modal.await('LBL_ACTIVATING');
                     this.backend.postRequest('module/SpiceACLObjects/' + objectid + '/activation').subscribe({
                         next: (response) => {
-                            this.aclobjects.find(o => o.id == objectid).status = 'r';
+                            const activatedObject = this.aclobjects.find(o => o.id == objectid);
+                            if (activatedObject) activatedObject.status = 'r';
                             awaitmodal.emit(true);
                         },
                         error: (e) => {
@@ -126,7 +127,8 @@ export class aclobjectsmanager {
                     let awaitmodal = this.modal.await('LBL_DEACTIVATING');
                     this.backend.deleteRequest('module/SpiceACLObjects/' + objectid + '/activation').subscribe({
                         next: (response) => {
-                            this.aclobjects.find(o => o.id == objectid).status = 'd';
+                            const deactivatedObject = this.aclobjects.find(o => o.id == objectid);
+                            if (deactivatedObject) deactivatedObject.status = 'd';
                             awaitmodal.emit(true);
                         },
                         error: (e) => {

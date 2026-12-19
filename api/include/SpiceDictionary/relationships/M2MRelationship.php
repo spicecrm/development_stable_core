@@ -571,7 +571,7 @@ class M2MRelationship extends Relationship
         // add teh acl relevant query
         //SpiceACL::getInstance()->addACLAccessToListArray($ret_array, $this);
         $retArray = [];
-        if ($link->ignoreACL !== true) {
+        if (empty($params['ignoreACL']) && !$link->isACLIgnored()) {
             SpiceACL::getInstance()->addACLAccessToListArray($retArray, $relatedSeed);
         }
         if($retArray['where']) {

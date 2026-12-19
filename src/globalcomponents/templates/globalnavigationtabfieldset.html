@@ -1,0 +1,13 @@
+@if (loading()) {
+<div class="slds-truncate">---</div>
+} @else if (fieldset()) {
+<div class="slds-grid slds-grid_vertical-align-center slds-truncate">
+  @for (field of fields(); track field.id) {
+  <div class="slds-truncate slds-p-right_xx-small">
+    <ng-container *ngComponentOutlet="fieldContainerComponent; injector: fieldInjector(); inputs: field.inputs"/>
+  </div>
+  }
+</div>
+} @else {
+<system-label [label]="displayname()"/>
+}

@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import {metadata} from '../../services/metadata.service';
 import {language} from '../../services/language.service';
+import {model} from '../../services/model.service';
 import {navigation, objectTab} from '../../services/navigation.service';
 
 @Component({
@@ -40,6 +41,13 @@ export class GlobalNavigationTabbedSubtabItem {
      */
     get tabname() {
         return this.object?.displayname ? this.object.displayname : undefined;
+    }
+
+    /**
+     * the model the tab renders its title from, undefined when it shows its display name
+     */
+    get tabModel(): model {
+        return this.object ? this.navigation.getTabModel(this.object.id) : undefined;
     }
 
     /**

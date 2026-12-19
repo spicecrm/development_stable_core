@@ -42,6 +42,15 @@ class SpiceDictionaryLink
     public $ignoreACL = false;
 
     /**
+     * true if the acl of the linked module is not applied, because it is switched off for this link or a bean is just being loaded with ignoreACL
+     * @return bool
+     */
+    public function isACLIgnored(): bool
+    {
+        return $this->ignoreACL === true || BeanFactory::isIgnoringACL();
+    }
+
+    /**
      * @param  $linkName String name of a link field in the module's vardefs
      * @param  $bean SpiceBean focus bean for this link (one half of a relationship)
      * @throws \Exception
@@ -435,6 +444,9 @@ class SpiceDictionaryLink
                 $this->tempBeans = [];
             }
 
+            # the related beans are loaded without acl as well when the query was
+            $ignoreACLParams = empty($params['ignoreACL']) ? [] : ['ignoreACL' => true];
+
             //now load from the rows
             foreach ($rows as $id => $vals) {
                 if (empty($this->beans[$id])) {
@@ -453,10 +465,10 @@ class SpiceDictionaryLink
                         // retrieve linked Bean, if it is deleted
                         if($params && isset($params['deleted']) && $params['deleted'] == true) {
                             // set deleted to false in order to retrieve a deleted Bean in SpiceBean Class
-                            $tmpBean = BeanFactory::getBean($rel_module, $id, ['forceRetrieve' => true], false);
+                            $tmpBean = BeanFactory::getBean($rel_module, $id, ['forceRetrieve' => true, ...$ignoreACLParams], false);
                         } else {
                             // if deleted is not false, only not-deleted Bean will be retrieved per default
-                            $tmpBean = BeanFactory::getBean($rel_module, $vals['id'], ['forceRetrieve' => true]);
+                            $tmpBean = BeanFactory::getBean($rel_module, $vals['id'], ['forceRetrieve' => true, ...$ignoreACLParams]);
                         }
                     }
 

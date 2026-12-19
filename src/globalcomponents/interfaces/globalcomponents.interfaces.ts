@@ -330,3 +330,15 @@ export interface GlobalRoleMenuItemI {
      */
     icon: string;
 }
+
+/**
+ * one field rendered in the title of a navigation tab, with the inputs for the field container
+ */
+export interface GlobalNavigationTabFieldI {
+    id: string;
+    inputs: {
+        field: string;
+        fieldconfig: object;
+        fielddisplayclass: string;
+    };
+}

@@ -418,7 +418,7 @@ class One2MBeanRelationship extends One2MRelationship
             $retArray = [];
 
             // check if we should add an ACL query
-            if($link->ignoreACL !== true) {
+            if(empty($params['ignoreACL']) && !$link->isACLIgnored()) {
                 SpiceACL::getInstance()->addACLAccessToListArray($retArray, BeanFactory::getBean($this->def['rhs_module']));
                 if ($retArray['where']) {
                     $where = "({$where}) AND {$retArray['where']}";

@@ -18,6 +18,7 @@ import {backend} from "./backend.service";
 import {userpreferences} from "./userpreferences.service";
 import {SocketEventI} from "./interfaces.service";
 import {layout} from "./layout.service";
+import type {model} from "./model.service";
 
 declare var _: any;
 
@@ -99,6 +100,10 @@ export interface objectTabInfo {
     displayname: string;
     displaymodule?: string;
     displayicon?: string;
+    /**
+     * the model rendered in the tab, the tab renders the fields of its title fieldset from it
+     */
+    model?: model;
 }
 
 @Injectable({
@@ -1016,6 +1021,7 @@ export class navigation {
      * @param tabinfo object
      */
     public settabinfo(tabid: string, tabinfo: objectTabInfo) {
+        this.setTabModel(tabid, tabinfo);
         if (tabid == 'main') {
             if (tabinfo.displaymodule) {
                 this.setActiveModule(tabinfo.displaymodule);
@@ -1029,6 +1035,43 @@ export class navigation {
                 this.emitObjectTabsChange();
             }
         }
+    }
+
+    /**
+     * holds the model a tab renders its title from, kept apart from the tabs so it never ends up in the session data
+     */
+    private tabModels: Map<string, model> = new Map<string, model>();
+
+    /**
+     * keeps the model of the tab info for the tab, or drops it when the tab info has none
+     * @param tabid
+     * @param tabinfo
+     */
+    private setTabModel(tabid: string, tabinfo: objectTabInfo): void {
+        if (tabinfo.model) {
+            this.tabModels.set(tabid, tabinfo.model);
+        } else {
+            this.tabModels.delete(tabid);
+        }
+    }
+
+    /**
+     * the model the tab renders its title from, undefined when the tab shows its display name
+     * @param tabid
+     */
+    public getTabModel(tabid: string): model {
+        return this.tabModels.get(tabid);
+    }
+
+    /**
+     * drops the given model from every tab rendering it, so the tab falls back to its display name
+     * @param tabModel
+     */
+    public removeTabModel(tabModel: model): void {
+        for (const [tabid, entry] of this.tabModels) {
+            if (entry === tabModel) this.tabModels.delete(tabid);
+        }
+        this.emitObjectTabsChange();
     }
 
     /**
@@ -1091,6 +1134,7 @@ export class navigation {
      * @param tabid
      */
     public unsetObjectTab(tabid) {
+        this.tabModels.delete(tabid);
         let index = this.objectTabs.findIndex(tab => tab.id == tabid);
         if (index >= 0) {
 

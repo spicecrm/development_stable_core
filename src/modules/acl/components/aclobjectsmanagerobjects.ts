@@ -86,10 +86,10 @@ export class ACLObjectsManagerObjects {
     }
 
     public selectType() {
-        this.getObjects();
-
-        // reset the selected object
+        // reset the selected object before the list is emptied so the detail never points to an object that is gone
         this.aclobjectsmanager.activeObjectId = '';
+
+        this.getObjects();
     }
 
     public addObject() {

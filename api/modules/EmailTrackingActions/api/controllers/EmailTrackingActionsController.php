@@ -40,7 +40,7 @@ class EmailTrackingActionsController
             throw new BadRequestException('Failed to decrypt key');
         }
 
-        $trackingLink = BeanFactory::getBean('EmailTrackingLinks', $data['EmailTrackingLinks']);
+        $trackingLink = BeanFactory::getBean('EmailTrackingLinks', $data['EmailTrackingLinks'], ['ignoreACL' => true]);
         $this->logTrackingAction($data, 'link', false);
 
         return $res->withHeader('Location', $trackingLink->url)
@@ -92,17 +92,19 @@ class EmailTrackingActionsController
 
         // get the email seed
         /** @var Email | CampaignLog | NewsletterLog $seed */
-        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId']);
+        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId'], ['ignoreACL' => true]);
 
         if (!$seed) {
             new NotFoundException('Email or CampaignLog or NewsletterLog not found');
         }
 
+        $recipient = $this->getRecipient($seed);
+
         if (!$isScanner) {
             $this->setEmailToOptedOut($seed);
 
             // unsubscribe from all newsletters if subscribed
-            $this->unsubscribeFromNewsletters($seed);
+            $this->unsubscribeFromNewsletters($recipient);
         }
 
         $redirectUrl = $this->getEmailTrackingRedirectUrl('unsubscribe_redirect_url', $seed);
@@ -113,8 +115,9 @@ class EmailTrackingActionsController
 
         // load the unsub landingpage content
         /** @var LandingPage $landingPage */
-        $landingPage = BeanFactory::getBean('LandingPages', SpiceConfig::getInstance()->get('emailtracking.unsubscribelandingpage'));
+        $landingPage = BeanFactory::getBean('LandingPages', SpiceConfig::getInstance()->get('emailtracking.unsubscribelandingpage'), ['ignoreACL' => true]);
         if ($landingPage && SpiceConfig::getInstance()->get('emailtracking.unsubscribelandingpage') && $landingPage->retrieve(SpiceConfig::getInstance()->get('emailtracking.unsubscribelandingpage'))) {
+            $this->applyRecipientLanguage($landingPage, $recipient);
             $lpContent = $landingPage->parse($seed);
         } else {
             $lpContent['content'] = 'unsubscribed';
@@ -149,14 +152,15 @@ class EmailTrackingActionsController
 
         // get the email seed
         /** @var Email | CampaignLog | NewsletterLog $seed */
-        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId']);
+        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId'], ['ignoreACL' => true]);
 
         if (!$seed) {
             new NotFoundException('Email or CampaignLog or NewsletterLog not found');
         }
 
+        $recipient = $this->getRecipient($seed);
+
         if (!$isScanner && $seed->_module = 'NewsletterLogs') {
-            $recipient = BeanFactory::getBean($seed->target_type, $seed->target_id);
             BeanFactory::getBean('Newsletters')->handleUnsubscribeAction($seed->newsletter_id, $recipient->id);
         }
 
@@ -168,8 +172,9 @@ class EmailTrackingActionsController
 
         // load the unsub landingpage content
         /** @var LandingPage $landingPage */
-        $landingPage = BeanFactory::getBean('LandingPages', SpiceConfig::getInstance()->get('emailtracking.unsubscribelandingpage'));
+        $landingPage = BeanFactory::getBean('LandingPages', SpiceConfig::getInstance()->get('emailtracking.unsubscribelandingpage'), ['ignoreACL' => true]);
         if ($landingPage && SpiceConfig::getInstance()->get('emailtracking.unsubscribelandingpage') && $landingPage->retrieve(SpiceConfig::getInstance()->get('emailtracking.unsubscribelandingpage'))) {
+            $this->applyRecipientLanguage($landingPage, $recipient);
             $lpContent = $landingPage->parse($seed);
         } else {
             $lpContent['content'] = 'unsubscribed';
@@ -203,7 +208,7 @@ class EmailTrackingActionsController
 
         // get the email seed
         /** @var Email | CampaignLog | NewsletterLog $seed */
-        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId']);
+        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId'], ['ignoreACL' => true]);
 
         if (!$seed) {
             new NotFoundException('Email or CampaignLog or NewsletterLog not found');
@@ -221,7 +226,7 @@ class EmailTrackingActionsController
 
         // load the unsub landingpage content
         /** @var LandingPage $landingPage */
-        $landingPage = BeanFactory::getBean('LandingPages', SpiceConfig::getInstance()->get('emailtracking.suppressionlandingpage'));
+        $landingPage = BeanFactory::getBean('LandingPages', SpiceConfig::getInstance()->get('emailtracking.suppressionlandingpage'), ['ignoreACL' => true]);
         if ($landingPage && SpiceConfig::getInstance()->get('emailtracking.suppressionlandingpage') && $landingPage->retrieve(SpiceConfig::getInstance()->get('emailtracking.suppressionlandingpage'))) {
             $lpContent = $landingPage->parse($seed);
         } else {
@@ -238,17 +243,17 @@ class EmailTrackingActionsController
 
         switch ($seed->_module) {
             case 'NewsletterLogs':
-                $bean = BeanFactory::getBean('Newsletters', $seed->newsletter_id);
+                $bean = BeanFactory::getBean('Newsletters', $seed->newsletter_id, ['ignoreACL' => true]);
                 break;
             case 'CampaignLog':
-                $bean = BeanFactory::getBean('CampaignTasks', $seed->campaigntask_id);
+                $bean = BeanFactory::getBean('CampaignTasks', $seed->campaigntask_id, ['ignoreACL' => true]);
                 break;
             case 'Emails':
                 $bean = $seed;
                 break;
         }
 
-        $mailbox = BeanFactory::getBean('Mailboxes', $bean->mailbox_id);
+        $mailbox = BeanFactory::getBean('Mailboxes', $bean->mailbox_id, ['ignoreACL' => true]);
         $redirectUrl = $mailbox->$key ?: $redirectUrl;
 
         if(str_contains($redirectUrl, '{refid}')){
@@ -278,9 +283,9 @@ class EmailTrackingActionsController
         }
 
         /** @var Email $email */
-        $email = BeanFactory::getBean('Emails', $data['Emails']);
+        $email = BeanFactory::getBean('Emails', $data['Emails'], ['ignoreACL' => true]);
         /** @var SpiceBean $marketingAction */
-        $marketingAction = BeanFactory::getBean('MarketingActions', $data['MarketingActions']);
+        $marketingAction = BeanFactory::getBean('MarketingActions', $data['MarketingActions'], ['ignoreACL' => true]);
 
         if (!$email) {
             throw (new NotFoundException('Record not found.'))->setLookedFor(['id' => $data['Emails'], 'module' => 'Emails']);
@@ -345,8 +350,8 @@ class EmailTrackingActionsController
     {
         switch ($bean->_module) {
             case 'Emails':
-                $recipient = BeanFactory::getBean($bean->parent_type, $bean->parent_id);
-                $emailAddresses = $recipient->get_linked_beans('email_addresses');
+                $recipient = BeanFactory::getBean($bean->parent_type, $bean->parent_id, ['ignoreACL' => true]);
+                $emailAddresses = $recipient->get_linked_beans_ignoreacl('email_addresses');
                 foreach ($emailAddresses as $address) {
                     foreach ($bean->to() as $emailAddress) {
                         if ($address->email_address == $emailAddress['email']) {
@@ -361,8 +366,10 @@ class EmailTrackingActionsController
                 break;
             case 'CampaignLog':
             case 'NewsletterLogs':
-                $recipient = BeanFactory::getBean($bean->target_type, $bean->target_id);
-                $recipient->load_relationship('email_addresses');
+                $recipient = BeanFactory::getBean($bean->target_type, $bean->target_id, ['ignoreACL' => true]);
+                if ($recipient->load_relationship('email_addresses')) {
+                    $recipient->email_addresses->ignoreACL = true;
+                }
 
                 $emailAddress = BeanFactory::getBean('EmailAddresses')->getEmailAddressForBean($recipient, $bean->email_addr_bean_rel_id);
 
@@ -376,20 +383,39 @@ class EmailTrackingActionsController
         return true;
     }
 
-    public function unsubscribeFromNewsletters($seed)
+    public function unsubscribeFromNewsletters(?SpiceBean $recipient)
     {
-
         $newsletter = BeanFactory::getBean('Newsletters');
-        switch ($seed->_module) {
-            case 'Emails':
-                $recipient = BeanFactory::getBean($seed->parent_type, $seed->parent_id);
-                break;
-            case 'CampaignLog':
-            case 'NewsletterLogs':
-                $recipient = BeanFactory::getBean($seed->target_type, $seed->target_id);
-                break;
-        }
         $newsletter->unsubscribeTargetFromAllNewsletters($recipient->id);
+    }
+
+    /**
+     * the recipient (person) a tracked email, campaign log or newsletter log was sent to
+     * @param Email|CampaignLog|NewsletterLog $seed
+     * @return SpiceBean|null
+     */
+    private function getRecipient(SpiceBean $seed): ?SpiceBean
+    {
+        return match ($seed->_module) {
+            'Emails' => BeanFactory::getBean($seed->parent_type, $seed->parent_id, ['ignoreACL' => true]),
+            'CampaignLog', 'NewsletterLogs' => BeanFactory::getBean($seed->target_type, $seed->target_id, ['ignoreACL' => true]),
+            default => null,
+        };
+    }
+
+    /**
+     * sets the communication language of the recipient on the landing page and translates its translatable fields, nothing changes when the recipient has none
+     * @param LandingPage $landingPage
+     * @param SpiceBean|null $recipient
+     * @return void
+     */
+    private function applyRecipientLanguage(LandingPage $landingPage, ?SpiceBean $recipient): void
+    {
+        $recipientLanguage = $recipient?->communication_language;
+        if (empty($recipientLanguage)) return;
+
+        $landingPage->language = $recipientLanguage;
+        $landingPage->translateTranslatableFields($recipientLanguage);
     }
 
     /**
@@ -475,7 +501,7 @@ class EmailTrackingActionsController
                     case 'newsletterunsubscribe':
                     case 'doubleoptin':
                         // set the email to opened
-                        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId']);
+                        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId'], ['ignoreACL' => true]);
                         if ($seed) {
                             switch ($data['ParentType']) {
                                 case 'NewsletterLogs':
@@ -497,7 +523,7 @@ class EmailTrackingActionsController
     }
     public function getEmailAddressId($data){
         $db = DBManagerFactory::getInstance();
-        $bean = BeanFactory::getBean($data['ParentType'], $data['ParentId']);
+        $bean = BeanFactory::getBean($data['ParentType'], $data['ParentId'], ['ignoreACL' => true]);
         switch ($bean->_module){
             case 'Emails':
                 $emailAddressId = $db->fetchOne("SELECT email_address_id FROM emails_email_addr_rel where email_id ='{$bean->id}' and address_type = 'to' and deleted = 0");
@@ -521,8 +547,8 @@ class EmailTrackingActionsController
         $q .= "WHERE ea.email_address = '$emailAddress' and eabl.deleted = 0 and eabl.primary_address = 1";
         $query = $db->query($q);
         while ($row = $db->fetchByAssoc($query)) {
-            $result['bean'] = BeanFactory::getBean($row['bean_module'], $row['bean_id']);
-            $result['emailAddress'] = BeanFactory::getBean('EmailAddresses', $row['email_address_id']);
+            $result['bean'] = BeanFactory::getBean($row['bean_module'], $row['bean_id'], ['ignoreACL' => true]);
+            $result['emailAddress'] = BeanFactory::getBean('EmailAddresses', $row['email_address_id'], ['ignoreACL' => true]);
         }
         return $result;
     }
@@ -548,7 +574,7 @@ class EmailTrackingActionsController
 
         // get the email seed
         /** @var Email | CampaignLog | NewsletterLog $seed */
-        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId']);
+        $seed = BeanFactory::getBean($data['ParentType'], $data['ParentId'], ['ignoreACL' => true]);
 
         $this->setEmailToOptedIn($seed);
 
@@ -560,7 +586,8 @@ class EmailTrackingActionsController
 
         // load the optin landingpage content
         /** @var LandingPage $landingPage */
-        $landingPage = BeanFactory::getBean('LandingPages', SpiceConfig::getInstance()->get('emailtracking.double_optin_landing_page'));
+        $landingPage = BeanFactory::getBean('LandingPages', SpiceConfig::getInstance()->get('emailtracking.double_optin_landing_page'), ['ignoreACL' => true]);
+        $this->applyRecipientLanguage($landingPage, $this->getRecipient($seed));
         $lpContent = $landingPage->parse($seed);
 
         $res->getBody()->write($lpContent['content']);
@@ -650,13 +677,13 @@ class EmailTrackingActionsController
         $body = '';
         switch ($data['ParentType']) {
             case 'Emails':
-                $bean = BeanFactory::getBean($data['ParentType'], $data['ParentId']);
+                $bean = BeanFactory::getBean($data['ParentType'], $data['ParentId'], ['ignoreACL' => true]);
                 $body = $bean->body;
                 break;
             case 'CampaignTasks':
             case 'NewsletterLogs':
-                $bean = BeanFactory::getBean($data['ParentType'], $data['ParentId']);
-                $body = $bean->getBody();
+                $bean = BeanFactory::getBean($data['ParentType'], $data['ParentId'], ['ignoreACL' => true]);
+                $body = $bean->getBody(true);
                 break;
         }
 

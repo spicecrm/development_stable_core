@@ -113,6 +113,7 @@ export class ObjectRecordView implements OnInit, OnDestroy {
      */
     public ngOnDestroy() {
         this.componentSubscriptions.unsubscribe();
+        this.navigation.removeTabModel(this.model);
     }
 
     /**
@@ -126,21 +127,20 @@ export class ObjectRecordView implements OnInit, OnDestroy {
             case 'model.save':
                 if (this.model.module === message.messagedata.module && this.model.id === message.messagedata.id) {
                     this.model.setData(message.messagedata.data);
-
-                    // update the tab info
-                    this.navigationtab.setTabInfo({
-                        displayname: message.messagedata.data.summary_text ?? '---',
-                        displaymodule: this.model.module
-                    });
+                    this.setTabTitle();
                 }
                 break;
         }
     }
 
-    public setTabTitle() {
+    /**
+     * sets the tab info: the summary text as name, '---' when it is empty, and the model for the tab to render its title fieldset from
+     */
+    public setTabTitle(): void {
         this.navigationtab.setTabInfo({
-            displayname: this.model.getField('summary_text') ?? '---',
-            displaymodule: this.model.module
+            displayname: this.model.getField('summary_text') || '---',
+            displaymodule: this.model.module,
+            model: this.model
         });
     }
 }

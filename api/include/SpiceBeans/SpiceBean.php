@@ -1060,17 +1060,18 @@ class SpiceBean
      * @param int $end_index Optional, default -1
      * @param int $deleted Optional, Default 0, 0  adds deleted=0 filter, 1  adds deleted=1 filter.
      * @param string $optional_where , Optional, default empty.
+     * @param bool $ignoreACL Optional, default false, true loads the related beans without the ACL restriction of the link, for requests without a user.
      *
      * Internal function, do not override.
      */
-    function get_linked_beans($field_name, $bean_name = null, $sort_array = [], $begin_index = 0, $end_index = -1, $deleted = 0, $optional_where = "", $searchterm = "", $relationships = false)
+    function get_linked_beans($field_name, $bean_name = null, $sort_array = [], $begin_index = 0, $end_index = -1, $deleted = 0, $optional_where = "", $searchterm = "", $relationships = false, bool $ignoreACL = false)
     {
         if($searchterm){
             $searchterm = strtolower($searchterm);
         }
         // CR1000509 get a collection of related beans
         if (is_array($field_name)) {
-            return $this->get_multiple_linked_beans($field_name);
+            return $this->get_multiple_linked_beans($field_name, $ignoreACL);
         }
 
         if ($this->load_relationship($field_name)) {
@@ -1094,10 +1095,11 @@ class SpiceBean
                     'limit' => ($end_index - $begin_index),
                     'sort' => $sort_array,
                     'searchterm' => $searchterm,
-                    'relationships' => $relationships
+                    'relationships' => $relationships,
+                    'ignoreACL' => $ignoreACL
                 ]));
             } else {
-                return array_values($this->$field_name->getBeans(array_filter(['sort' => $sort_array, 'relationships' => $relationships])));
+                return array_values($this->$field_name->getBeans(array_filter(['sort' => $sort_array, 'relationships' => $relationships, 'ignoreACL' => $ignoreACL])));
             }
         }
         return [];
@@ -1108,21 +1110,17 @@ class SpiceBean
      */
     function get_linked_beans_ignoreacl( $field_name, $bean_name = null, $sort_array = [], $begin_index = 0, $end_index = -1, $deleted = 0, $optional_where = "", $searchterm = "", $relationships = false )
     {
-        $this->load_relationship( $field_name );
-        $currentValue = $this->{$field_name}->ignoreACL;
-        $this->{$field_name}->ignoreACL = true;
-        $return = $this->get_linked_beans( $field_name, $bean_name = null, $sort_array = [], $begin_index = 0, $end_index = -1, $deleted = 0, $optional_where = "", $searchterm = "", $relationships = false );
-        $this->{$field_name}->ignoreACL = $currentValue;
-        return $return;
+        return $this->get_linked_beans( $field_name, $bean_name, $sort_array, $begin_index, $end_index, $deleted, $optional_where, $searchterm, $relationships, true );
     }
 
     /**
      * CR1000509 get a collection of related beans
      * EXPERIMENTAL! DO NOT USE FOR NOW!
      * @param array $field_names linkname => [params]
+     * @param bool $ignoreACL loads the related beans without the ACL restriction of the links
      * @return array
      */
-    public function get_multiple_linked_beans($field_names)
+    public function get_multiple_linked_beans($field_names, bool $ignoreACL = false)
     {
         // check how field_names is formed. Make an array if it's not.
         foreach ($field_names as $field_name){
@@ -1156,7 +1154,7 @@ class SpiceBean
                     $optional_where = $field_name_params['optional_where'];
                 }
                 // get related beans
-                $returnBeans = array_merge($returnBeans, $this->get_linked_beans($field_name, null, $sort_array, $begin_index, $end_index, $deleted, $optional_where));
+                $returnBeans = array_merge($returnBeans, $this->get_linked_beans($field_name, null, $sort_array, $begin_index, $end_index, $deleted, $optional_where, "", false, $ignoreACL));
             }
         }
 

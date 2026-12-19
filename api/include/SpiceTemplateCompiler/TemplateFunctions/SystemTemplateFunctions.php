@@ -449,11 +449,16 @@ class SystemTemplateFunctions {
         $db = DBManagerFactory::getInstance();
         $where = "email_templates.type = '{$db->quote($templateType)}' AND email_templates.for_bean = '{$db->quote($module)}'"
             . " AND (email_templates.is_inactive = 0 OR email_templates.is_inactive IS NULL)";
-        $templates = BeanFactory::newBean('EmailTemplates')->get_full_list('email_templates.date_modified DESC', $where);
+        # a plain query, as the list of the bean applies the ACL of a user and the compiler also runs for requests without one
+        $templates = [];
+        $result = $db->query("SELECT id, language FROM email_templates WHERE {$where} AND deleted = 0 ORDER BY date_modified DESC");
+        while ($row = $db->fetchByAssoc($result)) {
+            $templates[] = $row;
+        }
         if (empty($templates)) return '';
 
-        $matchingTemplates = array_filter($templates, fn($template) => $template->language == $compiler->lang);
-        $template = BeanFactory::getBean('EmailTemplates', (reset($matchingTemplates) ?: $templates[0])->id);
+        $matchingTemplates = array_filter($templates, fn(array $template) => $template['language'] == $compiler->lang);
+        $template = BeanFactory::getBean('EmailTemplates', (reset($matchingTemplates) ?: $templates[0])['id'], ['ignoreACL' => true]);
         if ($template->language != $compiler->lang) $template->translateTranslatableFields($compiler->lang);
 
         return $template->body_html ?? '';

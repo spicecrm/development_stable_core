@@ -112,6 +112,8 @@ export class ACLObjectsManagerObject implements OnChanges {
             this.model.initialize();
 
             let data = this.aclobjectsmanager.aclobjects.find(t => t.id == this.objectid);
+            // the object is not in the list (anymore), e.g. while the list is reloaded after switching the module
+            if (!data) return;
             this.model.setData(data);
 
             // set the edit mode on the view

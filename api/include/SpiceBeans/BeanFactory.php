@@ -22,6 +22,21 @@ class BeanFactory
     public static $hits = 0;
 
     /**
+     * true while a bean is being loaded without acl, the acl of links is skipped as long as it is set
+     * @var bool
+     */
+    private static bool $isIgnoringACL = false;
+
+    /**
+     * true while a bean is being loaded with the ignoreACL param, including everything loaded on the way unless that sets ignoreACL to false itself
+     * @return bool
+     */
+    public static function isIgnoringACL(): bool
+    {
+        return self::$isIgnoringACL;
+    }
+
+    /**
      * define systemmodules that can be loaded before all other modules are loaded from teh database
      *
      * @var string[][]
@@ -89,7 +104,7 @@ class BeanFactory
      * @static
      * @param string $module
      * @param string $id
-     * @param array $params A name/value array of parameters. Names: encode, deleted,
+     * @param array $params A name/value array of parameters. Names: encode, deleted, relationships, forceRetrieve, ignoreACL (the acl of links is skipped while this bean is loaded, for requests without a user),
      *        If $params is boolean we revert to the old arguments (encode, deleted), and use $params as $encode.
      *        This will be changed to using only $params in later versions.
      * @param boolean $deleted @see SpiceBean::retrieve
@@ -112,6 +127,8 @@ class BeanFactory
         $deleted = isset($params['deleted']) ? $params['deleted'] : $deleted;
         $relationships = isset($params['relationships']) ? $params['relationships'] : true;
         $forceRetrieve = isset($params['forceRetrieve']) ? $params['forceRetrieve'] : false;
+        # a bean loaded on the way of a bean with ignoreACL ignores it as well, unless it sets ignoreACL to false itself
+        $ignoreACL = isset($params['ignoreACL']) ? !empty($params['ignoreACL']) : self::isIgnoringACL();
 
         if (!isset(self::$loadedBeans[$module])) {
             self::$loadedBeans[$module] = [];
@@ -161,10 +178,17 @@ class BeanFactory
         if (!empty($id)) {
             if ($forceRetrieve || empty(self::$loadedBeans[$module][$id])) {
 
-                $result = $bean->retrieve($id, $encode, $deleted, $relationships);
+                $wasIgnoringACL = self::$isIgnoringACL;
+                self::$isIgnoringACL = $ignoreACL;
+                try {
+                    $result = $bean->retrieve($id, $encode, $deleted, $relationships);
+                } finally {
+                    self::$isIgnoringACL = $wasIgnoringACL;
+                }
                 if ($result == null)
                     return FALSE;
-                else
+                # a bean loaded without acl is not cached, so it never reaches a caller that has to respect the acl
+                elseif (!$ignoreACL)
                     self::registerBean($module, $bean, $id);
             } else {
                 self::$hits++;

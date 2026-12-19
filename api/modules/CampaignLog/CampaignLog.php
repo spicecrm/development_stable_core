@@ -83,15 +83,18 @@ class CampaignLog extends SpiceBean {
     /**
      * rendewrs the content dynamically
      *
+     * @param bool $ignoreACL load the records used for the content without ACL restriction, for requests without a user
      * @return mixed
      */
-    public function getBody(){
+    public function getBody(bool $ignoreACL = false){
+        $loadParams = $ignoreACL ? ['ignoreACL' => true] : [];
+
         // get the seed
-        $seed = BeanFactory::getBean($this->target_type, $this->target_id);
+        $seed = BeanFactory::getBean($this->target_type, $this->target_id, $loadParams);
 
         /** @var EmailTemplate $emailTemplate */
         $emailTemplate = BeanFactory::getBean('EmailTemplates');
-        $campaignTask= BeanFactory::getBean('CampaignTasks', $this->campaigntask_id);
+        $campaignTask= BeanFactory::getBean('CampaignTasks', $this->campaigntask_id, $loadParams);
         if(!empty($campaignTask->email_template_id)){
             $emailTemplate->retrieve($campaignTask->email_template_id);
         } else {
@@ -101,7 +104,6 @@ class CampaignLog extends SpiceBean {
         }
 
         $email = BeanFactory::getBean('Emails');
-        $mailbox = BeanFactory::getBean('Mailboxes', $campaignTask->mailbox_id);
         $email->id = SpiceUtils::createGuid();
         $email->new_with_id = true;
 

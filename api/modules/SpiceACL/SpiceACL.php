@@ -133,7 +133,13 @@ class SpiceACL
         $shoudlAll = false;
 
         $aclObject = BeanFactory::getBean('SpiceACLObjects');
-        $userObjects = $aclObject->getUserACLObjects($module);
+        $userObjects = array_filter($aclObject->getUserACLObjects($module), fn(array $objectData): bool => self::appliesToActions($objectData, ['list']));
+
+        # no object lets the user list records of the module, so the search must not return any
+        if (count($userObjects) == 0) {
+            return ['should' => [['term' => ['_noaccess' => 'noaccess']]]];
+        }
+
         foreach ($userObjects as $userObjectId => $userObjectData) {
             $aclObject = BeanFactory::getBean('SpiceACLObjects', $userObjectId);
 
@@ -165,6 +171,19 @@ class SpiceACL
 
     }
 
+    /**
+     * true if an acl object takes part in a list or search query: a restricting object always, a granting object only with one of the given actions
+     * @param array $objectData the acl object data as loaded for the current user by SpiceACLObject::getUserACLObjects
+     * @param string[] $actions the actions of which a granting object needs at least one
+     * @return bool
+     */
+    private static function appliesToActions(array $objectData, array $actions): bool
+    {
+        if ($objectData['spiceaclobjecttype'] != '0') return true;
+
+        return count(array_intersect($actions, $objectData['objectactions'] ?? [])) > 0;
+    }
+
     /*
      * adds the object specific Where Clause to the where array
      * called in data/SpiceBean.php in function create_new_list_query
@@ -184,7 +203,7 @@ class SpiceACL
         if (!$this->aclObject)
             $this->aclObject = BeanFactory::getBean('SpiceACLObjects');
 
-        $userObjects = $this->aclObject->getUserACLObjects($bean->_module ?: $bean->_module);
+        $userObjects = array_filter($this->aclObject->getUserACLObjects($bean->_module ?: $bean->_module), fn(array $objectData): bool => self::appliesToActions($objectData, ['list', 'listrelated']));
 
         // concatenate the where string
         if (count($userObjects) == 0) {
