@@ -214,6 +214,8 @@ import {SystemChartDataRow} from "./components/systemchartdatarow";
 import {SystemSelectOption} from "./components/systemselectoption";
 import {SystemChartMultiDimensional} from "./components/systemchartmultidimensional";
 import {SystemChartFunnel} from "./components/systemchartfunnel";
+import {SystemChartPoints} from "./components/systemchartpoints";
+import {SystemChartSankey} from "./components/systemchartsankey";
 import {SystemChartDataColumn} from "./components/systemchartdatacolumn";
 import {SystemChartGauge} from "./components/systemchartgauge";
 import {SystemSpiceGauge} from "./components/systemspicegauge";
@@ -457,6 +459,8 @@ import {SystemInnerDropListGroupDirective} from "./directives/systeminnerdroplis
         SystemChartDataColumn,
         SystemChartMultiDimensional,
         SystemChartFunnel,
+        SystemChartPoints,
+        SystemChartSankey,
         SystemChartGauge,
         SystemSpiceGauge,
         SystemSpiceChartOneDimensional,
@@ -667,6 +671,8 @@ import {SystemInnerDropListGroupDirective} from "./directives/systeminnerdroplis
         SystemChartDataColumn,
         SystemChartMultiDimensional,
         SystemChartFunnel,
+        SystemChartPoints,
+        SystemChartSankey,
         SystemModuleCustomPipe,
         SystemModuleGlobalPipe,
         SystemSelectOption,

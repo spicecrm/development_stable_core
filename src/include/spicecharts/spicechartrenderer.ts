@@ -7,6 +7,8 @@ import {SPICE_CHART_DEFAULT_COLORS} from './spicechartcolors';
 import {isCircularSpiceChart, SPICE_CHART_ONE_DIMENSIONAL, SpiceChartOneDimensionalLayout} from './spicechartonedimensional';
 import {SPICE_CHART_MULTI_DIMENSIONAL, SpiceChartMultiDimensionalLayout} from './spicechartmultidimensional';
 import {SPICE_CHART_FUNNEL, SpiceChartFunnelLayout} from './spicechartfunnel';
+import {SPICE_CHART_POINTS, SpiceChartPointsLayout} from './spicechartpoints';
+import {SPICE_CHART_SANKEY, SpiceChartSankeyLayout} from './spicechartsankey';
 
 /**
  * the measures of the title and the legend the server renderer adds around a chart
@@ -121,6 +123,10 @@ export class SpiceChartSvgRenderer {
         switch (this.spec.renderer) {
             case 'funnel':
                 return this.funnel(size);
+            case 'points':
+                return this.points(size);
+            case 'sankey':
+                return this.sankey(size);
             case 'multidimensional':
                 return this.multiDimensional(size);
             default:
@@ -344,6 +350,69 @@ export class SpiceChartSvgRenderer {
     }
 
     /**
+     * the markup of a scatter or bubble chart
+     * @param size
+     */
+    private points(size: {width: number, height: number}): string {
+        const layout = new SpiceChartPointsLayout({
+            cols: this.cols(),
+            points: this.spec.points ?? [],
+            axisTitles: this.spec.axisTitles ?? {x: '', y: ''},
+            palette: this.spec.series.map((series, index) => series.color ?? this.palette[index % this.palette.length]),
+            size,
+            hiddenSeries: [],
+            progress: 1,
+            formatter: this.formatter
+        });
+        const c = SPICE_CHART_POINTS;
+        const plot = layout.plot;
+        const titles = layout.axisTitles;
+        const out: string[] = [];
+
+        layout.yTicks.forEach(tick => out.push(
+            this.line(plot.left, plot.top + plot.height - tick.position, plot.left + plot.width, plot.top + plot.height - tick.position, '#e5e5e5')
+            + this.text(plot.left - 6, plot.top + plot.height - tick.position, tick.label, {'text-anchor': 'end', 'dominant-baseline': 'middle', 'font-size': c.FONT_SIZE, fill: '#747474'})
+        ));
+        layout.xTicks.forEach(tick => out.push(
+            this.line(plot.left + tick.position, plot.top, plot.left + tick.position, plot.top + plot.height, '#e5e5e5')
+            + this.text(plot.left + tick.position, plot.top + plot.height + c.FONT_SIZE + 6, tick.label, {'text-anchor': 'middle', 'font-size': c.FONT_SIZE, fill: '#747474'})
+        ));
+        out.push(this.text(titles.x.x, titles.x.y, titles.x.text, {'text-anchor': 'middle', 'font-size': c.FONT_SIZE, 'font-weight': 'bold', fill: '#444444'}));
+        out.push(this.text(titles.y.x, titles.y.y, titles.y.text, {'text-anchor': 'middle', 'font-size': c.FONT_SIZE, 'font-weight': 'bold', fill: '#444444', transform: `rotate(-90 ${this.number(titles.y.x)} ${this.number(titles.y.y)})`}));
+        layout.shapes.forEach(shape => out.push(this.element('circle', {cx: this.number(shape.x), cy: this.number(shape.y), r: this.number(shape.radius), fill: shape.color, stroke: '#ffffff', 'stroke-width': 1, opacity: layout.isBubble ? c.BUBBLE_OPACITY : 1})));
+
+        return out.join('');
+    }
+
+    /**
+     * the markup of a sankey chart
+     * @param size
+     */
+    private sankey(size: {width: number, height: number}): string {
+        const layout = new SpiceChartSankeyLayout({
+            links: this.spec.links ?? [],
+            palette: this.palette,
+            precision: this.spec.precision,
+            currencyId: this.spec.currencyId,
+            showValues: !!this.spec.showValues,
+            shortValues: !!this.spec.shortValues,
+            size,
+            progress: 1,
+            formatter: this.formatter
+        });
+        const c = SPICE_CHART_SANKEY;
+        const out: string[] = [];
+
+        layout.flows.forEach(flow => out.push(this.element('path', {d: flow.path, fill: flow.color, opacity: c.FLOW_OPACITY})));
+        layout.nodes.forEach(node => out.push(
+            this.element('rect', {x: this.number(node.x), y: this.number(node.y), width: this.number(node.width), height: this.number(node.height), fill: node.color})
+            + this.text(node.textX, node.y + node.height / 2, node.text, {'text-anchor': node.textAnchor, 'dominant-baseline': 'middle', 'font-size': c.FONT_SIZE, fill: '#181818'})
+        ));
+
+        return out.join('');
+    }
+
+    /**
      * the entries of the legend: the values of a single series with their value, the series of the other charts; none when the chart shows no legend
      */
     private legendEntries(): {label: string, color: string}[] {
@@ -355,7 +424,7 @@ export class SpiceChartSvgRenderer {
             return this.items().map(item => ({label: `${item.label} (${this.formatter.formatValue(item.value, this.spec.precision ?? series?.precision, this.spec.currencyId ?? series?.currencyId, this.spec.unit ?? '')})`, color: item.color}));
         }
 
-        if (this.spec.showLegend === false || this.spec.renderer == 'funnel' && this.spec.series.length < 2) return [];
+        if (this.spec.showLegend === false || this.spec.renderer == 'sankey' || (this.spec.renderer == 'funnel' || this.spec.renderer == 'points') && this.spec.series.length < 2) return [];
 
         return this.spec.series.map((series, index) => ({label: series.label, color: series.color ?? this.palette[index % this.palette.length]}));
     }

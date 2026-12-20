@@ -1760,6 +1760,468 @@ var SpiceChartFunnelLayout = class {
   }
 };
 
+// src/include/spicecharts/spicechartpoints.ts
+var SPICE_CHART_POINTS = {
+  /**
+   * the space around the plot
+   */
+  MARGIN: 8,
+  /**
+   * the space right of the plot that half of the last label of the horizontal axis takes
+   */
+  MARGIN_RIGHT: 24,
+  /**
+   * the space the labels of the vertical axis take on its left
+   */
+  MARGIN_LEFT: 56,
+  /**
+   * the space the labels and the title of the horizontal axis take below it
+   */
+  MARGIN_BOTTOM: 40,
+  /**
+   * the font size of the labels
+   */
+  FONT_SIZE: 11,
+  /**
+   * the number of ticks an axis aims for
+   */
+  TICK_COUNT: 5,
+  /**
+   * the radius of a scatter point
+   */
+  POINT_RADIUS: 4,
+  /**
+   * the radius of the smallest bubble
+   */
+  MIN_BUBBLE_RADIUS: 4,
+  /**
+   * the share of the shorter side of the plot the radius of the largest bubble takes
+   */
+  MAX_BUBBLE_SHARE: 0.08,
+  /**
+   * the opacity of a bubble, so the ones behind it stay visible
+   */
+  BUBBLE_OPACITY: 0.7,
+  /**
+   * the opacity of the points that are not hovered
+   */
+  HOVER_OPACITY: 0.3,
+  /**
+   * the opacity of the legend entry of a hidden series
+   */
+  HIDDEN_OPACITY: 0.4,
+  /**
+   * the height of the tooltip
+   */
+  TOOLTIP_HEIGHT: 20,
+  /**
+   * the width one character of the tooltip takes
+   */
+  CHAR_WIDTH: 6,
+  /**
+   * the share of the width a legend rendered on the side takes
+   */
+  LEGEND_WIDTH: 30
+};
+var SpiceChartPointsLayout = class {
+  /**
+   * @param input what the chart is laid out from
+   */
+  constructor(input) {
+    this.input = input;
+    /**
+     * the scale and color geometry the spice charts share
+     */
+    this.geometry = new SpiceChartGeometry();
+    /**
+     * the values computed so far, every one is computed once per layout
+     */
+    this.cache = /* @__PURE__ */ new Map();
+  }
+  /**
+   * true when the points have a size and are drawn as bubbles
+   */
+  get isBubble() {
+    return this.memo("isBubble", () => this.input.points.some((point) => point.size != void 0));
+  }
+  /**
+   * the viewbox of the svg, mapping one unit of the coordinate system to one pixel
+   */
+  get viewBox() {
+    return this.memo("viewBox", () => `0 0 ${this.input.size.width} ${this.input.size.height}`);
+  }
+  /**
+   * the area the points are placed in, the axis labels and titles take the space on its left and below it
+   */
+  get plot() {
+    return this.memo("plot", () => {
+      const c = SPICE_CHART_POINTS;
+      const left = c.MARGIN + c.MARGIN_LEFT;
+      const top = c.MARGIN;
+      return {
+        left,
+        top,
+        width: Math.max(this.input.size.width - left - c.MARGIN - c.MARGIN_RIGHT, 0),
+        height: Math.max(this.input.size.height - top - c.MARGIN - c.MARGIN_BOTTOM, 0)
+      };
+    });
+  }
+  /**
+   * the scale of the horizontal axis over the shown points
+   */
+  get xScale() {
+    return this.memo("xScale", () => this.axisScale(this.shownPoints.map((point) => point.x)));
+  }
+  /**
+   * the scale of the vertical axis over the shown points
+   */
+  get yScale() {
+    return this.memo("yScale", () => this.axisScale(this.shownPoints.map((point) => point.y)));
+  }
+  /**
+   * the ticks of the horizontal axis, positioned from its left end
+   */
+  get xTicks() {
+    return this.memo("xTicks", () => this.ticks(this.xScale, this.plot.width));
+  }
+  /**
+   * the ticks of the vertical axis, positioned from its bottom end
+   */
+  get yTicks() {
+    return this.memo("yTicks", () => this.ticks(this.yScale, this.plot.height));
+  }
+  /**
+   * the titles of both axes with their position: the horizontal one centered below the plot, the vertical one centered on its left, written upwards
+   */
+  get axisTitles() {
+    return this.memo("axisTitles", () => {
+      const plot = this.plot;
+      return {
+        x: { x: plot.left + plot.width / 2, y: plot.top + plot.height + SPICE_CHART_POINTS.MARGIN_BOTTOM - 4, text: this.input.axisTitles.x ?? "" },
+        y: { x: SPICE_CHART_POINTS.MARGIN + SPICE_CHART_POINTS.FONT_SIZE, y: plot.top + plot.height / 2, text: this.input.axisTitles.y ?? "" }
+      };
+    });
+  }
+  /**
+   * the points of the shown series as drawn, the larger bubbles first so the smaller ones stay on top of them
+   */
+  get shapes() {
+    return this.memo("shapes", () => {
+      const plot = this.plot;
+      const x = this.xScale;
+      const y = this.yScale;
+      const progress = this.input.progress;
+      return this.input.points.map((point, index) => ({ point, index })).filter((entry) => this.isShown(entry.point.series)).map((entry) => ({
+        index: entry.index,
+        series: entry.point.series,
+        x: plot.left + this.share(entry.point.x, x) * plot.width,
+        y: plot.top + plot.height - this.share(entry.point.y, y) * plot.height,
+        radius: this.radius(entry.point.size) * progress,
+        color: this.seriesColor(entry.point.series)
+      })).sort((first, second) => second.radius - first.radius);
+    });
+  }
+  /**
+   * the color of a series
+   * @param series
+   */
+  seriesColor(series) {
+    const palette = this.input.palette;
+    return palette[series % palette.length];
+  }
+  /**
+   * the points of the series that are not hidden
+   */
+  get shownPoints() {
+    return this.memo("shownPoints", () => this.input.points.filter((point) => this.isShown(point.series)));
+  }
+  /**
+   * whether a series is shown
+   * @param series
+   */
+  isShown(series) {
+    return !this.input.hiddenSeries.includes(series);
+  }
+  /**
+   * the scale of an axis over the given values, starting at zero unless a value is below it
+   * @param values
+   */
+  axisScale(values) {
+    const lowest = Math.min(0, ...values);
+    const highest = Math.max(0, ...values);
+    return this.geometry.niceScale(lowest, highest, SPICE_CHART_POINTS.TICK_COUNT);
+  }
+  /**
+   * the ticks of a scale spread over the given length
+   * @param scale
+   * @param length
+   */
+  ticks(scale, length) {
+    const ticks = [];
+    for (let value = scale.min; value <= scale.max + scale.step * 1e-9; value += scale.step) {
+      ticks.push({ position: this.share(value, scale) * length, label: this.input.formatter.tickLabel(value, scale.step) });
+    }
+    return ticks;
+  }
+  /**
+   * where a value lies between the ends of a scale, from zero to one
+   * @param value
+   * @param scale
+   */
+  share(value, scale) {
+    const span = scale.max - scale.min;
+    return span > 0 ? (value - scale.min) / span : 0;
+  }
+  /**
+   * the radius of a point: a fixed one for a scatter point, for a bubble one whose area follows its size relative to the largest bubble
+   * @param size
+   */
+  radius(size) {
+    const c = SPICE_CHART_POINTS;
+    if (!this.isBubble) return c.POINT_RADIUS;
+    const largest = this.memo("largestSize", () => Math.max(0, ...this.input.points.map((point) => Math.abs(point.size ?? 0))));
+    const maxRadius = Math.max(Math.min(this.plot.width, this.plot.height) * c.MAX_BUBBLE_SHARE, c.MIN_BUBBLE_RADIUS);
+    if (largest <= 0) return c.MIN_BUBBLE_RADIUS;
+    return Math.max(Math.sqrt(Math.abs(size ?? 0) / largest) * maxRadius, c.MIN_BUBBLE_RADIUS);
+  }
+  /**
+   * returns the value computed for the given key, computing it on first use
+   * @param key
+   * @param compute
+   */
+  memo(key, compute) {
+    if (!this.cache.has(key)) this.cache.set(key, compute());
+    return this.cache.get(key);
+  }
+};
+
+// src/include/spicecharts/spicechartsankey.ts
+var SPICE_CHART_SANKEY = {
+  /**
+   * the space around the chart
+   */
+  MARGIN: 8,
+  /**
+   * the width of a node bar
+   */
+  NODE_WIDTH: 14,
+  /**
+   * the space between two nodes of a column
+   */
+  NODE_GAP: 10,
+  /**
+   * the font size of the labels
+   */
+  FONT_SIZE: 11,
+  /**
+   * the width one character of a label or the tooltip takes
+   */
+  CHAR_WIDTH: 6,
+  /**
+   * the space between a node and its text
+   */
+  TEXT_GAP: 6,
+  /**
+   * the opacity of a flow
+   */
+  FLOW_OPACITY: 0.45,
+  /**
+   * the opacity of a hovered flow
+   */
+  HOVER_FLOW_OPACITY: 0.8,
+  /**
+   * the height of the tooltip
+   */
+  TOOLTIP_HEIGHT: 20
+};
+var SpiceChartSankeyLayout = class {
+  /**
+   * @param input what the chart is laid out from
+   */
+  constructor(input) {
+    this.input = input;
+    /**
+     * the values computed so far, every one is computed once per layout
+     */
+    this.cache = /* @__PURE__ */ new Map();
+  }
+  /**
+   * the viewbox of the svg, mapping one unit of the coordinate system to one pixel
+   */
+  get viewBox() {
+    return this.memo("viewBox", () => `0 0 ${this.input.size.width} ${this.input.size.height}`);
+  }
+  /**
+   * the flows with a value above zero between two different nodes
+   */
+  get links() {
+    return this.memo("links", () => this.input.links.map((link, index) => ({ index, source: String(link.source ?? ""), target: String(link.target ?? ""), value: Math.max(Number(link.value) || 0, 0) })).filter((link) => link.value > 0 && link.source != link.target));
+  }
+  /**
+   * the labels of the nodes in the order they first appear in the flows
+   */
+  get labels() {
+    return this.memo("labels", () => [...new Set(this.links.flatMap((link) => [link.source, link.target]))]);
+  }
+  /**
+   * the column of every node: one after the furthest column of the nodes flowing into it; a cycle stops growing after as many steps as there are nodes
+   */
+  get columns() {
+    return this.memo("columns", () => {
+      const columns = new Map(this.labels.map((label) => [label, 0]));
+      for (let step = 0; step < this.labels.length; step++) {
+        let changed = false;
+        this.links.forEach((link) => {
+          const column = columns.get(link.source) + 1;
+          if (column > columns.get(link.target)) {
+            columns.set(link.target, column);
+            changed = true;
+          }
+        });
+        if (!changed) break;
+      }
+      return columns;
+    });
+  }
+  /**
+   * the number of columns
+   */
+  get columnCount() {
+    return this.memo("columnCount", () => Math.max(0, ...this.columns.values()) + 1);
+  }
+  /**
+   * the total of every node, the larger of the sums of its incoming and its outgoing flows
+   */
+  get totals() {
+    return this.memo("totals", () => new Map(this.labels.map((label) => {
+      const incoming = this.links.filter((link) => link.target == label).reduce((sum, link) => sum + link.value, 0);
+      const outgoing = this.links.filter((link) => link.source == label).reduce((sum, link) => sum + link.value, 0);
+      return [label, Math.max(incoming, outgoing)];
+    })));
+  }
+  /**
+   * the texts written next to the nodes, in the order of the labels
+   */
+  get nodeTexts() {
+    return this.memo("nodeTexts", () => this.labels.map((label) => {
+      if (!this.input.showValues) return label;
+      const total = this.totals.get(label);
+      const value = this.input.shortValues ? this.input.formatter.formatShortValue(total, this.input.precision, this.input.currencyId) : this.input.formatter.formatValue(total, this.input.precision, this.input.currencyId);
+      return `${label} (${value})`;
+    }));
+  }
+  /**
+   * the nodes as drawn, the columns spread over the width and every column scaled by the same factor, so a value takes the same height everywhere
+   */
+  get nodes() {
+    return this.memo("nodes", () => {
+      const c = SPICE_CHART_SANKEY;
+      const left = c.MARGIN;
+      const right = this.input.size.width - c.MARGIN - c.NODE_WIDTH;
+      const columnCount = this.columnCount;
+      const columnStep = columnCount > 1 ? (right - left) / (columnCount - 1) : 0;
+      const height = Math.max(this.input.size.height - 2 * c.MARGIN, 0);
+      const byColumn = Array.from({ length: columnCount }, (unused, column) => this.labels.filter((label) => this.columns.get(label) == column));
+      const scale = Math.min(...byColumn.map((labels) => {
+        const total = labels.reduce((sum, label) => sum + this.totals.get(label), 0);
+        return total > 0 ? Math.max(height - (labels.length - 1) * c.NODE_GAP, 0) / total : Infinity;
+      }));
+      const factor = isFinite(scale) ? scale : 0;
+      const texts = this.nodeTexts;
+      const textWidth = columnCount > 1 ? (columnStep - c.NODE_WIDTH) / 2 - c.TEXT_GAP : this.input.size.width - left - c.NODE_WIDTH - c.TEXT_GAP;
+      return byColumn.flatMap((labels, column) => {
+        const used = labels.reduce((sum, label) => sum + this.totals.get(label) * factor, 0) + (labels.length - 1) * c.NODE_GAP;
+        let top = c.MARGIN + (height - used) / 2;
+        const x = left + column * columnStep;
+        return labels.map((label) => {
+          const nodeHeight = this.totals.get(label) * factor;
+          const isLast = column == columnCount - 1 && columnCount > 1;
+          const node = {
+            label,
+            column,
+            value: this.totals.get(label),
+            x,
+            y: top,
+            width: c.NODE_WIDTH,
+            height: nodeHeight,
+            color: this.nodeColor(label),
+            text: this.fitText(texts[this.labels.indexOf(label)], textWidth),
+            textX: isLast ? x - c.TEXT_GAP : x + c.NODE_WIDTH + c.TEXT_GAP,
+            textAnchor: isLast ? "end" : "start"
+          };
+          top += nodeHeight + c.NODE_GAP;
+          return node;
+        });
+      });
+    });
+  }
+  /**
+   * a text cut to the given width with an ellipsis, so it does not run into the texts of the next column
+   * @param text
+   * @param width
+   */
+  fitText(text, width) {
+    const maxChars = Math.floor(width / SPICE_CHART_SANKEY.CHAR_WIDTH);
+    if (text.length <= maxChars) return text;
+    return maxChars > 1 ? `${text.slice(0, maxChars - 1)}\u2026` : "";
+  }
+  /**
+   * the flows as bands from the right edge of their source to the left edge of their target, stacked in each node in the order of the flows, growing with the progress of the animation
+   */
+  get flows() {
+    return this.memo("flows", () => {
+      const nodes = new Map(this.nodes.map((node) => [node.label, node]));
+      const outOffsets = /* @__PURE__ */ new Map();
+      const inOffsets = /* @__PURE__ */ new Map();
+      const progress = this.input.progress;
+      return this.links.map((link) => {
+        const source = nodes.get(link.source);
+        const target = nodes.get(link.target);
+        const thickness = source.value > 0 ? link.value / source.value * source.height : 0;
+        const targetThickness = target.value > 0 ? link.value / target.value * target.height : 0;
+        const from = source.y + (outOffsets.get(link.source) ?? 0);
+        const to = target.y + (inOffsets.get(link.target) ?? 0);
+        outOffsets.set(link.source, (outOffsets.get(link.source) ?? 0) + thickness);
+        inOffsets.set(link.target, (inOffsets.get(link.target) ?? 0) + targetThickness);
+        const startX = source.x + source.width;
+        const endX = startX + (target.x - startX) * progress;
+        const middleX = (startX + endX) / 2;
+        const path = `M ${this.n(startX)} ${this.n(from)} C ${this.n(middleX)} ${this.n(from)} ${this.n(middleX)} ${this.n(to)} ${this.n(endX)} ${this.n(to)} L ${this.n(endX)} ${this.n(to + targetThickness)} C ${this.n(middleX)} ${this.n(to + targetThickness)} ${this.n(middleX)} ${this.n(from + thickness)} ${this.n(startX)} ${this.n(from + thickness)} Z`;
+        return {
+          index: link.index,
+          path,
+          color: source.color,
+          center: { x: middleX, y: (from + thickness / 2 + to + targetThickness / 2) / 2 }
+        };
+      });
+    });
+  }
+  /**
+   * the color of a node by the position of its label
+   * @param label
+   */
+  nodeColor(label) {
+    const palette = this.input.palette;
+    return palette[Math.max(this.labels.indexOf(label), 0) % palette.length];
+  }
+  /**
+   * a coordinate with two decimals
+   * @param value
+   */
+  n(value) {
+    return value.toFixed(2);
+  }
+  /**
+   * returns the value computed for the given key, computing it on first use
+   * @param key
+   * @param compute
+   */
+  memo(key, compute) {
+    if (!this.cache.has(key)) this.cache.set(key, compute());
+    return this.cache.get(key);
+  }
+};
+
 // src/include/spicecharts/spicechartrenderer.ts
 var SPICE_CHART_SVG = {
   /**
@@ -1847,6 +2309,10 @@ var SpiceChartSvgRenderer = class {
     switch (this.spec.renderer) {
       case "funnel":
         return this.funnel(size);
+      case "points":
+        return this.points(size);
+      case "sankey":
+        return this.sankey(size);
       case "multidimensional":
         return this.multiDimensional(size);
       default:
@@ -2029,6 +2495,60 @@ var SpiceChartSvgRenderer = class {
     return out.join("");
   }
   /**
+   * the markup of a scatter or bubble chart
+   * @param size
+   */
+  points(size) {
+    const layout = new SpiceChartPointsLayout({
+      cols: this.cols(),
+      points: this.spec.points ?? [],
+      axisTitles: this.spec.axisTitles ?? { x: "", y: "" },
+      palette: this.spec.series.map((series, index) => series.color ?? this.palette[index % this.palette.length]),
+      size,
+      hiddenSeries: [],
+      progress: 1,
+      formatter: this.formatter
+    });
+    const c = SPICE_CHART_POINTS;
+    const plot = layout.plot;
+    const titles = layout.axisTitles;
+    const out = [];
+    layout.yTicks.forEach((tick) => out.push(
+      this.line(plot.left, plot.top + plot.height - tick.position, plot.left + plot.width, plot.top + plot.height - tick.position, "#e5e5e5") + this.text(plot.left - 6, plot.top + plot.height - tick.position, tick.label, { "text-anchor": "end", "dominant-baseline": "middle", "font-size": c.FONT_SIZE, fill: "#747474" })
+    ));
+    layout.xTicks.forEach((tick) => out.push(
+      this.line(plot.left + tick.position, plot.top, plot.left + tick.position, plot.top + plot.height, "#e5e5e5") + this.text(plot.left + tick.position, plot.top + plot.height + c.FONT_SIZE + 6, tick.label, { "text-anchor": "middle", "font-size": c.FONT_SIZE, fill: "#747474" })
+    ));
+    out.push(this.text(titles.x.x, titles.x.y, titles.x.text, { "text-anchor": "middle", "font-size": c.FONT_SIZE, "font-weight": "bold", fill: "#444444" }));
+    out.push(this.text(titles.y.x, titles.y.y, titles.y.text, { "text-anchor": "middle", "font-size": c.FONT_SIZE, "font-weight": "bold", fill: "#444444", transform: `rotate(-90 ${this.number(titles.y.x)} ${this.number(titles.y.y)})` }));
+    layout.shapes.forEach((shape) => out.push(this.element("circle", { cx: this.number(shape.x), cy: this.number(shape.y), r: this.number(shape.radius), fill: shape.color, stroke: "#ffffff", "stroke-width": 1, opacity: layout.isBubble ? c.BUBBLE_OPACITY : 1 })));
+    return out.join("");
+  }
+  /**
+   * the markup of a sankey chart
+   * @param size
+   */
+  sankey(size) {
+    const layout = new SpiceChartSankeyLayout({
+      links: this.spec.links ?? [],
+      palette: this.palette,
+      precision: this.spec.precision,
+      currencyId: this.spec.currencyId,
+      showValues: !!this.spec.showValues,
+      shortValues: !!this.spec.shortValues,
+      size,
+      progress: 1,
+      formatter: this.formatter
+    });
+    const c = SPICE_CHART_SANKEY;
+    const out = [];
+    layout.flows.forEach((flow) => out.push(this.element("path", { d: flow.path, fill: flow.color, opacity: c.FLOW_OPACITY })));
+    layout.nodes.forEach((node) => out.push(
+      this.element("rect", { x: this.number(node.x), y: this.number(node.y), width: this.number(node.width), height: this.number(node.height), fill: node.color }) + this.text(node.textX, node.y + node.height / 2, node.text, { "text-anchor": node.textAnchor, "dominant-baseline": "middle", "font-size": c.FONT_SIZE, fill: "#181818" })
+    ));
+    return out.join("");
+  }
+  /**
    * the entries of the legend: the values of a single series with their value, the series of the other charts; none when the chart shows no legend
    */
   legendEntries() {
@@ -2038,7 +2558,7 @@ var SpiceChartSvgRenderer = class {
       const series = this.spec.series[0];
       return this.items().map((item) => ({ label: `${item.label} (${this.formatter.formatValue(item.value, this.spec.precision ?? series?.precision, this.spec.currencyId ?? series?.currencyId, this.spec.unit ?? "")})`, color: item.color }));
     }
-    if (this.spec.showLegend === false || this.spec.renderer == "funnel" && this.spec.series.length < 2) return [];
+    if (this.spec.showLegend === false || this.spec.renderer == "sankey" || (this.spec.renderer == "funnel" || this.spec.renderer == "points") && this.spec.series.length < 2) return [];
     return this.spec.series.map((series, index) => ({ label: series.label, color: series.color ?? this.palette[index % this.palette.length] }));
   }
   /**

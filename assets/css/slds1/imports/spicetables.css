@@ -68,3 +68,10 @@ administration-job-log .slds-card__body + .slds-card__footer {
 .spice-drag-handle {
     cursor: move;
 }
+
+/* the position of a column in a sort over several columns, shown in the column header */
+.spice-table__sort-position {
+    height: 18px;
+    width: 18px;
+    border-radius: 9px;
+}

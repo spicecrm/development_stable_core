@@ -1,0 +1,25 @@
+<div class="slds-height_full" [ngClass]="paddingClass()">
+  @if (hasData()) {
+  <div class="slds-height_full" style="min-height: 120px" (system-size-listener)="onSizeChange($event)">
+    <svg class="slds-size_1-of-1 slds-height_full" [attr.viewBox]="layout().viewBox" (mouseleave)="hovered.set(undefined)">
+      @for (flow of layout().flows; track flow.index) {
+      <path style="cursor: pointer" [attr.d]="flow.path" [style.fill]="flow.color" [attr.opacity]="hovered() == flow.index ? constants.HOVER_FLOW_OPACITY : constants.FLOW_OPACITY" (mouseenter)="hovered.set(flow.index)" (click)="onLinkClick(flow.index)"/>
+      }
+      @for (node of layout().nodes; track node.label) {
+      <rect [attr.x]="node.x" [attr.y]="node.y" [attr.width]="node.width" [attr.height]="node.height" [style.fill]="node.color"/>
+      <text dominant-baseline="middle" style="pointer-events: none; fill: var(--slds-g-color-neutral-base-10, #181818)" [attr.text-anchor]="node.textAnchor" [attr.font-size]="constants.FONT_SIZE" [attr.x]="node.textX" [attr.y]="node.y + node.height / 2">{{ node.text }}</text>
+      }
+      @if (tooltip(); as hint) {
+      <g style="pointer-events: none">
+        <rect rx="3" style="fill: var(--slds-g-color-neutral-base-20, #2e2e2e)" [attr.x]="hint.x" [attr.y]="hint.y" [attr.width]="hint.width" [attr.height]="constants.TOOLTIP_HEIGHT"/>
+        <text text-anchor="middle" dominant-baseline="middle" [attr.font-size]="constants.FONT_SIZE" style="fill: var(--slds-g-color-neutral-base-100, #ffffff)" [attr.x]="hint.x + hint.width / 2" [attr.y]="hint.y + constants.TOOLTIP_HEIGHT / 2">{{ hint.text }}</text>
+      </g>
+      }
+    </svg>
+  </div>
+  } @else {
+  <div class="slds-size_1-of-1 slds-height_full slds-align_absolute-center">
+    <system-illustration-no-data><system-label label="LBL_NO_DATA"/></system-illustration-no-data>
+  </div>
+  }
+</div>

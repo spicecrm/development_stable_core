@@ -71,7 +71,7 @@ export class ActivityTimelineAddEmail extends ActivityTimelineAddItem implements
     }
 
     /**
-     * initialize email model
+     * initializes a new email with the parent, the sender and the recipient of the parent, the prefilled values do not count as unsaved changes
      */
     public initializeEmail() {
 
@@ -89,6 +89,10 @@ export class ActivityTimelineAddEmail extends ActivityTimelineAddItem implements
             recipient_addresses: [],
             from_addr_name: this.session.authData.email
         });
+        this.determineRecipientAddress();
+
+        // the prefilled values are the starting point, otherwise the tab of the record shows unsaved changes before anything is entered
+        this.model.backupData = this.model.buildBackup(this.model.data);
     }
 
     /**
@@ -141,7 +145,6 @@ export class ActivityTimelineAddEmail extends ActivityTimelineAddItem implements
         if(!this.isExpanded) {
             this.isExpanded = true;
             this.initializeEmail();
-            this.determineRecipientAddress();
             this.setEditMode();
         }
     }
@@ -190,7 +193,6 @@ export class ActivityTimelineAddEmail extends ActivityTimelineAddItem implements
             this.isExpanded = false;
             this.model.setField('to_be_sent', false);
             this.initializeEmail();
-            this.determineRecipientAddress();
             this.model.endEdit();
         });
     }

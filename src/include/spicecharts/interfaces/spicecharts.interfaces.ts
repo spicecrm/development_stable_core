@@ -753,9 +753,9 @@ export interface SpiceChartSpecSeriesI {
  */
 export interface SpiceChartSpecI {
     /**
-     * the chart component drawn: a single series, several series and polar charts, or a funnel
+     * the chart component drawn: a single series, several series and polar charts, a funnel, a scatter or bubble chart, or a sankey chart
      */
-    renderer: 'onedimensional' | 'multidimensional' | 'funnel';
+    renderer: 'onedimensional' | 'multidimensional' | 'funnel' | 'points' | 'sankey';
     /**
      * the type the chart is drawn as, a type of the one or the multi dimensional chart, ignored for a funnel
      */
@@ -833,6 +833,18 @@ export interface SpiceChartSpecI {
      */
     funnelShare?: SpiceChartFunnelShare;
     /**
+     * the points of a scatter or bubble chart, the series give their groups
+     */
+    points?: SpiceChartPointI[];
+    /**
+     * the titles of the horizontal and the vertical axis of a scatter or bubble chart
+     */
+    axisTitles?: {x: string, y: string};
+    /**
+     * the flows of a sankey chart
+     */
+    links?: SpiceChartSankeyLinkI[];
+    /**
      * the decimals of the values, the default decimals of the number format when not set
      */
     precision?: number;
@@ -858,4 +870,240 @@ export interface SpiceChartSpecI {
         postfixes: {K: string, M: string, B: string};
         currencySymbols?: {[currencyId: string]: string};
     };
+}
+
+/**
+ * a point of a SystemChartPoints chart: its position on both value axes, its size for a bubble and the series it belongs to
+ */
+export interface SpiceChartPointI {
+    /**
+     * the value on the horizontal axis
+     */
+    x: number;
+    /**
+     * the value on the vertical axis
+     */
+    y: number;
+    /**
+     * the value the area of a bubble follows, not set for a scatter point
+     */
+    size?: number;
+    /**
+     * the index of the series the point belongs to, the series give the color and the legend entry
+     */
+    series: number;
+}
+
+/**
+ * what a scatter or bubble chart is laid out from
+ */
+export interface SpiceChartPointsInputI {
+    /**
+     * the series the points are grouped into
+     */
+    cols: SpiceChartColumnI[];
+    /**
+     * the points
+     */
+    points: SpiceChartPointI[];
+    /**
+     * the titles of the horizontal and the vertical axis
+     */
+    axisTitles: {x: string, y: string};
+    /**
+     * the colors of the series by their position
+     */
+    palette: string[];
+    /**
+     * the size of the box the chart is drawn in
+     */
+    size: {width: number, height: number};
+    /**
+     * the indexes of the series left out of the chart
+     */
+    hiddenSeries: number[];
+    /**
+     * the progress of the animation growing the points, one for the final chart
+     */
+    progress: number;
+    /**
+     * writes the ticks
+     */
+    formatter: SpiceChartFormatterI;
+}
+
+/**
+ * a point of a scatter or bubble chart as it is drawn
+ */
+export interface SpiceChartPointShapeI {
+    /**
+     * the index of the point in the points of the chart
+     */
+    index: number;
+    /**
+     * the index of the series the point belongs to
+     */
+    series: number;
+    /**
+     * the horizontal position of the center
+     */
+    x: number;
+    /**
+     * the vertical position of the center
+     */
+    y: number;
+    /**
+     * the radius
+     */
+    radius: number;
+    /**
+     * the fill color
+     */
+    color: string;
+}
+
+/**
+ * a tick of a value axis with its position from the start of the axis and its label
+ */
+export interface SpiceChartAxisTickI {
+    /**
+     * the distance from the start of the axis
+     */
+    position: number;
+    /**
+     * the written value
+     */
+    label: string;
+}
+
+/**
+ * a flow of a SystemChartSankey from a source node to a target node
+ */
+export interface SpiceChartSankeyLinkI {
+    /**
+     * the label of the node the flow starts at
+     */
+    source: string;
+    /**
+     * the label of the node the flow ends at
+     */
+    target: string;
+    /**
+     * the size of the flow, values below zero count as zero
+     */
+    value: number;
+}
+
+/**
+ * what a sankey chart is laid out from
+ */
+export interface SpiceChartSankeyInputI {
+    /**
+     * the flows
+     */
+    links: SpiceChartSankeyLinkI[];
+    /**
+     * the colors of the nodes by their position
+     */
+    palette: string[];
+    /**
+     * the decimals of the values, the default ones when undefined
+     */
+    precision?: number;
+    /**
+     * the currency of the values
+     */
+    currencyId?: string;
+    /**
+     * true to write the value of every node next to its label
+     */
+    showValues: boolean;
+    /**
+     * true to write the values shortened to thousands, millions and billions
+     */
+    shortValues?: boolean;
+    /**
+     * the size of the box the chart is drawn in
+     */
+    size: {width: number, height: number};
+    /**
+     * the progress of the animation growing the flows, one for the final chart
+     */
+    progress: number;
+    /**
+     * writes the values
+     */
+    formatter: SpiceChartFormatterI;
+}
+
+/**
+ * a node of a sankey chart as it is drawn: a bar in its column, as high as the larger of its incoming and outgoing flows
+ */
+export interface SpiceChartSankeyNodeI {
+    /**
+     * the label of the node
+     */
+    label: string;
+    /**
+     * the column of the node, zero for the nodes no flow ends at
+     */
+    column: number;
+    /**
+     * the total of the node, the larger of its incoming and its outgoing flows
+     */
+    value: number;
+    /**
+     * the left edge of the bar
+     */
+    x: number;
+    /**
+     * the top edge of the bar
+     */
+    y: number;
+    /**
+     * the width of the bar
+     */
+    width: number;
+    /**
+     * the height of the bar
+     */
+    height: number;
+    /**
+     * the fill color
+     */
+    color: string;
+    /**
+     * the label with the value when the chart shows values, written next to the bar
+     */
+    text: string;
+    /**
+     * the horizontal position of the text
+     */
+    textX: number;
+    /**
+     * the side of its position the text is anchored on
+     */
+    textAnchor: 'start' | 'end';
+}
+
+/**
+ * a flow of a sankey chart as it is drawn: a band from the right edge of its source to the left edge of its target
+ */
+export interface SpiceChartSankeyFlowI {
+    /**
+     * the index of the flow in the links of the chart
+     */
+    index: number;
+    /**
+     * the path of the band
+     */
+    path: string;
+    /**
+     * the fill color, the color of the source node
+     */
+    color: string;
+    /**
+     * the middle of the band, where its tooltip points to
+     */
+    center: {x: number, y: number};
 }

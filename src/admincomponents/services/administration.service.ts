@@ -173,26 +173,27 @@ export class administration implements OnDestroy {
     }
 
     /**
-     * navigates to the route admin/:componentAction of the given admin component, or shows it directly when the route already names it without further params
+     * navigates to the route admin/:componentAction with the id of the given admin component, or shows it directly when the route already names it without further params
      * @param itemid
      */
     public openAdminComponent(itemid: string): void {
-        const componentAction = this.findAdminComponent(component => component.id == itemid)?.adminaction?.trim();
         const routeParams = this.navigationtab.activeRoute?.params;
 
-        if (!componentAction || (routeParams?.componentAction?.trim() == componentAction && !routeParams?.id)) {
+        if (!this.findAdminComponent(component => component.id == itemid) || (routeParams?.componentAction?.trim() == itemid && !routeParams?.id)) {
             this.showAdminComponent(itemid);
         } else {
-            this.router.navigate(['/admin', componentAction]);
+            this.router.navigate(['/admin', itemid]);
         }
     }
 
     /**
-     * the id of the admin component with the given component action (adminaction), the first one when several share it
+     * the id of the admin component a route names, by its id or, for links from before the id was used, by its component action (adminaction)
      * @param componentAction
      */
-    public getItemIdByAction(componentAction: string): string {
-        return this.findAdminComponent(component => component.adminaction?.trim() == componentAction?.trim())?.id;
+    public getItemIdByRouteParam(componentAction: string): string {
+        const routeParam: string = componentAction?.trim();
+        return this.findAdminComponent(component => component.id == routeParam)?.id
+            ?? this.findAdminComponent(component => component.adminaction?.trim() == routeParam)?.id;
     }
 
     /**

@@ -295,7 +295,7 @@ export class GlobalAppLauncherDialog {
                 label,
                 title: label,
                 searchText: this.buildSearchText([label, component.adminaction]),
-                route: ['/admin', component.adminaction?.trim() || component.id]
+                route: ['/admin', component.id]
             };
         }));
     }

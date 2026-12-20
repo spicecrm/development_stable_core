@@ -48,7 +48,7 @@ export class AdministrationMenu implements OnInit {
             takeUntilDestroyed(this.destroyRef)
         ).subscribe(([, activeRoute]) => {
             const componentAction = activeRoute?.params?.componentAction;
-            const itemId = componentAction ? this.administration.getItemIdByAction(componentAction) : this.navigationtab.tabdata?.itemid;
+            const itemId = componentAction ? this.administration.getItemIdByRouteParam(componentAction) : this.navigationtab.tabdata?.itemid;
             if (itemId) {
                 this.administration.showAdminComponent(itemId);
             } else if (componentAction) {
