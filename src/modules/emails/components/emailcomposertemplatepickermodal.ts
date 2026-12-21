@@ -1,7 +1,7 @@
 /**
  * @module ModuleEmails
  */
-import {ChangeDetectorRef, Component, ComponentRef, computed, DestroyRef, ElementRef, inject, OnDestroy, OnInit, Signal, signal, viewChild, WritableSignal} from '@angular/core';
+import {ChangeDetectorRef, Component, ComponentRef, computed, DestroyRef, ElementRef, inject, OnDestroy, OnInit, output, Signal, signal, viewChild, WritableSignal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {merge, of, Subject} from 'rxjs';
@@ -14,7 +14,7 @@ import {EmailTemplateI, EmailTemplateTargetFieldsI, ParsedEmailTemplateI} from '
 import {ObjectListFilterI, ObjectModalLookupSwitchableFilterI} from '../../../objectcomponents/interfaces/objectcomponents.interfaces';
 
 /**
- * search modal for the email templates with a preview of the selected template parsed for the related record of the email, writes the previewed template to the email on use
+ * search modal for the email templates with a preview of the selected template parsed for the related record of the email, writes the previewed template to the email on use, or without an email only hands the selected template back
  */
 @Component({
     selector: 'email-composer-template-picker-modal',
@@ -25,6 +25,11 @@ import {ObjectListFilterI, ObjectModalLookupSwitchableFilterI} from '../../../ob
 export class EmailComposerTemplatePickerModal implements OnInit, OnDestroy {
 
     /**
+     * emits the selected template on use when the modal was opened without an email
+     */
+    public templateSelected = output<EmailTemplateI>();
+
+    /**
      * reference to the modal, set by the modal service
      */
     public self: ComponentRef<this>;
@@ -33,6 +38,11 @@ export class EmailComposerTemplatePickerModal implements OnInit, OnDestroy {
      * the email the template is written to, set by the component opening the modal
      */
     public email: model;
+
+    /**
+     * the module the templates are offered for when the modal was opened without an email, set by the component opening the modal
+     */
+    public parentType: string;
 
     /**
      * the fields of the email the template is written to and whether it is parsed for the related record, set by the component opening the modal
@@ -131,7 +141,7 @@ export class EmailComposerTemplatePickerModal implements OnInit, OnDestroy {
         });
 
         this.previewRequests$.pipe(
-            switchMap(id => this.emailTemplates.loadTemplateContent(this.email, id, this.targetFields.isParsed ?? true).pipe(
+            switchMap(id => this.emailTemplates.loadTemplateContent(this.email, id, this.isParsed).pipe(
                 map(template => ({id, template})),
                 catchError(() => of({id, template: undefined as ParsedEmailTemplateI}))
             )),
@@ -146,7 +156,7 @@ export class EmailComposerTemplatePickerModal implements OnInit, OnDestroy {
      * sets the filters on the list service and loads the email templates
      */
     public ngOnInit(): void {
-        this.switchableFilter = this.buildModuleFilter(this.email.getField('parent_type'));
+        this.switchableFilter = this.buildModuleFilter(this.parentType ?? this.email?.getField('parent_type'));
 
         this.modellist.filter.set(this.buildListFilter());
         this.modellist.useCache = false;
@@ -198,14 +208,21 @@ export class EmailComposerTemplatePickerModal implements OnInit, OnDestroy {
     }
 
     /**
-     * writes the previewed template to the email, attaches its files and closes the modal
+     * writes the previewed template to the email and attaches its files, or without an email hands the selected template back, and closes the modal
      */
     public use(): void {
         if (!this.canUse()) return;
 
         const templateId: string = this.selectedId();
+        if (!this.email) {
+            const template: EmailTemplateI = (this.modellist.listData.list ?? []).find((item: EmailTemplateI) => item.id == templateId);
+            if (template) this.templateSelected.emit(template);
+            this.close();
+            return;
+        }
+
         this.emailTemplates.writeTemplateContent(this.email, this.preview(), this.targetFields).subscribe();
-        if (this.targetFields.isParsed ?? true) this.emailTemplates.attachTemplateFiles(this.email, templateId);
+        if (this.isParsed) this.emailTemplates.attachTemplateFiles(this.email, templateId);
         this.close();
     }
 
@@ -214,6 +231,13 @@ export class EmailComposerTemplatePickerModal implements OnInit, OnDestroy {
      */
     public close(): void {
         this.self.destroy();
+    }
+
+    /**
+     * whether the template is parsed for the related record of the email, never without an email
+     */
+    private get isParsed(): boolean {
+        return !!this.email && (this.targetFields?.isParsed ?? true);
     }
 
     /**

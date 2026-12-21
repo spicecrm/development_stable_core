@@ -81,9 +81,7 @@ class ClaudeHandler extends GenerativeAIHandlerBase
         if ($usesOutputFormat) {
             $payload['output_config'] = ['format' => ['type' => 'json_schema', 'schema' => $outputSchema]];
         } elseif ($schemaParam) {
-            $payload['system'] = ($isList ? 'Respond with a valid JSON array of objects matching this JSON schema: ' : 'Respond with a valid JSON object matching this JSON schema: ') .
-                json_encode($this->toResponseSchema($schemaParam, $isList)) .
-                ($isList ? '. Output only a raw JSON array' : '. Output only raw JSON') . ' — no markdown, no code fences, no explanation.';
+            $payload['system'] = $this->getSchemaInstruction($schemaParam, $isList);
         }
 
         $curl = curl_init();
@@ -155,6 +153,14 @@ class ClaudeHandler extends GenerativeAIHandlerBase
                 # Reset connection to reuse cURL handle without previous error state
                 curl_setopt($curl, CURLOPT_FRESH_CONNECT, true);
 
+            } elseif ($usesOutputFormat && str_contains((string)($response?->error?->message ?? ''), 'grammar is too large')) {
+
+                # the grammar of a large schema exceeds what the native structured output compiles, which the schema alone does not tell; give the schema as an instruction instead
+                $usesOutputFormat = false;
+                unset($payload['output_config']);
+                $payload['system'] = $this->getSchemaInstruction($schemaParam, $isList);
+                curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($payload));
+
             } else {
 
                 # any error except server unavailable will abort the retry attempts
@@ -169,6 +175,19 @@ class ClaudeHandler extends GenerativeAIHandlerBase
         }
 
         return $response;
+    }
+
+    /**
+     * the system instruction that asks for an answer matching the schema, for a schema the native structured output does not take
+     * @param object|array $schemaParam the responseJsonSchema or responseItemsSchema param
+     * @param bool $isList whether the answer is a list of objects
+     * @return string
+     */
+    private function getSchemaInstruction(object|array $schemaParam, bool $isList): string
+    {
+        return ($isList ? 'Respond with a valid JSON array of objects matching this JSON schema: ' : 'Respond with a valid JSON object matching this JSON schema: ') .
+            json_encode($this->toResponseSchema($schemaParam, $isList)) .
+            ($isList ? '. Output only a raw JSON array' : '. Output only raw JSON') . ' — no markdown, no code fences, no explanation.';
     }
 
     /**

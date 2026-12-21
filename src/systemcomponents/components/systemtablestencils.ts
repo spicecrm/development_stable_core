@@ -1,86 +1,71 @@
 /**
  * @module SystemComponents
  */
-import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {Component, computed, input, numberAttribute} from '@angular/core';
 
 /**
- * a generic loading tbale component that renders a set of rows with stencoily that are fading out
+ * a generic loading table component that renders a set of rows with stencils that are fading out, following changes of the number of columns and rows
  */
 @Component({
     selector: '[system-table-stencils]',
     templateUrl: '../templates/systemtablestencils.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class SystemTableStencils implements OnInit {
+export class SystemTableStencils {
 
     /**
-     * the numer of columns to be rendered
+     * the number of columns to be rendered, at least one
      */
-    @Input() public columns: number = 1;
+    public columns = input<number, number | string>(1, {transform: numberAttribute});
 
     /**
-     * the number of rows to be rendered
+     * the number of rows to be rendered, at least one
      */
-    @Input() public rows: number = 5;
+    public rows = input<number, number | string>(5, {transform: numberAttribute});
 
     /**
      * is set to true expects the table to have a tools column and adds a separate column for the tools without a stencil in it
      */
-    @Input() public tools: boolean = false;
+    public tools = input<boolean>(false);
 
     /**
      * if set to true expects the table to have a select column and renders a column in the beginning without a stencil
      */
-    @Input() public select: boolean = false;
+    public select = input<boolean>(false);
 
     /**
      * if set to true expects the table to have a line number column
      */
-    @Input() public rownumbers: boolean = false;
+    public rownumbers = input<boolean>(false);
 
     /**
      * if set to true expects the table to have a drag handle column
      */
-    @Input() public dragHandles: boolean = false;
+    public dragHandles = input<boolean>(false);
 
     /**
-     * @ignore
-     *
-     * internal array for the columns
+     * the numbers of the columns rendered, starting at one
      */
-    public colArray: any[] = [];
+    public colArray = computed<number[]>(() => this.buildSequence(this.columns()));
 
     /**
-     * @ignore
-     *
-     * internal array for the ros
+     * the rows rendered with their opacity, fading out from the first row
      */
-    public rowArray: any[] = [];
+    public rowArray = computed<{index: number, style: {opacity: number}}[]>(() => this.buildSequence(this.rows()).map(index => ({index, style: this.linestyle(index)})));
 
-
-    public ngOnInit() {
-        // build columns
-        let i = 1;
-        do {
-            this.rowArray.push(i);
-            i++;
-        } while (i <= this.rows)
-
-        // build rows
-        let j = 1;
-        do {
-            this.colArray.push(j);
-            j++;
-        } while (j <= this.columns)
+    /**
+     * the numbers from one to the given count, at least one
+     * @param count
+     */
+    private buildSequence(count: number): number[] {
+        return Array.from({length: Math.max(1, count || 0)}, (_, index) => index + 1);
     }
 
     /**
      * returns an opacity depending on the row index
-     *
      * @param index the number of the row to be rendered
      */
-    public linestyle(index) {
+    private linestyle(index: number): {opacity: number} {
         return {
             opacity: 0.2 + (0.8 / index)
         };

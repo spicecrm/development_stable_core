@@ -3,11 +3,11 @@
 
 namespace SpiceCRM\includes\SpiceCharts;
 
-use SpiceCRM\includes\authentication\AuthenticationController;
 use SpiceCRM\includes\Localization\Localization;
 use SpiceCRM\includes\SpiceCharts\handlers\SpiceChartsLocalHandler;
 use SpiceCRM\includes\SpiceCharts\handlers\SpiceChartsServiceHandler;
 use SpiceCRM\includes\SpiceCharts\interfaces\SpiceChartsRenderHandlerInterface;
+use SpiceCRM\includes\SpiceLanguages\SpiceLanguageManager;
 use SpiceCRM\includes\SugarObjects\LanguageManager;
 use SpiceCRM\includes\SugarObjects\SpiceConfig;
 use SpiceCRM\includes\SysCurrencies\SysCurrencies;
@@ -91,7 +91,7 @@ class SpiceCharts
             $currencySymbols[$currencyId] = $currency ? ((object)$currency)->currency_symbol ?? '' : '';
         }
 
-        $labels = LanguageManager::getSpecificLabels(self::getLanguage(), ['LBL_NUMBER_POSTFIX_K', 'LBL_NUMBER_POSTFIX_M', 'LBL_NUMBER_POSTFIX_B']);
+        $labels = LanguageManager::getSpecificLabels(SpiceLanguageManager::getCurrentLanguage(), ['LBL_NUMBER_POSTFIX_K', 'LBL_NUMBER_POSTFIX_M', 'LBL_NUMBER_POSTFIX_B']);
         $postfix = fn(string $unit) => ($labels["LBL_NUMBER_POSTFIX_$unit"]['short'] ?? '') ?: ($labels["LBL_NUMBER_POSTFIX_$unit"]['default'] ?? $unit);
 
         return [
@@ -101,16 +101,5 @@ class SpiceCharts
             'postfixes' => ['K' => $postfix('K'), 'M' => $postfix('M'), 'B' => $postfix('B')],
             'currencySymbols' => $currencySymbols
         ];
-    }
-
-    /**
-     * returns the language of the current user, the default language when the user has none
-     * @return string
-     */
-    private static function getLanguage(): string
-    {
-        $user = AuthenticationController::getInstance()->getCurrentUser();
-
-        return ($user ? $user->getPreference('language') : '') ?: LanguageManager::getDefaultLanguage();
     }
 }

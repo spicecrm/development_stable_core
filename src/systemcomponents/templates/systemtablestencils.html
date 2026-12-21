@@ -1,16 +1,16 @@
-@for (row of rowArray; track row) {
-<tr [ngStyle]="linestyle(row)">
-  @if (dragHandles) {
+@for (row of rowArray(); track row.index) {
+<tr [ngStyle]="row.style">
+  @if (dragHandles()) {
   <td class="slds-cell-shrink"></td>
-  } @if (rownumbers) {
+  } @if (rownumbers()) {
   <td></td>
-  } @if (select) {
+  } @if (select()) {
   <td class="slds-cell-shrink"></td>
-  } @for (col of colArray; track col) {
+  } @for (col of colArray(); track col) {
   <td>
     <system-stencil></system-stencil>
   </td>
-  } @if (tools) {
+  } @if (tools()) {
   <td class="slds-cell-shrink"></td>
   }
 </tr>

@@ -229,6 +229,7 @@ export class modelutilities {
                 }
                 return '';
             case "json":
+            case "json_schema":
                 return !value ? '' : JSON.stringify(value);
             // todo: type mutlienum!
             case "link":

@@ -86,17 +86,6 @@ class SpiceDictionaryVardefs  {
         return true;
     }
 
-    /**
-     * @deprecated
-     * checks if the System is set for database managed domains
-     * @return false
-     */
-    public static function isDomainManaged(){
-//        if (isset(SpiceConfig::getInstance()->config['systemvardefs']['domains']) && SpiceConfig::getInstance()->config['systemvardefs']['domains']){
-//            return true;
-//        }
-        return true;
-    }
 
 
     /**

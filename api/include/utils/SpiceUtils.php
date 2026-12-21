@@ -15,7 +15,6 @@ use SpiceCRM\includes\SpiceBeans\SpiceModules;
 use SpiceCRM\includes\SpiceCache\SpiceCache;
 use SpiceCRM\includes\SpiceDictionary\database\DBManagerFactory;
 use SpiceCRM\includes\SpiceDictionary\SpiceDictionaryDomainValidations;
-use SpiceCRM\includes\SpiceDictionary\SpiceDictionaryVardefs;
 use SpiceCRM\includes\SpiceLanguages\SpiceLanguageManager;
 use SpiceCRM\includes\SugarObjects\LanguageManager;
 use SpiceCRM\includes\SugarObjects\SpiceConfig;
@@ -1199,20 +1198,9 @@ class SpiceUtils
             $app_strings_array[] = $app_strings;
         }
 
-        // BEGIN CR1000108 vardefs to db
-        if (SpiceDictionaryVardefs::isDomainManaged()) {
-            //load sys_app_list_strings
-            $sys_app_list_strings = SpiceDictionaryDomainValidations::getInstance()->createDictionaryValidationDoms($language);
-            // add to app_list_strings
-            foreach ($sys_app_list_strings as $dom => $lang) {
-                foreach ($lang[$language] as $values => $val) {
-                    foreach ($val as $minvalue => $definition) {
-                        $app_list_strings[$dom][$definition['enumvalue']] = $definition['translation'];
-                    }
-                }
-            }
+        foreach (SpiceDictionaryDomainValidations::getInstance()->createDictionaryValidationDoms($language) as $dom => $lang) {
+            $app_list_strings[$dom] = array_column($lang[$language]['values'], 'translation', 'enumvalue');
         }
-// END
 
 
         $app_strings = [];
@@ -1282,48 +1270,16 @@ class SpiceUtils
     }
 
     /**
-     * This function retrieves an application language file and returns the array of strings included in the $app_list_strings var.
+     * the enum value lists (app_list_strings) of a language, the system default language when none is given
      * @param ?string $language specific language to load
+     * @param string $scope all reads the cache, any other scope rebuilds the lists
      * @return array lang strings
      * @throws \Exception
+     * @deprecated use SpiceLanguageManager::getDomainValidationValues() for one domain, getAllDomainValidationValues() for all
      */
     public static function returnAppListStringsLanguage(?string $language = '', $scope = 'all'): ?array
     {
-        if (empty($language)) {
-            $language = SpiceLanguageManager::getInstance()->getSystemDefaultLanguage();
-        }
-
-        $cache_key = 'app_list_strings.' . $language;
-
-        // Check for cached value
-        if ($scope == 'all') {
-            $cache_entry = SpiceCache::get($cache_key);
-            if (!empty($cache_entry)) {
-                return $cache_entry;
-            }
-        }
-
-        $app_list_strings = [];
-
-        // BEGIN CR1000108 vardefs to db
-        if (SpiceDictionaryVardefs::isDomainManaged()) {
-            // reset anything you've done so far
-            //load sys_app_list_strings
-            $sys_app_list_strings = SpiceDictionaryDomainValidations::getInstance()->createDictionaryValidationDoms($language);
-
-            // add to app_list_strings
-            foreach ($sys_app_list_strings as $dom => $lang) {
-                foreach ($lang[$language] as $values => $val) {
-                    foreach ($val as $enumvalue => $definition) {
-                        $app_list_strings[$dom][$definition['enumvalue']] = $definition['translation'];
-                    }
-                }
-            }
-        }
-
-        SpiceCache::set($cache_key, $app_list_strings);
-
-        return $app_list_strings;
+        return SpiceLanguageManager::getAllDomainValidationValues($language ?: SpiceLanguageManager::getSystemDefaultLanguage(), $scope);
     }
 
     /**

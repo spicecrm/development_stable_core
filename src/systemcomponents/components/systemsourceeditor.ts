@@ -1,4 +1,4 @@
-import {Component, forwardRef, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, forwardRef, input, Input, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import type Ace from 'ace-builds';
 import {asapScheduler} from "rxjs";
 import {libloader} from "../../services/libloader.service";
@@ -17,7 +17,6 @@ import {modal} from "../../services/modal.service";
     host: {
         class: 'spice-display-block'
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 
@@ -45,6 +44,10 @@ export class SystemSourceEditor implements OnInit, OnDestroy, ControlValueAccess
      * flag to show the open in modal button
      */
     @Input() public canOpenInModal: boolean = true;
+    /**
+     * shows the code without letting the user change it
+     */
+    public readOnly = input<boolean>(false);
     /**
      * holds the lazily loaded ace-builds module, fetched on first init. Typed loosely because
      * ace-builds ships `export =` typings that do not describe the interop default export shape
@@ -103,7 +106,8 @@ export class SystemSourceEditor implements OnInit, OnDestroy, ControlValueAccess
                         enableLiveAutocompletion: true,
                         enableSnippets: true,
                         value: this.sourceCode,
-                        mode: 'ace/mode/' + this.language
+                        mode: 'ace/mode/' + this.language,
+                        readOnly: this.readOnly()
                     }
                 );
 
@@ -173,7 +177,7 @@ export class SystemSourceEditor implements OnInit, OnDestroy, ControlValueAccess
     public writeValue(code: string): void {
         this.sourceCode = code;
         if (this.editor) {
-            this.editor.setValue(this.sourceCode);
+            this.editor.setValue(this.sourceCode ?? '', -1);
         }
     }
 

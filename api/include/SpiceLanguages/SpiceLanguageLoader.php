@@ -99,7 +99,7 @@ class SpiceLanguageLoader{
         foreach (LanguageManager::getLanguages()['available'] as $language) {
             SpiceCache::clear("language{$language['language_code']}");
             SpiceCache::clear("cachedlanguage{$language['language_code']}");
-            SpiceCache::clear("app_list_strings.{$language['language_code']}");
+            SpiceLanguageManager::clearDomainValidationValues($language['language_code']);
         }
     }
 

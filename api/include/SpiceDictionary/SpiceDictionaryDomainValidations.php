@@ -2,6 +2,7 @@
 
 namespace SpiceCRM\includes\SpiceDictionary;
 
+use SpiceCRM\includes\SpiceLanguages\SpiceLanguageManager;
 use Exception;
 use SpiceCRM\modules\SystemDeploymentCRs\SystemDeploymentCR;
 use SpiceCRM\includes\ErrorHandlers\ForbiddenException;
@@ -441,36 +442,64 @@ class SpiceDictionaryDomainValidations
         ]);
     }
 
+    /**
+     * the active values of all validations with their translation in the language, per validation name
+     * @param string|null $language the language, the current language when empty
+     * @return array<string, array<string, array{values: array<string, array{enumvalue: string, translation: string, sequence: int|string}>}>>
+     */
     public function createDictionaryValidationDoms($language){
         if(empty($language)){
             $language = $GLOBALS['current_language'];
         }
 
+        $labels = LanguageManager::loadDatabaseLanguage($language);
         $sys_app_list_strings = [];
-        // $validations = self::loadDictionaryValidations();
-        $syslanguagelabels[$language] = LanguageManager::loadDatabaseLanguage($language);
-
         foreach($this->getValidationsWithValues() as $dom => $definition){
-            // re-organize and add translation
-            foreach($definition['validationvalues'] as $def){
-                if($def['status'] == 'a') {
-                    $translation = (!empty($syslanguagelabels[$language][$def['label']]['default']) ? $syslanguagelabels[$language][$def['label']]['default'] : $def['enumvalue']);
-                    $sys_app_list_strings[$dom][$language]['values'][$def['enumvalue']]['enumvalue'] = $def['enumvalue'];
-                    $sys_app_list_strings[$dom][$language]['values'][$def['enumvalue']]['translation'] = $translation;
-                    $sys_app_list_strings[$dom][$language]['values'][$def['enumvalue']]['sequence'] = $def['sequence'];
-                }
-            }
-
-            // sort by the sequence
-            if(is_array($sys_app_list_strings[$dom][$language]['values'])){
-                $arrmap = array_map(function($element) {
-                    return $element['sequence'];
-                }, $sys_app_list_strings[$dom][$language]['values']);
-                array_multisort($arrmap, ($definition['sort_flag'] == 'desc' ? SORT_DESC : SORT_ASC), $sys_app_list_strings[$dom][$language]['values']);
-            }
+            $values = $this->translateValidationValues($definition, $labels);
+            if (!empty($values)) $sys_app_list_strings[$dom][$language]['values'] = $values;
         }
 
         return $sys_app_list_strings;
+    }
+
+    /**
+     * the active values of one validation with their translation in the language, keyed by enum value in the order of the validation; empty for an unknown validation
+     * @param string $name the name of the validation, the options of a field
+     * @param string $language
+     * @return array<string, string>
+     */
+    public function getTranslatedDomainValidationValues(string $name, string $language): array
+    {
+        $validationId = $this->domainValidationIdsByName[$name] ?? null;
+        if (!$validationId) return [];
+
+        $validation = $this->validationsWithValues[$name] ?? $this->withValidationValues($this->domainValidations[$validationId]);
+        return array_column($this->translateValidationValues($validation, LanguageManager::loadDatabaseLanguage($language)), 'translation', 'enumvalue');
+    }
+
+    /**
+     * the active values of a validation with their translation, the enum value when the label has none, ordered by sequence in the sort direction of the validation; a foreign value without a matching label key keeps the text of its label field
+     * @param array $validation the validation with its values in validationvalues
+     * @param array<string, array{default: string}> $labels the labels of the language
+     * @return array<string, array{enumvalue: string, translation: string, sequence: int|string}>
+     */
+    private function translateValidationValues(array $validation, array $labels): array
+    {
+        $isForeign = $validation['validation_type'] == 'foreign';
+        $values = [];
+        foreach ($validation['validationvalues'] as $value) {
+            if ($value['status'] != 'a') continue;
+            $untranslated = $isForeign && !empty($value['label']) ? $value['label'] : $value['enumvalue'];
+            $values[$value['enumvalue']] = [
+                'enumvalue' => $value['enumvalue'],
+                'translation' => !empty($labels[$value['label']]['default']) ? $labels[$value['label']]['default'] : $untranslated,
+                'sequence' => $value['sequence']
+            ];
+        }
+
+        $sequences = array_column($values, 'sequence');
+        array_multisort($sequences, $validation['sort_flag'] == 'desc' ? SORT_DESC : SORT_ASC, $values);
+        return $values;
     }
 
     /**
@@ -612,7 +641,7 @@ class SpiceDictionaryDomainValidations
         $this->writeCache();
 
         foreach (LanguageManager::getLanguages()['available'] as $language){
-            SpiceCache::clear("app_list_strings.{$language['language_code']}");
+            SpiceLanguageManager::clearDomainValidationValues($language['language_code']);
             SpiceCache::clear("cachedlanguage{$language['language_code']}");
         }
     }
