@@ -4,27 +4,45 @@
 namespace SpiceCRM\modules\KReports\api\controllers;
 
 use Psr\Http\Message\ServerRequestInterface as Request;
+use SpiceCRM\includes\ErrorHandlers\BadRequestException;
 use SpiceCRM\includes\ErrorHandlers\ForbiddenException;
 use SpiceCRM\includes\SpiceBeans\BeanFactory;
 use SpiceCRM\includes\SpiceDictionary\database\DBManagerFactory;
 use SpiceCRM\includes\SpiceSlim\SpiceResponse as Response;
 use SpiceCRM\includes\SugarObjects\SpiceConfig;
 use SpiceCRM\modules\SpiceACL\SpiceACL;
+use SpiceCRM\modules\KReports\ReportRunner\SnapshotService;
+use SpiceCRM\includes\ErrorHandlers\NotFoundException;
+use SpiceCRM\modules\KReports\KReport;
 
 
 class KReportsController
 {
     /**
+     * saves width, sequence and visibility of the list fields from the column layout of the viewer
      * @param Request $req
      * @param Response $res
      * @param array $args
      * @return Response
-     * @throws ForbiddenException
+     * @throws ForbiddenException when the user may not edit the report
+     * @throws NotFoundException when the report does not exist
      */
-    public function saveLayout(Request $req, Response $res, array $args): Response{
-        $postBody = $req->getParsedBody();
-        $restHandler = new \KReporterRESTHandler();
-        return $res->withJson($restHandler->saveStandardLayout($args['id'], $postBody['layout']));
+    public function saveLayout(Request $req, Response $res, array $args): Response
+    {
+        /** @var KReport|false $report */
+        $report = BeanFactory::getBean('KReports', $args['id']);
+        if (!$report) {
+            throw new NotFoundException('report not found');
+        }
+        if (!$report->ACLAccess('edit')) {
+            throw new ForbiddenException('not allowed to edit report');
+        }
+
+        $layout = $req->getParsedBody()['layout'] ?? [];
+        if (is_string($layout)) $layout = json_decode(html_entity_decode($layout), true);
+
+        $report->saveListLayout(is_array($layout) ? $layout : []);
+        return $res->withJson(['success' => true]);
     }
 
     /**
@@ -34,10 +52,36 @@ class KReportsController
      * @return Response
      */
     public function getSnapshots(Request $req, Response $res, array $args): Response{
-        $thisReport = BeanFactory::getBean('KReports');
-        $thisReport->retrieve($args['id']);
         $requestParams = $req->getQueryParams();
-        return $res->withJson($thisReport->getSnapshots($requestParams['withoutActual']));
+        return $res->withJson(SnapshotService::getList($args['id'], ($requestParams['withCurrent'] ?? '') == 'true'));
+    }
+
+    /**
+     * takes a snapshot of the current data of the report and answers {"snapshot": its id}
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws NotFoundException when the report does not exist
+     * @throws ForbiddenException when the user may not view the report
+     * @throws BadRequestException when snapshots are not active for the report
+     * @throws \Exception when a date interval condition of the report cannot be built
+     */
+    public function takeSnapshot(Request $req, Response $res, array $args): Response
+    {
+        /** @var KReport|false $report */
+        $report = BeanFactory::getBean('KReports', $args['id']);
+        if (!$report) {
+            throw new NotFoundException('report not found');
+        }
+        if (!$report->ACLAccess('view')) {
+            throw new ForbiddenException('not allowed to view report');
+        }
+        if (!$report->hasSnapshots()) {
+            throw new BadRequestException('snapshots are not active for this report');
+        }
+
+        return $res->withJson(['snapshot' => $report->takeSnapshot()]);
     }
 
     /**
@@ -47,10 +91,7 @@ class KReportsController
      * @return Response
      */
     public function deleteSnapshot(Request $req, Response $res, array $args): Response{
-        $thisReport = BeanFactory::getBean('KReports');
-        $thisReport->retrieve($args['id']);
-        $response = $thisReport->deleteSnapshot($args['snapshotid']);
-        return $res->withJson($response);
+        return $res->withJson(SnapshotService::delete($args['snapshotid']));
     }
 
 
@@ -82,16 +123,6 @@ class KReportsController
         return $res->withJson($list);
     }
 
-    /**
-     * @param Request $req
-     * @param Response $res
-     * @param array $args
-     * @return Response
-     */
-    public function getDLists(Request $req, Response $res, array $args): Response{
-        $restHandler = new \KReporterRESTHandler();
-        return $res->withJson($restHandler->getDLists());
-    }
 
     /**
      * load report categories for the ui loadtasks

@@ -106,7 +106,7 @@ export class DashboardAddElement {
             limit: this.loadLimit,
             searchKey: this.searchKey
         };
-        this.backend.getRequest('module/KReports/published/' + this.dashletType, params)
+        this.backend.getRequest('module/KReports/plugins/kpublishing/published/' + this.dashletType, params)
             .subscribe((kreports: any) => {
                 this.kreports = kreports;
 
@@ -129,7 +129,7 @@ export class DashboardAddElement {
             offset: this.kReports.length,
             limit: this.loadLimit
         };
-        this.backend.getRequest('module/KReports/published/' + this.dashletType, params)
+        this.backend.getRequest('module/KReports/plugins/kpublishing/published/' + this.dashletType, params)
             .subscribe((kreports: any) => {
                 this.kreports = this.kReports.concat(kreports);
 

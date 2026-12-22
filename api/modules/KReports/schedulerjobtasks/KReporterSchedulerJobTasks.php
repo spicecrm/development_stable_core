@@ -1,15 +1,20 @@
 <?php
 namespace SpiceCRM\modules\KReports\schedulerjobtasks;
 
-use kschedulingcronhandler;
+use SpiceCRM\modules\KReports\KReportFeatureRegistry;
 
 class KReporterSchedulerJobTasks
 {
-    public function runScheduledKReports(): bool {
-        require_once('extensions/modules/KReports/Plugins/Integration/kscheduling/kschedulingcronhandler.php');
-        $kreportscheduler = new kschedulingcronhandler();
-        $kreportscheduler->initializeScheduledReports();
-        $kreportscheduler->runScheduledReports();
+    /**
+     * plans and runs the scheduled reports of every scheduler handler of the feature registry
+     * @return bool
+     */
+    public function runScheduledKReports(): bool
+    {
+        foreach (KReportFeatureRegistry::getInstance()->getSchedulerHandlers() as $handler) {
+            $handler->initializeScheduledReports();
+            $handler->runScheduledReports();
+        }
         return true;
     }
 }

@@ -7,6 +7,17 @@
       } @for (label of layout().sliceLabels; track label.index) {
       <path fill="none" stroke-width="1" style="pointer-events: none" [attr.d]="label.connector" [style.stroke]="label.color" [attr.opacity]="valueOpacity(label.index)" />
       <text dominant-baseline="middle" [attr.font-size]="constants.FONT_SIZE" style="fill: var(--slds-g-color-neutral-base-30, #444444)" [attr.text-anchor]="label.anchor" [attr.x]="label.x" [attr.y]="label.y" [attr.opacity]="valueOpacity(label.index)" (mouseenter)="hoveredIndex.set(label.index)"><title>{{ label.label }}</title>{{ label.text }}</text>
+      } @if (layout().centerTotal; as total) {
+      <text text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="pointer-events: none; fill: var(--slds-g-color-neutral-base-10, #181818)" [attr.font-size]="total.fontSize" [attr.x]="total.x" [attr.y]="total.valueY">{{ total.text }}</text>
+      @if (total.caption) {
+      <text text-anchor="middle" dominant-baseline="middle" style="pointer-events: none; fill: var(--slds-g-color-neutral-base-50, #747474)" [attr.font-size]="constants.FONT_SIZE" [attr.x]="total.x" [attr.y]="total.captionY">{{ total.caption }}</text>
+      } } } @else if (layout().isBarList) { @for (row of layout().barListRows; track row.index) {
+      <g style="cursor: pointer" [attr.opacity]="valueOpacity(row.index)" (mouseenter)="hoveredIndex.set(row.index)" (click)="onValueClick(row.index)">
+        <text x="0" dominant-baseline="middle" style="fill: var(--slds-g-color-neutral-base-10, #181818)" [attr.font-size]="constants.BAR_LIST_FONT_SIZE" [attr.y]="row.textY">@if (!loading()) {<title>{{ row.label }}</title>}{{ loading() ? '' : row.labelText }}</text>
+        <text text-anchor="end" dominant-baseline="middle" style="fill: var(--slds-g-color-neutral-base-10, #181818)" [attr.font-size]="constants.BAR_LIST_FONT_SIZE" [attr.x]="row.valueX" [attr.y]="row.textY">{{ loading() ? '' : row.valueText }}</text>
+        <rect style="fill: var(--slds-g-color-neutral-base-90, #e5e5e5)" [attr.rx]="constants.BAR_LIST_THICKNESS / 2" [attr.x]="row.track.x" [attr.y]="row.track.y" [attr.width]="row.track.width" [attr.height]="row.track.height" />
+        <rect style="transition: fill 1s" [attr.rx]="constants.BAR_LIST_THICKNESS / 2" [attr.x]="row.bar.x" [attr.y]="row.bar.y" [attr.width]="row.bar.width" [attr.height]="row.bar.height" [style.fill]="row.color" />
+      </g>
       } } @else { @for (tick of layout().valueTicks; track $index) { @if (chartType() == 'Bar') {
       <line stroke-width="1" style="stroke: var(--slds-g-color-neutral-base-90, #e5e5e5)" [attr.x1]="layout().plot.left + tick.position" [attr.y1]="layout().plot.top" [attr.x2]="layout().plot.left + tick.position" [attr.y2]="layout().plot.top + layout().plot.height" />
       <text text-anchor="middle" [attr.font-size]="constants.FONT_SIZE" style="fill: var(--slds-g-color-neutral-base-50, #747474)" [attr.x]="layout().plot.left + tick.position" [attr.y]="layout().plot.top + layout().plot.height + constants.MARGIN_BOTTOM / 2 + constants.FONT_SIZE / 2">{{ loading() ? '' : tick.label }}</text>

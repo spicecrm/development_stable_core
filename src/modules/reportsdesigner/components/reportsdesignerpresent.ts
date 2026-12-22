@@ -59,7 +59,8 @@ export class ReportsDesignerPresent {
         } else if (!!plugin && presentationParams.plugin != plugin) {
             presentationParams = {
                 plugin: plugin,
-                pluginData: {}
+                pluginData: {},
+                interactionfilters: presentationParams.interactionfilters
             };
         }
         this.model.setField('presentation_params', presentationParams);

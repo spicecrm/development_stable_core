@@ -19,7 +19,7 @@ import {reporterconfig} from '../services/reporterconfig';
 import {defer, Observable, of, Subscription} from "rxjs";
 import {catchError, switchMap, tap} from "rxjs/operators";
 import {toast} from "../../../services/toast.service";
-import {ReporterVisualizationComponentI, ReporterVisualizationInstanceI, ReporterVisualizationLayoutItemI} from "../interfaces/reports.interfaces";
+import {ReporterRunBodyI, ReporterVisualizationComponentI, ReporterVisualizationInstanceI, ReporterVisualizationLayoutItemI} from "../interfaces/reports.interfaces";
 
 /**
  * handle rendering the appropriate visualization component for the report
@@ -90,10 +90,8 @@ export class ReporterDetailVisualization implements AfterViewInit, OnDestroy {
      * the components of the visualization items, by the plugin they render
      */
     private readonly PLUGIN_COMPONENTS: {[plugin: string]: string} = {
-        highcharts: 'ReporterDetailVisualizationHighcharts',
         spicecharts: 'ReporterDetailVisualizationSpiceCharts',
         kpi: 'ReporterDetailVisualizationKPI',
-        googlecharts: 'ReporterDetailVisualizationGooglecharts',
         googlemaps: 'ReporterDetailVisualizationGoogleMaps'
     };
 
@@ -129,11 +127,12 @@ export class ReporterDetailVisualization implements AfterViewInit, OnDestroy {
     }
 
     /**
-     * unsubscribe from the service and other subscriptions
+     * unsubscribe from the service and other subscriptions, cancelling a pending load, which no longer counts as loading
      */
     public ngOnDestroy(): void {
         this.subscriptions.unsubscribe();
         this.backend.cancelPendingRequests([this.httpRequestsRefID]);
+        this.reporterconfig.isLoading.visualization = false;
         this.destroyChartComponents();
     }
 
@@ -171,30 +170,16 @@ export class ReporterDetailVisualization implements AfterViewInit, OnDestroy {
         this.setReloadSpinners();
         this.cdRef.detectChanges();
 
-        let params: any = {};
+        const body: ReporterRunBodyI = this.reporterconfig.getRunBody();
         if (this.parentModule && this.parentId) {
-            params.parentbeanId = this.parentId;
-            params.parentbeanModule = this.parentModule;
+            body.parentbeanId = this.parentId;
+            body.parentbeanModule = this.parentModule;
         }
-
-        // build wherecondition
-        let whereConditions: any[] = [];
-        for (let userFilter of this.reporterconfig.userFilters) {
-            whereConditions.push({
-                fieldid: userFilter.fieldid,
-                operator: userFilter.operator,
-                value: userFilter.value,
-                valuekey: userFilter.valuekey,
-                valueto: userFilter.valueto,
-                valuetokey: userFilter.valuetokey
-            });
-        }
-        params.whereConditions = JSON.stringify(whereConditions);
 
         this.backend.cancelPendingRequests([this.httpRequestsRefID]);
 
         // the backend sends a request right when it is asked for, deferred it is only sent once the layout is in
-        const data$ = defer(() => this.backend.getRequest('module/KReports/' + this.model.id + '/visualization', params, this.httpRequestsRefID));
+        const data$ = defer(() => this.backend.postRequest(`module/KReports/${this.model.id}/visualization`, {}, body, this.httpRequestsRefID));
 
         // a first load asks for the quick layout first, so the placeholders show while the report runs
         const request$ = this.chartComponents.length == 0 ? this.loadPlaceholders().pipe(switchMap(() => data$)) : data$;

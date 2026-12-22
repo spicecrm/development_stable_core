@@ -70,8 +70,7 @@ export class ReporterIntegrationCSVexportButton {
 
         // render the loading modal and trigger the download
         let awaitpromise = this.modal.await(this.language.getLabel('LBL_LOADING'));
-        this.backend.getDownloadPostRequestFile('module/KReports/plugins/action/kcsvexport/export', {
-            record: this.model.id,
+        this.backend.getDownloadPostRequestFile(`module/KReports/${this.model.id}/plugins/kcsvexport/export`, {
             dynamicoptions: JSON.stringify(whereConditions)
         }).subscribe({
             next: (url: string) => {

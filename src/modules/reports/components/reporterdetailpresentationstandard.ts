@@ -19,8 +19,9 @@ import {toast} from '../../../services/toast.service';
 import {backend} from '../../../services/backend.service';
 import {reporterconfig} from '../services/reporterconfig';
 import {SystemResizeDirective} from "../../../directives/directives/systemresize";
-import {ReporterListFieldI} from "../interfaces/reports.interfaces";
+import {ReporterInteractionDimensionI, ReporterInteractionKeyI, ReporterListFieldI, ReporterRunBodyI, ReporterSortInfoI, ReporterSortItemI} from "../interfaces/reports.interfaces";
 import {Subscription} from "rxjs";
+import {switchMap} from "rxjs/operators";
 
 /**
  * renders the standard view for a report which is a simple column based view
@@ -70,12 +71,17 @@ export class ReporterDetailPresentationStandard implements AfterViewInit, OnInit
      */
     public isLoading: boolean = true;
     /**
-     * hold the current set sort data with the field and the sort direction
+     * the sorts of the list in their sequence; null until the configured sorts of the report are read
      */
-    public sortData: any = {
-        sortField: '',
-        sortDirection: ''
-    };
+    public sortItems: ReporterSortItemI[] | null = null;
+    /**
+     * whether the user changed the sort, only then the list is sent with the request
+     */
+    public isSortChanged: boolean = false;
+    /**
+     * how each sorted column is sorted, by field id
+     */
+    public sortInfos: Record<string, ReporterSortInfoI> = {};
     /**
      * save the display fields for template
      */
@@ -142,9 +148,9 @@ export class ReporterDetailPresentationStandard implements AfterViewInit, OnInit
     }
 
     /**
-     * checks if the user has edit right on the report
+     * whether the user may save the layout: needs the edit right on the report
      */
-    get canSave() {
+    get canSave(): boolean {
         return this.model.checkAccess('edit');
     }
 
@@ -171,15 +177,16 @@ export class ReporterDetailPresentationStandard implements AfterViewInit, OnInit
     }
 
     /**
-     * unsubscribe from any subscriptions
+     * unsubscribe from any subscriptions, cancelling a pending load, which no longer counts as loading
      */
     public ngOnDestroy(): void {
         this.subscriptions.unsubscribe();
         this.backend.cancelPendingRequests([this.httpRequestsRefID]);
+        this.reporterconfig.isLoading.presentation = false;
     }
 
     /**
-     * fetches the presentation with the set dynamic filters
+     * fetches the presentation with the user filters and the runtime filters of the report
      */
     public getPresentation() {
         this.isLoading = true;
@@ -187,83 +194,112 @@ export class ReporterDetailPresentationStandard implements AfterViewInit, OnInit
         this.setPlaceholderFields();
         this.cdRef.detectChanges();
 
-        // build where conditions
-        let whereConditions: any[] = [];
-        for (let userFilter of this.reporterconfig.userFilters) {
-            whereConditions.push({
-                fieldid: userFilter.fieldid,
-                operator: userFilter.operator,
-                value: userFilter.value,
-                valuekey: userFilter.valuekey,
-                valueto: userFilter.valueto,
-                valuetokey: userFilter.valuetokey
-            });
-        }
-
-        let body = {
+        const body: ReporterRunBodyI = {
+            ...this.reporterconfig.getRunBody(),
             start: (this.currentPage - 1) * this.listEntries,
             limit: this.listEntries,
-            whereConditions: JSON.stringify(whereConditions),
             parentbeanId: (this.model as any).parentBeanId,
-            parentbeanModule: (this.model as any).parentBeanModule,
-            sort: undefined
+            parentbeanModule: (this.model as any).parentBeanModule
         };
 
-        if (this.sortData.sortField) {
-            body.sort = JSON.stringify([{
-                direction: this.sortData.sortDirection.toUpperCase(),
-                property: this.sortData.sortField
-            }]);
+        if (this.isSortChanged) {
+            body.sort = JSON.stringify(this.sortItems.map(item => ({property: item.fieldid, direction: item.direction.toUpperCase()})));
         }
 
         this.backend.cancelPendingRequests([this.httpRequestsRefID]);
 
         // checking if override alignement is changed
-        this.backend.getRequest(`module/KReports/${this.model.id}`).subscribe({
-            next: (res) => {
-                if(res.reportoptions !== "") this.overrideAlignChanged = true;
+        this.backend.getRequest(`module/KReports/${this.model.id}`).pipe(
+            switchMap(res => {
+                if (res.reportoptions !== "") this.overrideAlignChanged = true;
+                return this.backend.postRequest(`module/KReports/${this.model.id}/presentation`, {}, body, this.httpRequestsRefID);
+            })
+        ).subscribe({
+            next: (presData: any) => {
 
-                this.backend.postRequest(`module/KReports/${this.model.id}/presentation/dynamicoptions`, {}, body, this.httpRequestsRefID).subscribe({
-                    next: (presData: any) => {
+                this.presData = [];
+                this.cdRef.detectChanges();
 
-                        this.presData = [];
-                        this.cdRef.detectChanges();
+                if (!presData) return;
 
-                        if (!presData) return;
-
-                        // get field width if not previous set
-                        if (this.totalWidth == 0) {
-                            for (let field of presData.reportmetadata.fields) {
-                                this.fieldsData[field.fieldid] = field;
-                                this.fieldsDisplayClasses[field.fieldid] = this.generateFieldDisplayClass(field);
-                                this.totalWidth += field.width;
-                            }
-                        }
-
-                        if(this.overrideAlignChanged) {
-                            for (let field of presData.metaData.gridColumns) {
-                                this.fieldsDisplayClasses[field.dataIndex] = this.generateFieldDisplayClass(field);
-                            }
-                        }
-
-                        this.presData = presData;
-
-                        this.setDisplayFields();
-                        this.processPresData();
-
-                        this.isLoading = false;
-                        this.reporterconfig.isLoading.presentation = false;
-                        this.cdRef.detectChanges();
-                    },
-                    error: () => {
-                        this.toast.sendToast('ERR_LOADING_RECORD', 'error');
-                        this.isLoading = false;
-                        this.reporterconfig.isLoading.presentation = false;
-                        this.cdRef.detectChanges();
+                // get field width if not previous set
+                if (this.totalWidth == 0) {
+                    for (let field of presData.reportmetadata.fields) {
+                        this.fieldsData[field.fieldid] = field;
+                        this.fieldsDisplayClasses[field.fieldid] = this.generateFieldDisplayClass(field);
+                        this.totalWidth += field.width;
                     }
-                });
+                }
+
+                if (this.overrideAlignChanged) {
+                    for (let field of presData.metaData.gridColumns) {
+                        this.fieldsDisplayClasses[field.dataIndex] = this.generateFieldDisplayClass(field);
+                    }
+                }
+
+                this.presData = presData;
+
+                this.setDisplayFields();
+                this.processPresData();
+
+                this.isLoading = false;
+                this.reporterconfig.isLoading.presentation = false;
+                this.cdRef.detectChanges();
+            },
+            error: () => {
+                this.toast.sendToast('ERR_LOADING_RECORD', 'error');
+                this.isLoading = false;
+                this.reporterconfig.isLoading.presentation = false;
+                this.cdRef.detectChanges();
             }
         });
+    }
+
+    /**
+     * filters the report by a clicked cell when the report enables the click filters: a cell of a dimension stands for its value, any other cell for the whole row; a click on a link in the cell is left to the link
+     * @param event
+     * @param record the row of the cell
+     * @param field the list field of the column
+     */
+    public onCellClick(event: MouseEvent, record: {[fieldId: string]: unknown}, field: {fieldid: string}): void {
+        if (!this.reporterconfig.clickFilters()) return;
+        this.emitCellInteraction(event, record, field, false);
+    }
+
+    /**
+     * opens the drilldowns of the report for the row on a right click, the browser menu stays when the report has no drilldown or the click is on a link
+     * @param event
+     * @param record the row of the cell
+     * @param field the list field of the column
+     */
+    public onCellContextMenu(event: MouseEvent, record: {[fieldId: string]: unknown}, field: {fieldid: string}): void {
+        if (!this.reporterconfig.drilldown()) return;
+        if (this.emitCellInteraction(event, record, field, true)) event.preventDefault();
+    }
+
+    /**
+     * emits the click on a cell as interaction, false when the click is not passed on
+     * @param event
+     * @param record the row of the cell
+     * @param field the list field of the column
+     * @param drilldown true for a right click, which opens the drilldowns
+     */
+    private emitCellInteraction(event: MouseEvent, record: {[fieldId: string]: unknown}, field: {fieldid: string}, drilldown: boolean): boolean {
+        const key = record.interactionkey as ReporterInteractionKeyI;
+        if (!this.reporterconfig.interactionKeys() || !key || (event.target as HTMLElement).closest('a, button')) return false;
+
+        const dimensions: ReporterInteractionDimensionI[] = this.presData.interaction?.dimensions ?? [];
+        const clicked = dimensions.find(dimension => dimension.fieldid == field.fieldid && dimension.path in key);
+        const paths = clicked ? [clicked.path] : Object.keys(key);
+        const labels = Object.fromEntries(paths.map(path => {
+            const fieldId = dimensions.find(dimension => dimension.path == path)?.fieldid;
+            const field = this.presData.reportmetadata?.fields?.find(reportField => reportField.fieldid == fieldId);
+            const value = record[fieldId] ?? key[path] ?? '';
+            return [path, field ? this.reporterconfig.getFieldDisplayValue(field, value) : String(value)];
+        }));
+
+        this.reporterconfig.interaction$.next({key, paths, labels, dimensions, drilldown});
+        return true;
     }
 
     /**groupByValue
@@ -313,6 +349,7 @@ export class ReporterDetailPresentationStandard implements AfterViewInit, OnInit
     public setPlaceholderFields(): void {
         if (this.displayFields.length > 0) return;
 
+        this.initializeSort(this.getListFieldsInSequence());
         this.displayFields = this.getListFieldsInSequence().filter(field => field.display == 'yes');
         for (let field of this.displayFields) {
             this.fieldsData[field.fieldid] = field;
@@ -345,15 +382,6 @@ export class ReporterDetailPresentationStandard implements AfterViewInit, OnInit
     public generateFieldDisplayClass(field) {
         let classes = [];
 
-        if (!!field.sort && field.sort != '-') {
-            classes.push('slds-is-sortable');
-            if (field.fieldid == this.sortData.sortField) {
-                classes.push('slds-is-sorted');
-                if (this.sortData.sortDirection == 'asc') {
-                    classes.push('slds-is-sorted_asc');
-                }
-            }
-        }
 
         if(!this.overrideAlignChanged || !field.align) {
             switch (field.type) {
@@ -385,26 +413,51 @@ export class ReporterDetailPresentationStandard implements AfterViewInit, OnInit
     }
 
     /**
-     * toggles the sort field
-     *
+     * reads the configured sorts of the report in their sort sequence, once
+     * @param fields the list fields of the report
+     */
+    public initializeSort(fields: ReporterListFieldI[]): void {
+        if (this.sortItems !== null) return;
+
+        const priority = (field: ReporterListFieldI): number => field.sortpriority === '' || field.sortpriority === undefined || field.sortpriority === null ? Number.MAX_SAFE_INTEGER : Number(field.sortpriority);
+        this.sortItems = fields
+            .filter(field => field.sort == 'asc' || field.sort == 'desc')
+            .map((field, index) => ({field, index}))
+            .sort((a, b) => priority(a.field) - priority(b.field) || a.index - b.index)
+            .map(entry => ({fieldid: entry.field.fieldid, direction: entry.field.sort as 'asc' | 'desc'}));
+        this.setSortInfos();
+    }
+
+    /**
+     * rebuilds the sort direction and position of the sorted columns for their headers
+     */
+    public setSortInfos(): void {
+        this.sortInfos = {};
+        this.sortItems.forEach((item, index) => this.sortInfos[item.fieldid] = {direction: item.direction, position: index + 1, count: this.sortItems.length});
+    }
+
+    /**
+     * changes the sort by a column like in a list: an unsorted column is added ascending at the end, ascending turns descending, descending removes it; reloads the list
      * @param field
      */
-    public toggleSort(field) {
-        if (field.sort == 'sortable') {
-            if (this.sortData.sortField == field.fieldid) {
-                if (this.sortData.sortDirection == 'asc') {
-                    this.sortData.sortDirection = 'desc';
-                } else {
-                    this.sortData.sortField = '';
-                    this.sortData.sortDirection = '';
-                }
-                this.getPresentation();
-            } else {
-                this.sortData.sortField = field.fieldid;
-                this.sortData.sortDirection = 'asc';
-                this.getPresentation();
-            }
+    public toggleSort(field: ReporterListFieldI): void {
+        if (!['asc', 'desc', 'sortable'].includes(field.sort)) return;
+
+        const items = [...(this.sortItems ?? [])];
+        const index = items.findIndex(item => item.fieldid == field.fieldid);
+        if (index < 0) {
+            items.push({fieldid: field.fieldid, direction: 'asc'});
+        } else if (items[index].direction == 'asc') {
+            items[index] = {fieldid: field.fieldid, direction: 'desc'};
+        } else {
+            items.splice(index, 1);
         }
+
+        this.sortItems = items;
+        this.isSortChanged = true;
+        this.setSortInfos();
+        this.currentPage = 1;
+        this.getPresentation();
     }
 
     /**
@@ -442,7 +495,7 @@ export class ReporterDetailPresentationStandard implements AfterViewInit, OnInit
                     isHidden: this.fieldsData[field.fieldid].display != 'yes'
                 });
             }
-            this.backend.postRequest('module/KReports/' + this.model.id + '/layout', {}, {layout: layoutdata}).subscribe(result => {
+            this.backend.postRequest('module/KReports/' + this.model.id + '/plugins/standard/layout', {}, {layout: layoutdata}).subscribe(result => {
                 if (result.success) {
                     this.toast.sendToast('Layout saved');
                 }

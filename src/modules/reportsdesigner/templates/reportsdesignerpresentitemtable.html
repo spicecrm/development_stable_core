@@ -22,6 +22,11 @@
           <system-label label="LBL_SORT"></system-label>
         </div>
       </th>
+      <th scope="col" class="slds-resizable">
+        <div class="slds-truncate" [title]="language.getLabel('LBL_SORT_SEQUENCE')">
+          <system-label label="LBL_SORT_SEQUENCE"/>
+        </div>
+      </th>
       @if (showWidth) {
       <th scope="col" class="slds-resizable">
         <div class="slds-truncate" [title]="language.getLabel('LBL_WIDTH')">
@@ -108,6 +113,15 @@
             </div>
           </div>
         </div>
+      </td>
+      <td>
+        @if (listField.sort == 'asc' || listField.sort == 'desc') {
+        <div class="slds-form-element">
+          <div class="slds-form-element__control">
+            <input type="number" min="1" [(ngModel)]="listField.sortpriority" class="slds-input"/>
+          </div>
+        </div>
+        }
       </td>
       @if (showWidth) {
       <td>

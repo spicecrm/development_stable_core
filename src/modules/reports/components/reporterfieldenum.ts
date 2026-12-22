@@ -1,9 +1,8 @@
 /**
  * @module ModuleReports
  */
-import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
-import {language} from "../../../services/language.service";
-import {metadata} from "../../../services/metadata.service";
+import {Component, inject, OnInit} from '@angular/core';
+import {reporterconfig} from "../services/reporterconfig";
 
 /**
  * display formatted report record value with enum
@@ -11,7 +10,6 @@ import {metadata} from "../../../services/metadata.service";
 @Component({
     selector: 'reporter-field-enum',
     templateUrl: '../templates/reporterfieldenum.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
 })
 export class ReporterFieldEnum implements OnInit {
@@ -27,9 +25,10 @@ export class ReporterFieldEnum implements OnInit {
      * display value
      */
     public value: string = '';
-
-    constructor(public language: language, public metadata: metadata) {
-    }
+    /**
+     * resolves the label of the raw enum value
+     */
+    private reporterconfig = inject(reporterconfig);
 
     /**
      * call to set the display value
@@ -39,39 +38,9 @@ export class ReporterFieldEnum implements OnInit {
     }
 
     /**
-     * set formatted field value
+     * set the label of the raw enum value of the record as display value
      */
-    public setFormattedFieldValue() {
-
-        let pathArray = this.field.path.split('::');
-
-        let arrCount = pathArray.length;
-
-        // the last entry has to be the field
-        let fieldArray = pathArray[arrCount - 1].split(':');
-        const fieldName = fieldArray[1];
-        let moduleName;
-        let moduleArray = pathArray[arrCount - 2].split(':');
-        switch (moduleArray[0]) {
-            case 'root':
-                moduleName = moduleArray[1];
-                break;
-            case 'link':
-                let field = this.metadata.getFieldDefs(moduleArray[1], moduleArray[2]);
-                moduleName = field.module;
-                break;
-        }
-
-        if (fieldName && moduleName) {
-            if (this.field.type == 'multienum') {
-                this.value = this.record[this.field.fieldid + '_val']?.split(',').map(value =>
-                    this.language.getFieldDisplayOptionValue(moduleName, fieldName, value.replaceAll('^', ''))
-                ).join(', ') ?? '';
-            } else {
-                this.value = this.language.getFieldDisplayOptionValue(moduleName, fieldName, this.record[this.field.fieldid + '_val']);
-            }
-        } else {
-            this.value = this.record[this.field.fieldid];
-        }
+    public setFormattedFieldValue(): void {
+        this.value = this.reporterconfig.getFieldDisplayValue(this.field, this.record[this.field.fieldid]);
     }
 }

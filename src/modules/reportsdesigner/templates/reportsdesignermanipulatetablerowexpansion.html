@@ -1,4 +1,4 @@
-@if (reportsDesignerService.manipulateExpandedItemId == listItem.fieldid && reportsDesignerService.expertMode) {
+@if (reportsDesignerService.manipulateExpandedItemId == listItem.fieldid) {
 <td colspan="7">
   <fieldset class="slds-form-element slds-form-element_compound slds-p-vertical_x-small">
     <div class="slds-form-element__control">
@@ -17,14 +17,6 @@
             <input type="text" [(ngModel)]="listItem.fixedvalue" class="slds-input" tabindex="1" autofocus />
           </div>
         </div>
-        <div class="slds-form-element slds-size_1-of-2">
-          <label class="slds-form-element__label"><system-label label="LBL_GROUPING"></system-label></label>
-          <div class="slds-form-element__control">
-            <input disabled type="text" [(ngModel)]="listItem.grouping" class="slds-input" />
-          </div>
-        </div>
-      </div>
-      <div class="slds-form-element slds-grid">
         <div class="slds-form-element slds-size_1-of-2">
           <label class="slds-form-element__label"><system-label label="LBL_VALUE_TYPE"></system-label></label>
           <div class="slds-form-element__control">
@@ -60,12 +52,56 @@
           </div>
         </div>
       </div>
-      <div class="slds-form-element slds-m-top_x-small slds-has-divider_top">
-        <label class="slds-form-element__label">
-          <system-label label="LBL_CUSTOM_SQL_FUNCTION"></system-label>
-          <system-icon-help-text helpText="HLP_CUSTOM_SQL_FUNCTION" />
-        </label>
-        <system-input-base64 [(ngModel)]="listItem.customsqlfunction"></system-input-base64>
+      <div class="slds-form-element slds-grid slds-wrap slds-m-top_x-small slds-p-bottom_x-small slds-has-divider_top">
+        <div class="slds-form-element slds-size_1-of-1 slds-medium-size_1-of-2">
+          <label class="slds-form-element__label">
+            <system-label label="LBL_CUSTOM_FUNCTION"/>
+            <system-icon-help-text helpText="HLP_CUSTOM_SQL_FUNCTION"/>
+          </label>
+          <div class="slds-form-element__control">
+            <div class="slds-select_container">
+              <select class="slds-select" [ngModel]="listItem.customfunction || 'custom'" (ngModelChange)="setFunctionMode($event)">
+                <option value="custom"><system-label label="LBL_CUSTOM_SQL"/></option>
+                @for (customFunction of offeredFunctions; track customFunction.name) {
+                  <option [value]="customFunction.name"><system-label [label]="customFunction.label"/></option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+        @if (hasFunctionParameter) {
+          <div class="slds-size_1-of-1 slds-medium-size_1-of-2">
+            <reports-designer-json-value [item]="listItem"/>
+          </div>
+        }
+        @if (isPeriodFunction && listItem.groupby == 'yes') {
+          <div class="slds-form-element slds-size_1-of-2 slds-medium-size_1-of-4">
+            <label class="slds-form-element__label"><system-label label="LBL_FILL_EMPTY_PERIODS"/></label>
+            <div class="slds-form-element__control slds-p-top_xx-small">
+              <system-checkbox [(ngModel)]="isFillingEmptyPeriods"/>
+            </div>
+          </div>
+          @if (isFillingEmptyPeriods) {
+            <div class="slds-form-element slds-size_1-of-2 slds-medium-size_1-of-4">
+              <label class="slds-form-element__label"><system-label label="LBL_FILL_RANGE"/></label>
+              <div class="slds-form-element__control">
+                <div class="slds-select_container">
+                  <select class="slds-select" [(ngModel)]="listItem.fillrange">
+                    <option value=""><system-label label="LBL_FILL_RANGE_RESULTS"/></option>
+                    @for (reference of conditionReferences; track reference) {
+                      <option [value]="reference">{{reference}}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+          }
+        }
+        @if (!isPrebuiltFunction) {
+          <div class="slds-form-element slds-size_1-of-1">
+            <system-input-base64 [(ngModel)]="listItem.customsqlfunction"/>
+          </div>
+        }
       </div>
       <div class="slds-grid slds-has-divider_top">
         <div class="slds-form-element slds-size_1-of-2">

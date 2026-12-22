@@ -1,7 +1,7 @@
 /**
  * @module ModuleReportsDesigner
  */
-import {ChangeDetectorRef, EventEmitter, Injectable, signal} from '@angular/core';
+import {ChangeDetectorRef, EventEmitter, Injectable} from '@angular/core';
 import {CdkDropList} from "@angular/cdk/drag-drop";
 import {configurationService} from "../../../services/configuration.service";
 import {backend} from "../../../services/backend.service";
@@ -9,6 +9,7 @@ import {modelutilities} from "../../../services/modelutilities.service";
 import {model} from "../../../services/model.service";
 import {metadata} from "../../../services/metadata.service";
 import {language} from "../../../services/language.service";
+import {ReporterCustomFunctionI} from "../../reports/interfaces/reports.interfaces";
 
 
 @Injectable()
@@ -20,18 +21,48 @@ export class ReportsDesignerService {
     public operatorCount: any = {};
     public operatorTypes: any = {};
     public operatorAssignments: any = {};
+    /**
+     * the prebuilt custom functions a column or condition can use
+     */
+    public customFunctions: ReporterCustomFunctionI[] = [];
 
     /**
-     * sets the reporter into expert mode. set tor true bx default
+     * the prebuilt custom functions offered for the field at the end of the path, by its field type
+     * @param path the report path of the field, e.g. root:Accounts::field:name
      */
-    public expertMode: boolean = true;
+    public getOfferedFunctions(path: string): ReporterCustomFunctionI[] {
+        const fieldType: string = this.getFieldType(path);
+        if (!fieldType) return [];
+        return this.customFunctions.filter(customFunction => customFunction.fieldtypes.length == 0 || customFunction.fieldtypes.includes(fieldType));
+    }
+
+    /**
+     * the prebuilt custom function with the given name, undefined for none
+     * @param name
+     */
+    public getCustomFunction(name: string): ReporterCustomFunctionI | undefined {
+        return name ? this.customFunctions.find(customFunction => customFunction.name == name) : undefined;
+    }
+
+    /**
+     * the type of the field at the end of the path, its reporter type when it has one, empty for a fixed value or an unknown field
+     * @param path the report path of the field
+     */
+    public getFieldType(path: string): string {
+        const pathParts: string[] = path?.split('::') ?? [];
+        const fieldName: string = pathParts.at(-1)?.split(':')[1];
+        const moduleParts: string[] = pathParts.at(-2)?.split(':') ?? [];
+        const moduleName: string = moduleParts[0] == 'link' ? this.metadata.getFieldDefs(moduleParts[1], moduleParts[2])?.module : moduleParts[1];
+        if (!fieldName || !moduleName) return '';
+        const fieldDefs = this.metadata.getFieldDefs(moduleName, fieldName);
+        return fieldDefs?.kreporttype || fieldDefs?.type || '';
+    }
+
+    /**
+     * the field id of the column whose details are expanded in the manipulate tab
+     */
     public manipulateExpandedItemId: string = '';
     public visualizeActiveLayoutItem: string = '';
-    public visualizeColorTheme: any[] = [];
-    /**
-     * turns true once the color schemes are loaded, so the components showing them can refresh
-     */
-    public visualizeColorThemeLoaded = signal<boolean>(false);
 
     constructor(public configurationService: configurationService,
                 public backend: backend,
@@ -95,34 +126,16 @@ export class ReportsDesignerService {
         return module ? this.currentPath[module] : this.activeModule ? this.currentPath[this.activeModule.module] : undefined;
     }
 
-    /*
-    * @configurationService.getData reporterConfig
-    * @configurationService.setData reporterConfig if is not defined
-    * @setConfigs
-    */
-    public loadReporterConfig() {
-        let reporterConfig = this.configurationService.getData('reporterConfig');
-        if (!reporterConfig) {
-            this.backend.getRequest('module/KReports/core/whereoperators/all').subscribe(reporterConfig => {
-                this.configurationService.setData('reporterConfig', reporterConfig);
-                this.setConfigs(reporterConfig);
-            });
-        } else {
-            this.setConfigs(reporterConfig);
-        }
-    }
-
     /**
-     * load report color themes from backend
+     * sets the operators and custom functions from the cached config at once, then from the backend, and caches them
      */
-    public loadVisualizationColors() {
-        this.backend.getRequest(`module/KReports/core/vizcolors`).subscribe(res => {
-            if (!res) return;
-            this.visualizeColorTheme = res.map(item => {
-                item.colors = item.colors.split('*');
-                return item;
-            });
-            this.visualizeColorThemeLoaded.set(true);
+    public loadReporterConfig(): void {
+        const reporterConfig = this.configurationService.getData('reporterConfig');
+        if (reporterConfig?.customFunctions) this.setConfigs(reporterConfig);
+        // always refreshed, so changes to the operators and custom functions show without clearing the browser cache
+        this.backend.getRequest('module/KReports/core/whereoperators/all').subscribe(freshConfig => {
+            this.configurationService.setData('reporterConfig', freshConfig);
+            this.setConfigs(freshConfig);
         });
     }
 
@@ -135,6 +148,7 @@ export class ReportsDesignerService {
         this.operatorCount = config.operatorCount;
         this.operatorTypes = config.operatorTypes;
         this.operatorAssignments = config.operatorAssignments;
+        this.customFunctions = config.customFunctions ?? [];
     }
 
     /*

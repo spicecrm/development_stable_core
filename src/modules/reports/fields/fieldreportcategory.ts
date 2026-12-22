@@ -1,16 +1,18 @@
 /**
  * @module ModuleReports
  */
-import {Component, ChangeDetectionStrategy} from '@angular/core';
-import {language} from "../../../services/language.service";
-import {view} from "../../../services/view.service";
-import {Router} from "@angular/router";
-import {model} from "../../../services/model.service";
-import {metadata} from "../../../services/metadata.service";
-import {fieldGeneric} from "../../../objectfields/components/fieldgeneric";
-import {backend} from "../../../services/backend.service";
-import {configurationService} from "../../../services/configuration.service";
+import {Component, ChangeDetectionStrategy, inject} from '@angular/core';
+import {Router} from '@angular/router';
+import {language} from '../../../services/language.service';
+import {view} from '../../../services/view.service';
+import {model} from '../../../services/model.service';
+import {metadata} from '../../../services/metadata.service';
+import {fieldGeneric} from '../../../objectfields/components/fieldgeneric';
+import {ReporterCategoryI} from '../interfaces/reports.interfaces';
 
+/**
+ * the category of a report: stores the category id in its field and shows the category name from the loaded report categories
+ */
 @Component({
     selector: 'field-report-category',
     templateUrl: '../templates/fieldreportcategory.html',
@@ -19,45 +21,19 @@ import {configurationService} from "../../../services/configuration.service";
 })
 export class FieldReportCategory extends fieldGeneric {
 
-    public categories: any[] = [];
+    /**
+     * the report categories to choose from, loaded by the load task reportcategories
+     */
+    public categories: ReporterCategoryI[] = this.configurationService.getData('reportcategories') ?? [];
 
-    constructor(public language: language,
-                public router: Router,
-                public view: view,
-                public backend: backend,
-                public configuration: configurationService,
-                public metadata: metadata,
-                public model: model) {
-        super(model, view, language, metadata, router);
-        this.loadCategories();
+    constructor() {
+        super(inject(model), inject(view), inject(language), inject(metadata), inject(Router));
     }
 
     /**
-     * @param value: string
+     * the name of the category the report is in, empty when it has none or the category is unknown
      */
-    set valueId(value) {
-        this.model.setField('category_id', value);
+    get categoryName(): string {
+        return this.categories.find(category => category.id == this.value)?.name ?? '';
     }
-
-    /**
-     * @return category_id: string
-     */
-    get valueId() {
-        return this.model.getField('category_id');
-    }
-
-    /**
-     * load reports categories from backend
-     */
-    public loadCategories() {
-        const categories = this.configuration.getData('reportcategories');
-        if (!categories) {
-            this.backend.getRequest('module/KReports/categoriesmanager/categories').subscribe(categories => {
-                if (!!categories) this.categories = categories;
-            });
-        } else {
-            this.categories = categories;
-        }
-    }
-
 }

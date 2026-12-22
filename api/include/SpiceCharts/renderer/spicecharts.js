@@ -363,7 +363,35 @@ var SPICE_CHART_ONE_DIMENSIONAL = {
   /**
    * the width of the outline a selected value is rendered with
    */
-  SELECTED_STROKE_WIDTH: 3
+  SELECTED_STROKE_WIDTH: 3,
+  /**
+   * the largest font size the total in the hole of a doughnut is written in
+   */
+  TOTAL_MAX_FONT_SIZE: 28,
+  /**
+   * the space between the total in the hole of a doughnut and its caption
+   */
+  TOTAL_CAPTION_GAP: 2,
+  /**
+   * the font size of the labels and values of a bar list
+   */
+  BAR_LIST_FONT_SIZE: 12,
+  /**
+   * the thickness of the bars of a bar list
+   */
+  BAR_LIST_THICKNESS: 6,
+  /**
+   * the space between the label of a bar list row and its bar
+   */
+  BAR_LIST_TEXT_GAP: 6,
+  /**
+   * the space between two rows of a bar list
+   */
+  BAR_LIST_ROW_GAP: 12,
+  /**
+   * how far a bar list spreads its rows over a tall box, as a multiple of the height a row needs
+   */
+  BAR_LIST_MAX_SPREAD: 1.75
 };
 function isCircularSpiceChart(chartType) {
   return ["Pie", "Doughnut", "Pie180", "Doughnut180"].includes(chartType);
@@ -394,6 +422,62 @@ var SpiceChartOneDimensionalLayout = class {
    */
   get isCircular() {
     return isCircularSpiceChart(this.input.chartType);
+  }
+  /**
+   * true for the bar list, every value written as a row with its label and value above its bar
+   */
+  get isBarList() {
+    return this.input.chartType == "BarList";
+  }
+  /**
+   * the rows of a bar list, the bars measured against the largest value, values of zero or less drawn without a bar
+   */
+  get barListRows() {
+    return this.memo("barListRows", () => {
+      if (!this.isBarList || this.input.items.length == 0) return [];
+      const c = SPICE_CHART_ONE_DIMENSIONAL;
+      const width = this.input.size.width;
+      const charWidth = c.CHAR_WIDTH * c.BAR_LIST_FONT_SIZE / c.FONT_SIZE;
+      const rowHeight = c.BAR_LIST_FONT_SIZE + c.BAR_LIST_TEXT_GAP + c.BAR_LIST_THICKNESS + c.BAR_LIST_ROW_GAP;
+      const pitch = Math.min(Math.max(this.input.size.height / this.input.items.length, rowHeight), rowHeight * c.BAR_LIST_MAX_SPREAD);
+      const largest = Math.max(0, ...this.input.shownValues.filter((value) => isFinite(value)));
+      return this.input.items.map((item, index) => {
+        const top = index * pitch + c.LABEL_GAP;
+        const barY = top + c.BAR_LIST_FONT_SIZE + c.BAR_LIST_TEXT_GAP;
+        const valueText = this.labelValue(item.value);
+        const label = item.label ?? "";
+        const share = largest > 0 ? Math.min(Math.max(this.drawnValues[index], 0) / largest, 1) : 0;
+        return {
+          index,
+          textY: top + c.BAR_LIST_FONT_SIZE / 2,
+          label,
+          labelText: this.geometry.fitLabel(label, width - valueText.length * charWidth - c.LABEL_GAP * 2, charWidth),
+          valueText,
+          valueX: width,
+          track: { x: 0, y: barY, width, height: c.BAR_LIST_THICKNESS },
+          bar: { x: 0, y: barY, width: share * width, height: c.BAR_LIST_THICKNESS },
+          color: item.color
+        };
+      });
+    });
+  }
+  /**
+   * the total of the shown values written into the hole of a doughnut when showTotal is set, undefined for every other chart
+   */
+  get centerTotal() {
+    return this.memo("centerTotal", () => {
+      if (!this.input.showTotal || !this.hasHole) return void 0;
+      const c = SPICE_CHART_ONE_DIMENSIONAL;
+      const circle = this.circle;
+      const hole = circle.radius * c.DOUGHNUT_HOLE;
+      const total = this.input.items.reduce((sum, item, index) => this.input.hiddenIndexes.includes(index) || !isFinite(item.value) ? sum : sum + Math.max(item.value, 0), 0);
+      const text = this.input.formatter.formatShortValue(total, this.input.precision, this.input.currencyId, this.input.unit);
+      const fontSize = Math.min(c.TOTAL_MAX_FONT_SIZE, hole * 0.6, hole * 1.5 / Math.max(text.length * 0.6, 1));
+      const caption = this.geometry.fitLabel(this.input.totalLabel ?? "", hole * 1.6, c.CHAR_WIDTH);
+      const height = fontSize + (caption ? c.TOTAL_CAPTION_GAP + c.FONT_SIZE : 0);
+      const top = this.isHalfCircle ? circle.y - height : circle.y - height / 2;
+      return { x: circle.x, valueY: top + fontSize / 2, text, fontSize, caption, captionY: top + fontSize + c.TOTAL_CAPTION_GAP + c.FONT_SIZE / 2 };
+    });
   }
   /**
    * true for the pie and doughnut drawn over a half circle open at the bottom
@@ -613,7 +697,7 @@ var SpiceChartOneDimensionalLayout = class {
    */
   get valueLabels() {
     return this.memo("valueLabels", () => {
-      if (!this.input.showValues || this.input.hidesValues) return [];
+      if (!this.input.showValues || this.input.hidesValues || this.isBarList) return [];
       const shown = (index) => !this.input.hiddenIndexes.includes(index);
       const text = (index) => this.labelValue(this.input.items[index].value);
       if (this.isCircular) {
@@ -2320,11 +2404,11 @@ var SpiceChartSvgRenderer = class {
     }
   }
   /**
-   * the values of a single series with their label and color, colored one by one for a pie or doughnut and for several colors, otherwise in one color
+   * the values of a single series with their label and color, colored one by one for a pie, doughnut or bar list and for several colors, otherwise in one color
    */
   items() {
     const values = this.spec.series[0]?.values ?? [];
-    const perValue = isCircularSpiceChart(this.spec.chartType) || this.spec.colors?.length > 1;
+    const perValue = isCircularSpiceChart(this.spec.chartType) || this.spec.chartType == "BarList" || this.spec.colors?.length > 1;
     return this.spec.categories.map((label, index) => ({
       label,
       value: Number(values[index] ?? 0),
@@ -2351,6 +2435,8 @@ var SpiceChartSvgRenderer = class {
       smooth: !!this.spec.smooth,
       waterfall: this.spec.waterfall ?? "none",
       outsideLabels: this.spec.showLegend === false,
+      showTotal: !!this.spec.showTotal,
+      totalLabel: this.spec.totalLabel ?? "",
       size,
       progress: 1,
       formatter: this.formatter
@@ -2363,6 +2449,15 @@ var SpiceChartSvgRenderer = class {
       layout.slices.forEach((slice) => out.push(this.element("path", { d: slice.path, fill: slice.color, stroke: "#ffffff", "stroke-width": 1 })));
       layout.sliceLabels.forEach((label) => out.push(
         this.element("path", { d: label.connector, fill: "none", stroke: label.color, "stroke-width": 1 }) + this.text(label.x, label.y, label.text, { "text-anchor": label.anchor, "dominant-baseline": "middle", "font-size": c.FONT_SIZE, fill: "#444444" })
+      ));
+      const total = layout.centerTotal;
+      if (total) {
+        out.push(this.text(total.x, total.valueY, total.text, { "text-anchor": "middle", "dominant-baseline": "middle", "font-size": total.fontSize, "font-weight": "bold", fill: "#181818" }));
+        if (total.caption) out.push(this.text(total.x, total.captionY, total.caption, { "text-anchor": "middle", "dominant-baseline": "middle", "font-size": c.FONT_SIZE, fill: "#747474" }));
+      }
+    } else if (layout.isBarList) {
+      layout.barListRows.forEach((row) => out.push(
+        this.text(0, row.textY, row.labelText, { "dominant-baseline": "middle", "font-size": c.BAR_LIST_FONT_SIZE, fill: "#181818" }) + this.text(row.valueX, row.textY, row.valueText, { "text-anchor": "end", "dominant-baseline": "middle", "font-size": c.BAR_LIST_FONT_SIZE, fill: "#181818" }) + this.element("rect", { ...row.track, rx: c.BAR_LIST_THICKNESS / 2, fill: "#e5e5e5" }) + this.element("rect", { ...row.bar, rx: c.BAR_LIST_THICKNESS / 2, fill: row.color })
       ));
     } else {
       layout.valueTicks.forEach((tick) => out.push(isBar ? this.line(plot.left + tick.position, plot.top, plot.left + tick.position, plot.top + plot.height, "#e5e5e5") + this.text(plot.left + tick.position, plot.top + plot.height + c.MARGIN_BOTTOM / 2 + c.FONT_SIZE / 2, tick.label, { "text-anchor": "middle", "font-size": c.FONT_SIZE, fill: "#747474" }) : this.line(plot.left, plot.top + plot.height - tick.position, plot.left + plot.width, plot.top + plot.height - tick.position, "#e5e5e5") + this.text(plot.left - 8, plot.top + plot.height - tick.position, tick.label, { "text-anchor": "end", "dominant-baseline": "middle", "font-size": c.FONT_SIZE, fill: "#747474" })));

@@ -1,0 +1,39 @@
+/* Reporter */
+
+/* the visualization of a report shown in the drilldown modal */
+.spice-reporter-drilldown__visualization {
+    height: 18.75rem;
+}
+
+/* the rows behind a click shown in the drilldown modal */
+.spice-reporter-drilldown__presentation {
+    height: 60vh;
+}
+
+/* a cell of a report that can be clicked to filter it or drill down */
+.spice-reporter__cell_interactive {
+    cursor: pointer;
+}
+
+/* the plugin selected in the integration list of the report designer */
+.spice-reporter-designer__plugin_selected {
+    background: var(--color-gray-4);
+    box-shadow: var(--color-border-brand) 4px 0 0 inset;
+}
+
+/* the pivot of a report: a line above its header, which the fixed header of the table drops, and one above its sum row, which the bordered table leaves out for the first row of the footer */
+.spice-reporter-pivot > thead > tr:first-child > th,
+.spice-reporter-pivot > tfoot > tr:first-child > th {
+    border-block-start: 1px solid var(--color-grey-5);
+}
+
+/* the field lists of the pivot settings in the report designer, which scroll on their own */
+.spice-reporter-designer__pivot {
+    min-height: 0;
+}
+
+/* the empty drop target of a pivot section in the report designer */
+.spice-reporter-designer__drop-hint {
+    border: 1px dashed var(--color-grey-7);
+    border-radius: 0.25rem;
+}

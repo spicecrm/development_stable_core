@@ -64,8 +64,7 @@ export class ReportsDesignerIntegrateItemTargetList {
         if (!integrationParams.ktargetlistexport) {
             integrationParams.ktargetlistexport = {
                 targetlist_id: '',
-                targetlist_update_action: '',
-                targetlist_create_direct: false
+                targetlist_update_action: ''
             };
             this.model.setField('integration_params', integrationParams);
         } else if (!!integrationParams.ktargetlistexport.targetlist_id) {

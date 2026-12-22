@@ -27,11 +27,11 @@
               <system-button-icon icon="delete"></system-button-icon>
             </button>
             <button class="slds-button slds-button_icon slds-m-left_xx-small slds-p-vertical_x-small slds-p-horizontal_xx-small" (click)="toggleExpand(condition.id)">
-              <system-utility-icon icon="down" size="x-small" [colorclass]="reportsDesignerService.expertMode ? 'slds-icon-text-default' : 'slds-icon-text-light'" [style.transform]="expanded == condition.id ? 'rotate(180deg)' : 'none'"></system-utility-icon>
+              <system-utility-icon icon="down" size="x-small" colorclass="slds-icon-text-default" [style.transform]="expanded == condition.id ? 'rotate(180deg)' : 'none'"></system-utility-icon>
             </button>
           </div>
         </div>
-        @if (expanded == condition.id && reportsDesignerService.expertMode) {
+        @if (expanded == condition.id) {
         <reports-designer-condition-group-expansion [whereCondition]="condition"></reports-designer-condition-group-expansion>
         }
       </li>

@@ -5,6 +5,7 @@ import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {language} from '../../../services/language.service';
 import {model} from "../../../services/model.service";
 import {ReportsDesignerService} from "../services/reportsdesigner.service";
+import {ReporterCustomFunctionI, ReporterListFieldI} from "../../reports/interfaces/reports.interfaces";
 
 @Component({
     selector: 'reports-designer-condition-group-expansion',
@@ -20,6 +21,16 @@ export class ReportsDesignerConditionGroupExpansion implements OnInit {
     @Input() public whereCondition: any;
 
     public contextUsed: boolean = false;
+
+    /**
+     * the prebuilt custom functions offered for the type of the field of the condition
+     */
+    public offeredFunctions: ReporterCustomFunctionI[] = [];
+
+    /**
+     * whether the chosen prebuilt function takes a parameter, the JSON path
+     */
+    public hasFunctionParameter: boolean = false;
 
     constructor(public language: language,
                 public reportsDesignerService: ReportsDesignerService,
@@ -49,39 +60,50 @@ export class ReportsDesignerConditionGroupExpansion implements OnInit {
     }
 
     /**
-     * @return jointype: boolean
+     * whether the reference can not be changed: the condition uses a reference itself, or another condition or the fill range of a column refers to it
      */
-    get referenceDisabled() {
-        const referenceUsed = this.model.getField('whereconditions')
+    get referenceDisabled(): boolean {
+        if (this.whereCondition.operator == 'reference') return true;
+        if (!this.whereCondition.reference) return false;
+        const isUsedByCondition = (this.model.getField('whereconditions') ?? [])
             .some(condition => this.whereCondition.fieldid != condition.fieldid && condition.operator == 'reference' && condition.value == this.whereCondition.reference);
-        return this.whereCondition.operator == 'reference' || referenceUsed;
-    }
-
-    public ngOnInit() {
-        this.setContextReferenceUse();
+        const isUsedByFillRange = (this.model.getField('listfields') ?? [])
+            .some((listField: ReporterListFieldI) => listField.fillemptyperiods == 'yes' && listField.fillrange == this.whereCondition.reference);
+        return isUsedByCondition || isUsedByFillRange;
     }
 
     /**
-     * set the contextUsed to true if any of visualizationParams plugins has used it
+     * reads the context use and the custom functions offered for the type of the field of the condition
      */
-    public setContextReferenceUse() {
-        const visualizationParams = this.model.getField('visualization_params');
-        if (!visualizationParams) return;
-        for (let key in visualizationParams) {
-            if (visualizationParams.hasOwnProperty(key)) {
-                if (!!visualizationParams[key].googlecharts) {
-                    if (!!visualizationParams[key].googlecharts.context && !!this.whereCondition.context &&
-                        this.whereCondition.context == visualizationParams[key].googlecharts.context) {
-                        this.contextUsed = true;
-                    }
-                }
-                if (!!visualizationParams[key].highcharts) {
-                    if (!!visualizationParams[key].highcharts.context && !!this.whereCondition.context &&
-                        this.whereCondition.context == visualizationParams[key].highcharts.context) {
-                        this.contextUsed = true;
-                    }
-                }
-            }
+    public ngOnInit(): void {
+        this.setContextReferenceUse();
+        this.offeredFunctions = this.reportsDesignerService.getOfferedFunctions(this.whereCondition.path);
+        this.hasFunctionParameter = !!this.reportsDesignerService.getCustomFunction(this.whereCondition.customfunction)?.hasparameter;
+    }
+
+    /**
+     * chooses own SQL (custom) or a prebuilt function for the field of the condition, clearing the settings of the other choice
+     * @param mode custom or the name of a prebuilt function
+     */
+    public setFunctionMode(mode: string): void {
+        this.whereCondition.customfunction = mode == 'custom' ? '' : mode;
+        if (mode != 'custom') this.whereCondition.customSqlQuery = '';
+        this.hasFunctionParameter = !!this.reportsDesignerService.getCustomFunction(this.whereCondition.customfunction)?.hasparameter;
+        if (!this.hasFunctionParameter) {
+            this.whereCondition.customfunctionparameter = '';
+            this.whereCondition.customfunctionschemaid = '';
         }
+    }
+
+    /**
+     * set the contextUsed to true if the chart of any visualization panel is run with the context of the condition
+     */
+    public setContextReferenceUse(): void {
+        const visualizationParams = this.model.getField('visualization_params');
+        if (!visualizationParams || !this.whereCondition.context) return;
+
+        this.contextUsed = Object.values(visualizationParams).some((panel: {plugin?: string, [settings: string]: unknown}) =>
+            (panel?.[panel?.plugin] as {context?: string} | undefined)?.context == this.whereCondition.context
+        );
     }
 }

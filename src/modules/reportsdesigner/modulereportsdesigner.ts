@@ -31,7 +31,7 @@ import {ReportsDesignerVisualizeItemChartTypePanel} from "./components/reportsde
 import {ReportsDesignerVisualizeItemChartDataPanel} from "./components/reportsdesignervisualizeitemchartdatapanel";
 import {ReportsDesignerVisualizeItemChartDataPanelSingleSeries} from "./components/reportsdesignervisualizeitemchartdatapanelsingleseries";
 import {ReportsDesignerVisualizeItemChartDataPanelMultipleSeries} from "./components/reportsdesignervisualizeitemchartdatapanelmultipleseries";
-import {ReportsDesignerVisualizeItemGoogleCharts} from "./components/reportsdesignervisualizeitemgooglecharts";
+import {ReportsDesignerVisualizeItemSpiceCharts} from "./components/reportsdesignervisualizeitemspicecharts";
 import {ReportsDesignerIntegrate} from "./components/reportsdesignerintegrate";
 import {ReportsDesignerIntegrateItem} from "./components/reportsdesignerintegrateitem";
 import {ReportsDesignerIntegrateItemTargetList} from "./components/reportsdesignerintegrateitemtargetlist";
@@ -40,6 +40,7 @@ import {ReportsDesignerConditionGroup} from "./components/reportsdesignerconditi
 import {ReportsDesignerConditionGroupExpansion} from "./components/reportsdesignerconditiongroupexpansion";
 import {ReportsDesignerCondition} from "./components/reportsdesignercondition";
 import {ReportsDesignerSelectModuleModal} from "./components/reportsdesignerselectmodulemodal";
+import {ReportsDesignerJsonValue} from "./components/reportsdesignerjsonvalue";
 
 @NgModule({
     imports: [
@@ -68,7 +69,7 @@ import {ReportsDesignerSelectModuleModal} from "./components/reportsdesignersele
         ReportsDesignerVisualizeItemChartDataPanel,
         ReportsDesignerVisualizeItemChartDataPanelSingleSeries,
         ReportsDesignerVisualizeItemChartDataPanelMultipleSeries,
-        ReportsDesignerVisualizeItemGoogleCharts,
+        ReportsDesignerVisualizeItemSpiceCharts,
         ReportsDesignerIntegrate,
         ReportsDesignerIntegrateItem,
         ReportsDesignerIntegrateItemTargetList,
@@ -79,7 +80,8 @@ import {ReportsDesignerSelectModuleModal} from "./components/reportsdesignersele
         ReportsDesignerManipulateTableRow,
         ReportsDesignerManipulateUnionTableRow,
         ReportsDesignerManipulateTableRowExpansion,
-        ReportsDesignerSelectModuleModal
+        ReportsDesignerSelectModuleModal,
+        ReportsDesignerJsonValue
     ],
     exports: [
         ReportsDesigner,

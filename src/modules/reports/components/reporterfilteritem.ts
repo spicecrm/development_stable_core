@@ -27,7 +27,7 @@ export class ReporterFilterItem {
 
     public getOperators() {
         let retArray = [];
-        const operatorType = this.reporterconfig.operatorAssignments[this.wherecondition.type] || 'varchar';
+        const operatorType = this.reporterconfig.operatorAssignments[this.reporterconfig.getConditionJsonType(this.wherecondition)?.type || this.wherecondition.type] || 'varchar';
         let operators = this.reporterconfig.operatorTypes[operatorType];
         for (let oprator of operators) {
             retArray.push({
@@ -44,7 +44,7 @@ export class ReporterFilterItem {
     get itemType() {
         let type = 'text';
 
-        switch (this.wherecondition.type) {
+        switch (this.reporterconfig.getConditionJsonType(this.wherecondition)?.type || this.wherecondition.type) {
             case 'enum':
             case 'multienum':
             case 'radioenum':

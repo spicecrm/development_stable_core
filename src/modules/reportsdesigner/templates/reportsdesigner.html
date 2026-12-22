@@ -23,7 +23,7 @@
     </div>
   </div>
 </div>
-<div class="slds-grid" system-to-bottom cdkDropListGroup>
+<div class="slds-grid slds-border_top" system-to-bottom cdkDropListGroup>
   <div class="slds-size_1-of-3 slds-border_right slds-grid_vertical" style="height: 100%">
     <reports-designer-tree (onUnionDelete)="handleUnionDelete($event)" (onUnionAdd)="handleUnionAdd($event)"></reports-designer-tree>
   </div>
@@ -78,9 +78,6 @@
             </span>
             <system-label label="LBL_INTEGRATE"></system-label>
           </a>
-        </li>
-        <li class="slds-grid slds-grid_vertical-align-center slds-text-title_caps slds-col_bump-left slds-p-vertical_x-small" role="presentation">
-          <system-checkbox [(ngModel)]="reportsDesignerService.expertMode"><system-label label="LBL_EXPERT_MODE"></system-label></system-checkbox>
         </li>
       </ul>
       <div system-to-bottom>

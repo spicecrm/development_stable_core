@@ -17,13 +17,9 @@ import {ReportsDesignerRendererOptionI} from "../interfaces/reportsdesigner.inte
 export class ReportsDesignerVisualizeItemChartDataPanel implements OnChanges {
 
     /**
-     * the types a data series can be rendered as, the ones every chart plugin knows unless a plugin passes its own
+     * the SpiceCharts plot types a data series can be rendered as, none when the chart cannot combine plot types
      */
-    public rendererOptions = input<ReportsDesignerRendererOptionI[]>([
-        {value: 'bars', label: 'LBL_BAR_CHART'},
-        {value: 'line', label: 'LBL_LINE_CHART'},
-        {value: 'area', label: 'LBL_AREA_CHART'}
-    ]);
+    public rendererOptions = input<ReportsDesignerRendererOptionI[]>([]);
 
     /**
      * the render types with their translated names as the select lists them

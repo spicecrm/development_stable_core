@@ -10,12 +10,15 @@ import {
   ViewChild,
   ViewContainerRef,
   ElementRef, OnInit,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  inject,
+  signal
 } from '@angular/core';
 import {metadata} from '../../../services/metadata.service';
 import {model} from '../../../services/model.service';
 
 import {reporterconfig} from '../services/reporterconfig';
+import {ReportsService} from '../services/reports.service';
 import {toast} from "../../../services/toast.service";
 import {language} from "../../../services/language.service";
 import {Subject} from "rxjs";
@@ -58,20 +61,62 @@ export class ReporterPresentationDashlet implements AfterViewInit, OnInit {
     public presComponent: any = undefined;
 
     /**
+     * whether the report is loaded and its presentation not yet rendered, shown as stencils
+     */
+    public isLoading = signal<boolean>(true);
+
+    /**
      * emit if a no access or not found error has been raised by the backend
      * allows to hide the container for the report dashlet
      */
     @Output() public noAccess: EventEmitter<boolean> = new EventEmitter<boolean>();
 
-    constructor(public model: model,
-                public metadata: metadata,
-                public elementRef: ElementRef,
-                public toast: toast,
-                public language: language,
-                public reporterconfig: reporterconfig) {
-    }
+    /**
+     * the report shown in the dashlet
+     */
+    public model = inject(model);
+
+    /**
+     * renders the presentation component
+     */
+    public metadata = inject(metadata);
+
+    /**
+     * the host element of the dashlet
+     */
+    public elementRef = inject(ElementRef);
+
+    /**
+     * shows the error when the report cannot be loaded
+     */
+    public toast = inject(toast);
+
+    /**
+     * translates the error message
+     */
+    public language = inject(language);
+
+    /**
+     * the run settings of the report
+     */
+    public reporterconfig = inject(reporterconfig);
+
+    /**
+     * the model of the component the dashlet is placed in, the dashboard when it is a dashlet of one
+     */
+    private parentModel = inject(model, {skipSelf: true, optional: true});
+
+    /**
+     * hands over the values the user editable conditions start with, e.g. for a drilldown shown in a modal
+     */
+    private reportsService = inject(ReportsService);
+
 
     public ngAfterViewInit() {
+        // dashlets of one dashboard share their interaction filters
+        if (this.parentModel?.module == 'Dashboards' && this.parentModel.id) this.reporterconfig.interactionScope.set(`Dashboards:${this.parentModel.id}`);
+        this.reporterconfig.startFilters = this.reportsService.getStartFilters(this.componentconfig.reportid);
+        if (this.componentconfig.reportid === '') this.isLoading.set(false);
         if (this.componentconfig.reportid !== '') {
             this.model.module = 'KReports';
             this.model.id = this.componentconfig.reportid;
@@ -87,6 +132,7 @@ export class ReporterPresentationDashlet implements AfterViewInit, OnInit {
                     // render the report
                     this.renderPresentation();
                 }, error: (err) => {
+                    this.isLoading.set(false);
                     if (err.status == '403' || err.status == '404') {
                         this.noAccess.emit(true);
                     } else {
@@ -141,6 +187,7 @@ export class ReporterPresentationDashlet implements AfterViewInit, OnInit {
         }
 
         let presentationParams = this.model.getField('presentation_params');
+        this.reporterconfig.setInteractionEnabled(presentationParams, this.model.getField('integration_params'));
 
         let presentationComponent = '';
         switch (presentationParams.plugin) {
@@ -162,12 +209,16 @@ export class ReporterPresentationDashlet implements AfterViewInit, OnInit {
 
         }
 
-        if (presentationComponent != '') {
-            this.metadata.addComponent(presentationComponent, this.presentationcontainer).subscribe(componentRef => {
-                // do not show a footer
-                componentRef.instance.showFooter = false;
-                this.presComponent = componentRef;
-            });
+        if (presentationComponent == '') {
+            this.isLoading.set(false);
+            return;
         }
+
+        this.metadata.addComponent(presentationComponent, this.presentationcontainer).subscribe(componentRef => {
+            // do not show a footer
+            componentRef.instance.showFooter = false;
+            this.presComponent = componentRef;
+            this.isLoading.set(false);
+        });
     }
 }

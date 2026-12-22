@@ -2,6 +2,10 @@
   <div>
     <reporter-detail-view-header [integrationParams]="integrationParams" [whereConditions]="whereConditions" (showFilters)="toggleFilters($event)"></reporter-detail-view-header>
   </div>
+  <reporter-drilldown-breadcrumbs/>
+  @if (reporterconfig.interactionKeys()) {
+  <system-dynamic-component component="ReporterInteractionFilters"/>
+  }
   <div class="slds-is-relative slds-grow" style="min-height: 0">
     @if (hasVisualization) {
     <div class="slds-size_1-of-1" [style.height.px]="visualizationHeight">

@@ -6,6 +6,14 @@
   </button>
 </div>
 }
+@if (reporterconfig.interactionKeys()) {
+<system-dynamic-component component="ReporterInteractionFilters"/>
+}
 <div class="slds-scrollable_y" [ngStyle]="containerstyle">
+  @if (isLoading()) {
+  <table class="slds-table slds-table_bordered slds-table_fixed-layout">
+    <tbody system-table-stencils [columns]="5" [rows]="10"></tbody>
+  </table>
+  }
   <div #presentationcontainer></div>
 </div>

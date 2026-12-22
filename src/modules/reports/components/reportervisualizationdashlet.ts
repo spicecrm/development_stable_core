@@ -8,10 +8,12 @@ import {
   OnInit,
   Output,
   EventEmitter,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  inject
 } from '@angular/core';
 import {model} from '../../../services/model.service';
 import {reporterconfig} from '../services/reporterconfig';
+import {ReportsService} from '../services/reports.service';
 
 @Component({
     selector: 'reporter-visualization-dashlet',
@@ -63,8 +65,26 @@ export class ReporterVisualizationDashlet implements OnInit, AfterViewInit {
      */
     @Output() public noAccess: EventEmitter<boolean> = new EventEmitter<boolean>();
 
-    constructor(public model: model, public reporterconfig: reporterconfig) {
-    }
+    /**
+     * the report shown in the dashlet
+     */
+    public model = inject(model);
+
+    /**
+     * the run settings of the report
+     */
+    public reporterconfig = inject(reporterconfig);
+
+    /**
+     * the model of the component the dashlet is placed in, the dashboard when it is a dashlet of one
+     */
+    private parentModel = inject(model, {skipSelf: true, optional: true});
+
+    /**
+     * hands over the values the user editable conditions start with, e.g. for a drilldown shown in a modal
+     */
+    private reportsService = inject(ReportsService);
+
 
     public ngOnInit() {
         if (this.config) {
@@ -73,16 +93,20 @@ export class ReporterVisualizationDashlet implements OnInit, AfterViewInit {
     }
 
     public ngAfterViewInit() {
+        // dashlets of one dashboard share their interaction filters
+        if (this.parentModel?.module == 'Dashboards' && this.parentModel.id) this.reporterconfig.interactionScope.set(`Dashboards:${this.parentModel.id}`);
+        this.reporterconfig.startFilters = this.reportsService.getStartFilters(this.componentconfig.reportid);
         if (this.componentconfig.reportid !== '') {
             this.model.module = 'KReports';
             this.model.id = this.componentconfig.reportid;
 
             this.model.getData().subscribe({
                 next: (data) => {
+                    this.reporterconfig.setInteractionEnabled(data.presentation_params, data.integration_params);
                     if (data.visualization_params != '') {
                         this.hasVisualization = true;
 
-                        if(data.integration_params.kpublishing.dashletHeaderHidden == 'on'){
+                        if (data.integration_params?.kpublishing?.dashletHeaderHidden == 'on' || this.componentconfig.headerHidden) {
                             this.headerHidden = true;
                         }
                     }

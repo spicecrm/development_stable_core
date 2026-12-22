@@ -49,8 +49,7 @@ export class ReporterIntegrationBigQueryExportButton {
 
         const loading = this.modal.await(this.language.getLabel('LBL_LOADING'));
 
-        this.backend.postRequest('module/KReports/plugins/action/kbigqueryexport/export', {}, {
-            record: this.model.id,
+        this.backend.postRequest(`module/KReports/${this.model.id}/plugins/kbigqueryexport/export`, {}, {
             dynamicoptions: JSON.stringify(whereConditions)
         }).subscribe({
             next: (res: any) => {

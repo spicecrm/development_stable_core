@@ -32,7 +32,7 @@ export class ObjectListViewAggregate {
     /**
      * the chart types an aggregate can be rendered as
      */
-    public chartTypes: SpiceChartTypeSelectable[] = ['Bar', 'Column', 'Pie', 'Doughnut', 'Line', 'Spline'];
+    public chartTypes: SpiceChartTypeSelectable[] = ['Bar', 'BarList', 'Column', 'Pie', 'Doughnut', 'Line', 'Spline'];
 
     /**
      * true while the pointer is on the tile, the icons acting on the aggregate only show then

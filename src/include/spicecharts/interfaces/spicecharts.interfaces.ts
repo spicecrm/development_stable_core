@@ -3,9 +3,9 @@
  */
 
 /**
- * the chart types SystemSpiceChartOneDimensional renders a single series of values as
+ * the chart types SystemSpiceChartOneDimensional renders a single series of values as, 'BarList' writing every value as a row with its label and value above a bar measured against the largest value
  */
-export type SpiceChartTypeOneDimensional = 'Bar' | 'Column' | 'Line' | 'Pie' | 'Doughnut' | 'Pie180' | 'Doughnut180';
+export type SpiceChartTypeOneDimensional = 'Bar' | 'Column' | 'Line' | 'Pie' | 'Doughnut' | 'Pie180' | 'Doughnut180' | 'BarList';
 
 /**
  * the chart types a user can pick for a SystemSpiceChartOneDimensional, 'Spline' being a line drawn with smoothed segments
@@ -212,6 +212,78 @@ export interface SpiceChartWedgeI {
 /**
  * the direction the stages of a SystemChartFunnel follow each other: from top to bottom or from left to right
  */
+/**
+ * the total of a doughnut written into its hole, shortened to thousands, millions and billions, with an optional caption below it
+ */
+export interface SpiceChartCenterTotalI {
+    /**
+     * the horizontal center of the texts
+     */
+    x: number;
+    /**
+     * the vertical middle of the total
+     */
+    valueY: number;
+    /**
+     * the total as text
+     */
+    text: string;
+    /**
+     * the font size the total is written in, smaller for a small hole or a long total
+     */
+    fontSize: number;
+    /**
+     * the caption written below the total, empty for none
+     */
+    caption: string;
+    /**
+     * the vertical middle of the caption
+     */
+    captionY: number;
+}
+
+/**
+ * a row of a bar list chart: the label and the value written above a track with the bar of the value
+ */
+export interface SpiceChartBarListRowI {
+    /**
+     * the index of the value
+     */
+    index: number;
+    /**
+     * the vertical middle of the label and the value
+     */
+    textY: number;
+    /**
+     * the full label of the value
+     */
+    label: string;
+    /**
+     * the label shortened to the space left of the value
+     */
+    labelText: string;
+    /**
+     * the value as text
+     */
+    valueText: string;
+    /**
+     * the right edge the value is written at
+     */
+    valueX: number;
+    /**
+     * the full width track the bar lies on
+     */
+    track: {x: number, y: number, width: number, height: number};
+    /**
+     * the bar of the value, as long as the value in relation to the largest value
+     */
+    bar: {x: number, y: number, width: number, height: number};
+    /**
+     * the color of the bar
+     */
+    color: string;
+}
+
 /**
  * a label written outside a pie or doughnut slice, connected to the slice by a line
  */
@@ -631,6 +703,14 @@ export interface SpiceChartOneDimensionalInputI {
      */
     outsideLabels?: boolean;
     /**
+     * true to write the total of the shown values into the hole of a doughnut, shortened to thousands, millions and billions
+     */
+    showTotal?: boolean;
+    /**
+     * the caption written below the total in the hole of a doughnut, already translated
+     */
+    totalLabel?: string;
+    /**
      * draws the values as a waterfall, every value starting at the end of the one before: growing from the bottom up to the total, falling from the total at the top down, or not at all
      */
     waterfall?: SpiceChartWaterfall;
@@ -816,6 +896,14 @@ export interface SpiceChartSpecI {
      * true to write the values drawn into the chart shortened to thousands, millions and billions
      */
     shortValues?: boolean;
+    /**
+     * true to write the total of the values into the hole of a doughnut, shortened to thousands, millions and billions
+     */
+    showTotal?: boolean;
+    /**
+     * the caption written below the total in the hole of a doughnut
+     */
+    totalLabel?: string;
     /**
      * false to render the chart without a legend, undefined for the default of the chart type
      */

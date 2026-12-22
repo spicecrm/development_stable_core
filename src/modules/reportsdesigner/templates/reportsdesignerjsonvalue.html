@@ -1,0 +1,32 @@
+<div class="slds-grid slds-wrap">
+  <div class="slds-form-element slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_xx-small">
+    <label class="slds-form-element__label"><system-label label="LBL_JSON_SCHEMA"/></label>
+    <div class="slds-form-element__control">
+      <div class="slds-select_container">
+        <select class="slds-select" [disabled]="!!path()" [ngModel]="schemaId()" (ngModelChange)="setSchema($event)">
+          <option value=""></option>
+          @for (schema of schemas; track schema.id) {
+          <option [value]="schema.id">{{schema.label}}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="slds-form-element slds-size_1-of-1 slds-medium-size_1-of-2">
+    <label class="slds-form-element__label"><system-label label="LBL_JSON_PATH"/></label>
+    <div class="slds-form-element__control">
+      @if (schemaId()) {
+      <div class="slds-select_container">
+        <select class="slds-select" [ngModel]="path()" (ngModelChange)="setPath($event)">
+          <option value=""></option>
+          @for (schemaPath of schemaPaths(); track schemaPath.path) {
+          <option [value]="schemaPath.path">{{schemaPath.title ? schemaPath.title + ' (' + schemaPath.path + ')' : schemaPath.path}}</option>
+          }
+        </select>
+      </div>
+      } @else {
+      <input type="text" class="slds-input" [ngModel]="path()" (ngModelChange)="setPath($event)"/>
+      }
+    </div>
+  </div>
+</div>

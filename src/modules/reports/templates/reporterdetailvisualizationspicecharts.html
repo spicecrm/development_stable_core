@@ -1,0 +1,58 @@
+<div [ngStyle]="layout()" class="slds-is-absolute slds-p-around_x-small">
+  <!-- in the report every chart sits in a box of its own, in a dashlet the dashlet is the box -->
+  <div class="slds-height_full slds-grid slds-grid_vertical" [class.slds-box]="!displayEmbedded" [class.slds-theme_default]="!displayEmbedded" [class.slds-p-around_small]="displayEmbedded">
+    @if (hasNoData()) {
+    <div class="slds-size_1-of-1 slds-height_full slds-align_absolute-center">
+      <system-illustration-no-data>
+        <system-label-modulename module="KReports" [singular]="true"/>
+        <i>{{model.data.name}}</i>
+        <system-label label="LBL_HAS"/>
+        <system-label label="LBL_NO_DATA"/>
+      </system-illustration-no-data>
+    </div>
+    } @else {
+    @if (chart().title) {
+    <h2 class="slds-text-heading_small slds-text-align_center slds-truncate slds-shrink-none">{{chart().title}}</h2>
+    }
+    <div class="slds-grow" style="min-height: 0">
+      @switch (renderer()) {
+      @case ('funnel') {
+      <system-chart-funnel [loadingCount]="chart().categoryCount ?? undefined" [orientation]="funnelOrientation()" [share]="chart().funnelShare" [cols]="cols()" [colors]="multiDimensionalColors()" [precision]="chart().precision ?? undefined" [currencyId]="chart().currencyId ?? undefined" [showValues]="chart().showValues" [shortValues]="chart().shortValues" [showLegend]="showSeriesLegend()" [legendPosition]="chart().legendPosition" [loading]="isLoading()" padding="none" (valueClick$)="onSeriesValueClick($event)">
+        @for (category of seriesData().categories; track $index; let categoryIndex = $index) {
+        <system-chart-data-column [value]="category">
+          @for (series of seriesData().series; track $index) {
+          <system-chart-data-row [label]="series.label" [value]="series.values[categoryIndex]"/>
+          }
+        </system-chart-data-column>
+        }
+      </system-chart-funnel>
+      }
+      @case ('points') {
+      <system-chart-points [cols]="pointCols()" [points]="chart().points ?? []" [axisTitles]="chart().axisTitles ?? {x: '', y: ''}" [colors]="chart().colors" [precision]="chart().precision ?? undefined" [currencyId]="chart().currencyId ?? undefined" [showLegend]="chart().showLegend ?? true" [legendPosition]="chart().legendPosition" [loading]="isLoading()" padding="none"/>
+      }
+      @case ('sankey') {
+      <system-chart-sankey [links]="chart().links ?? []" [colors]="chart().colors" [precision]="chart().precision ?? undefined" [currencyId]="chart().currencyId ?? undefined" [showValues]="chart().showValues" [shortValues]="chart().shortValues" [loading]="isLoading()" padding="none"/>
+      }
+      @case ('multi') {
+      <system-chart-multi-dimensional [loadingCount]="chart().categoryCount ?? undefined" [loadingSeriesCount]="chart().seriesCount ?? undefined" [chartType]="multiDimensionalType()" [cols]="cols()" [polar]="chart().polar" [stacking]="chart().stacking" [logarithmic]="chart().logarithmic" [waterfall]="chart().waterfall" [showValues]="chart().showValues" [shortValues]="chart().shortValues" [colors]="multiDimensionalColors()" [precision]="chart().precision ?? undefined" [currencyId]="chart().currencyId ?? undefined" [showLegend]="showSeriesLegend()" [legendPosition]="chart().legendPosition" [loading]="isLoading()" padding="none" (valueClick$)="onSeriesValueClick($event)">
+        @for (category of seriesData().categories; track $index; let categoryIndex = $index) {
+        <system-chart-data-column [value]="category">
+          @for (series of seriesData().series; track $index) {
+          <system-chart-data-row [label]="series.label" [value]="series.values[categoryIndex]"/>
+          }
+        </system-chart-data-column>
+        }
+      </system-chart-multi-dimensional>
+      }
+      @default {
+      <system-spice-chart-onedimensional [loadingCount]="chart().categoryCount ?? undefined" [chartType]="oneDimensionalType()" [showValues]="chart().showValues" [shortValues]="chart().shortValues" [showTotal]="!!chart().showTotal" totalLabel="LBL_TOTAL" [smooth]="chart().smooth" [waterfall]="chart().waterfall" [colors]="oneDimensionalColors()" [precision]="chart().precision ?? undefined" [currencyId]="chart().currencyId ?? undefined" [showLegend]="chart().showLegend ?? undefined" [legendPosition]="chart().legendPosition" [loading]="isLoading()" padding="none" (valueClick$)="onItemClick($event)">
+        @for (item of chart().items; track $index) {
+        <system-chart-data-row [label]="item.label" [value]="item.value" [color]="item.color ?? undefined"/>
+        }
+      </system-spice-chart-onedimensional>
+      }
+      }
+    </div>
+    }
+  </div>
+</div>

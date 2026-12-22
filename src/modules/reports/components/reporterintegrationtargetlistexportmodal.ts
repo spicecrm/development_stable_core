@@ -60,7 +60,6 @@ export class ReporterIntegrationTargetlistexportModal{
                         targetlist_action: "new",
                         targetlist_name: this.targetlistname,
                         allow_multiple_emails_per_target: this.allowMultipleEmails(),
-                        record: this.model.id,
                         whereConditions: window.btoa(JSON.stringify(this.whereConditions))
                     };
                     break;
@@ -71,15 +70,13 @@ export class ReporterIntegrationTargetlistexportModal{
                         targetlist_action: "update",
                         targetlist_id: targetListValueArray[0],
                         targetlist_update_action: this.targetlist_update_action,
-                        targetlist_update_action_now: true,
-                        record: this.model.id,
                         whereConditions: window.btoa(JSON.stringify(this.whereConditions))
                     };
                     break;
             }
 
             // run the query
-            this.backend.postRequest('module/KReports/plugins/action/ktargetlistexport/export_to_targetlist', {}, requestbody).subscribe(
+            this.backend.postRequest(`module/KReports/${this.model.id}/plugins/ktargetlistexport/export`, {}, requestbody).subscribe(
                 {
                     next: (res) => {
                         this.toast.sendToast(this.language.getLabel('LBL_SUCCESS'), 'success');

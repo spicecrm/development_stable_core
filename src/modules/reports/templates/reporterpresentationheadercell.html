@@ -1,0 +1,21 @@
+@if (isSortable()) {
+<a href="javascript:void(0);" class="slds-th__action slds-text-link_reset slds-grid slds-grid_vertical-align-center" [ngClass]="displayClass()" (click)="sort$.emit()">
+  <div class="slds-truncate slds-p-vertical_xx-small">
+    <system-label [label]="field().name"/>
+  </div>
+  @if (sortInfo()) {
+  <system-utility-icon class="slds-m-left_xx-small" [icon]="sortIcon()" size="xx-small"/>
+  @if (showPosition()) {
+  <div class="slds-align_absolute-center slds-theme_info slds-m-left_xx-small spice-table__sort-position">{{sortInfo().position}}</div>
+  }
+  } @else {
+  <system-utility-icon class="slds-m-left_xx-small" icon="sort" size="xx-small" colorclass="slds-icon-text-light"/>
+  }
+</a>
+} @else {
+<div class="slds-th__action slds-grid" [ngClass]="displayClass()">
+  <div class="slds-truncate">
+    <system-label [label]="field().name"/>
+  </div>
+</div>
+}

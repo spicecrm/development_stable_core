@@ -3,6 +3,7 @@
  */
 import {
     ChangeDetectionStrategy,
+    inject,
     ChangeDetectorRef,
     Component,
     Injector,
@@ -20,6 +21,8 @@ import {navigationtab} from '../../../services/navigationtab.service';
 import {broadcast} from '../../../services/broadcast.service';
 
 import {reporterconfig} from '../services/reporterconfig';
+import {ReportsService} from '../services/reports.service';
+import {ReporterDrilldownStepI} from '../interfaces/reports.interfaces';
 import {animate, style, transition, trigger} from "@angular/animations";
 import {view} from "../../../services/view.service";
 import {Subscription} from "rxjs";
@@ -84,6 +87,11 @@ export class ReporterDetailView implements OnInit, OnDestroy {
      * show/hide filter panel
      */
     public showFilters: boolean = false;
+
+    /**
+     * hands over the values the user editable conditions start with, e.g. from a drilldown
+     */
+    private reportsService = inject(ReportsService);
     /**
      * to save observable subscriptions for unsubscribe purpose
      */
@@ -114,6 +122,8 @@ export class ReporterDetailView implements OnInit, OnDestroy {
     public ngOnInit(): void {
 
         this.setNavigationTabInfos(this.language.getModuleName(this.model.module));
+        this.reporterconfig.drilldownInPlace.set(true);
+        this.subscriptions.add(this.reporterconfig.drilldownShow$.subscribe(step => this.showDrilldownStep(step)));
         this.setModelData();
         this.view.isEditable = this.metadata.checkModuleAcl(this.model.module, 'edit');
     }
@@ -156,7 +166,43 @@ export class ReporterDetailView implements OnInit, OnDestroy {
     public setModelData() {
         this.model.module = this.navigationtab.activeRoute.params.module;
         this.model.id = this.navigationtab.activeRoute.params.id;
+        this.reporterconfig.startFilters = this.reportsService.getStartFilters(this.model.id);
+        this.reportsService.clearStartFilters(this.model.id);
+        this.restoreDrilldownSteps();
 
+        this.reloadModelData();
+    }
+
+    /**
+     * restores the drilldown trail the tab kept in its tab data, e.g. after a reload, and shows its last report
+     */
+    private restoreDrilldownSteps(): void {
+        const steps: ReporterDrilldownStepI[] = this.navigationtab.tabdata?.reportDrilldownSteps;
+        if (!Array.isArray(steps) || steps.length < 2 || steps[0].reportId != this.model.id) return;
+        const step = steps[steps.length - 1];
+        this.reporterconfig.drilldownSteps.set(steps);
+        this.model.id = step.reportId;
+        this.reporterconfig.startFilters = step.whereConditions;
+    }
+
+    /**
+     * keeps the drilldown trail in the tab data, which the navigation stores in the session storage
+     */
+    private keepDrilldownSteps(): void {
+        if (!this.navigationtab.objecttab) return;
+        this.navigationtab.tabdata = {...(this.navigationtab.tabdata ?? {}), reportDrilldownSteps: this.reporterconfig.drilldownSteps()};
+    }
+
+    /**
+     * shows a report of the drilldown trail in place of the current one, with the conditions it was opened with, and keeps the trail in the tab data
+     * @param step
+     */
+    private showDrilldownStep(step: ReporterDrilldownStepI): void {
+        this.keepDrilldownSteps();
+        this.showFilters = false;
+        this.model.id = step.reportId;
+        this.reporterconfig.startFilters = step.whereConditions;
+        this.reporterconfig.interactionFilters.set([]);
         this.reloadModelData();
     }
 
@@ -175,7 +221,8 @@ export class ReporterDetailView implements OnInit, OnDestroy {
             this.reporterconfig.resetUserFilters();
             this.whereConditions = data.whereconditions;
 
-            // render the presentation
+            // render the presentation, with the click filters and the drilldowns when the report enables them
+            this.reporterconfig.setInteractionEnabled(data.presentation_params, data.integration_params);
             this.renderPresentation(data.presentation_params);
             this.setIntegrationParams(data.integration_params);
             this.reporterconfig.refresh();

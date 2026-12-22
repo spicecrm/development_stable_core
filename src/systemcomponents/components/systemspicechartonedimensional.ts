@@ -12,7 +12,7 @@ import {SystemChartDataRow} from "./systemchartdatarow";
 import {isCircularSpiceChart, SPICE_CHART_ONE_DIMENSIONAL, SpiceChartOneDimensionalLayout} from "../../include/spicecharts/spicechartonedimensional";
 
 /**
- * renders one series of values passed in as system-chart-data-row children as a native svg chart, 'Column' draws vertical and 'Bar' horizontal bars
+ * renders one series of values passed in as system-chart-data-row children as a native svg chart, 'Column' draws vertical and 'Bar' horizontal bars, 'BarList' a row with label, value and bar per value
  */
 @Component({
     selector: 'system-spice-chart-onedimensional',
@@ -58,6 +58,14 @@ export class SystemSpiceChartOneDimensional {
      * set to true to write the values drawn into the chart shortened to thousands, millions and billions with the postfixes of the language, tooltips keep the full value
      */
     public shortValues = input<boolean>(false);
+    /**
+     * set to true to write the total of the shown values into the hole of a doughnut, shortened to thousands, millions and billions
+     */
+    public showTotal = input<boolean>(false);
+    /**
+     * the label of the caption written below the total in the hole of a doughnut
+     */
+    public totalLabel = input<string>();
     /**
      * the side the legend is rendered on
      */
@@ -286,6 +294,8 @@ export class SystemSpiceChartOneDimensional {
             waterfall: this.waterfall(),
             // like the highcharts a pie or doughnut without legend writes the names beside its slices
             outsideLabels: this.showLegend() === false && !this.loading(),
+            showTotal: this.showTotal() && !this.loading(),
+            totalLabel: this.totalLabel() ? this.language.getLabel(this.totalLabel()) : '',
             size: this.size(),
             progress: this.animation.progress(),
             startSweep: this.startSweep(),
@@ -308,7 +318,7 @@ export class SystemSpiceChartOneDimensional {
         }
 
         const palette = this.palette();
-        const perValue = isCircularSpiceChart(this.chartType()) || this.colors()?.length > 1;
+        const perValue = isCircularSpiceChart(this.chartType()) || this.chartType() == 'BarList' || this.colors()?.length > 1;
 
         return this.rows().map((row, index) => ({
             label: this.language.getLabel(row.label()),
@@ -362,10 +372,11 @@ export class SystemSpiceChartOneDimensional {
     public legendLayout = computed<SpiceChartLegendLayoutI>(() => this.geometry.legendLayout(this.legendPosition(), this.constants.LEGEND_WIDTH));
 
     /**
-     * the tooltip of the value the pointer is currently on
+     * the tooltip of the value the pointer is currently on, none for a bar list
      */
     public tooltip = computed<{x: number, y: number, width: number, text: string}>(() => {
-        if (this.loading()) return undefined;
+        // a bar list writes every value in its row already
+        if (this.loading() || this.layout().isBarList) return undefined;
         const item = this.items()[this.hoveredIndex()];
 
         if (!item) return undefined;

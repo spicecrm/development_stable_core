@@ -71,7 +71,6 @@ export class ReporterFieldContainer implements OnInit {
         if (this.value && _.isEmpty(this.record)) {
             this.record = {};
             this.record[this.field.fieldid] = this.value;
-            this.record[this.field.fieldid + '_val'] = this.value;
         }
     }
 
@@ -108,8 +107,8 @@ export class ReporterFieldContainer implements OnInit {
                 this.recordId = this.fieldPathInfo.id;
             } else {
                 // must be the root module then
-                this.recordModule = this.record.sugarrecordmodule;
-                this.recordId = this.record.sugarrecordid;
+                this.recordModule = this.record.spicerecordmodule;
+                this.recordId = this.record.spicerecordid;
             }
         }
     }

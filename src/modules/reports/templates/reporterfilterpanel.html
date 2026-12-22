@@ -25,7 +25,7 @@
                 </li>
                 <li class="slds-dropdown__item" role="presentation">
                   <a href="javascript:void(0);" role="menuitem" tabindex="-1" (click)="saveFilterAs()">
-                    <span class="slds-truncate" [class.slds-disabled-text]="!selectedFilterId">
+                    <span class="slds-truncate">
                       <system-label label="LBL_SAVE_AS"></system-label>
                     </span>
                   </a>
@@ -37,7 +37,7 @@
       </div>
       @if (displaySavedFilters) {
       <div class="slds-filters__header slds-has-divider_bottom-space">
-        <reporter-filter-saved-filters #savedFiltersContainer [reportId]="model.id" (selectFilterChange)="setSelectedFilterId($event)"></reporter-filter-saved-filters>
+        <reporter-filter-saved-filters [reportId]="model.id" (selectFilterChange)="setSelectedFilterId($event)"/>
       </div>
       }
       <div class="slds-filters__body">
@@ -47,37 +47,4 @@
       </div>
     </div>
   </div>
-</div>
-<div #popover [ngStyle]="popoverStyle">
-  @if (showPopover) {
-  <div @animatepopover class="slds-popover slds-nubbin_right" role="dialog">
-    <div class="slds-popover__body">
-      <fieldset class="slds-form_stacked">
-        <div class="slds-form-element">
-          <label class="slds-form-element__label">
-            <system-label label="LBL_NAME"></system-label>
-          </label>
-          <div class="slds-form-element__control">
-            <input type="text" [(ngModel)]="filter.name" class="slds-input" />
-          </div>
-        </div>
-        @if (isAdmin) {
-        <div class="slds-m-top_small">
-          <system-checkbox [(ngModel)]="filter.is_global">
-            <system-label label="LBL_GLOBAL"></system-label>
-          </system-checkbox>
-        </div>
-        }
-      </fieldset>
-      <div class="slds-text-align_right slds-p-top_x-small">
-        <button type="button" class="slds-button slds-button_brand slds-button-space-left" (click)="confirmSave()">
-          <system-label label="LBL_SAVE"></system-label>
-        </button>
-        <button type="button" class="slds-button slds-button_neutral slds-button-space-left" (click)="closePopover()">
-          <system-label label="LBL_CLOSE"></system-label>
-        </button>
-      </div>
-    </div>
-  </div>
-  }
 </div>

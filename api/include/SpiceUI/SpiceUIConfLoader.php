@@ -67,6 +67,13 @@ class SpiceUIConfLoader
 
     private $conftables = [
         'syshooks',
+        'syskreportcustomfunctions',
+        'syskreportexcludedmodules',
+        'syskreportfieldtypes',
+        'syskreportlayouts',
+        'syskreportwherefunctions',
+        'syskreportwhereoperators',
+        'syskreportwhereoperatortypes',
         'sysmodules',
         'sysmodulefilters',
         'systemdeploymentrpdbentrys',

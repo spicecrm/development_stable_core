@@ -352,7 +352,7 @@ VALUES ('$dictItemId', '{$dictField[0]['name']}' ,'{$dictField[0]['sysdictionary
         }
 
         // 2013-08-21 Bug#493 sorting name for the fields
-        usort($returnArray, "arraySortByName");
+        usort($returnArray, fn(array $one, array $other): int => strtolower($one['name']) <=> strtolower($other['name']));
 
         return $returnArray;
     }

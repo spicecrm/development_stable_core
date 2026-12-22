@@ -21,7 +21,7 @@ export class AdministrationFTSManagerFields {
     /**
      * the chart types an aggregate can be rendered as by default
      */
-    public chartTypes: SpiceChartTypeSelectable[] = ['Bar', 'Column', 'Pie', 'Doughnut', 'Line', 'Spline'];
+    public chartTypes: SpiceChartTypeSelectable[] = ['Bar', 'BarList', 'Column', 'Pie', 'Doughnut', 'Line', 'Spline'];
 
     public currentfield: string = '';
     public fieldDetails: any = {};

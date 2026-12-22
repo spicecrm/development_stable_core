@@ -105,7 +105,6 @@ export class ReportsDesignerManipulateTableRow {
     public toggleExpand(e: MouseEvent) {
         e.stopPropagation();
 
-        if (!this.reportsDesignerService.expertMode) return;
         this.reportsDesignerService.manipulateExpandedItemId = this.reportsDesignerService.manipulateExpandedItemId == this.listItem.fieldid ? '' : this.listItem.fieldid;
     }
 

@@ -57,6 +57,9 @@ export class ReporterIntegrationToolsButton implements OnChanges, AfterViewInit 
                         if (this.integrationParams.activePlugins.kprocessworkflow == 1 && !!this.integrationParams.kprocessworkflow?.definition_id) {
                             return false;
                         }
+                        break;
+                    case 'ksnapshots':
+                        if (this.integrationParams.activePlugins.ksnapshots == 1) return false;
                 }
             }
         }
@@ -100,6 +103,13 @@ export class ReporterIntegrationToolsButton implements OnChanges, AfterViewInit 
                     case 'kprocessworkflow':
                         if (this.integrationParams.activePlugins.kprocessworkflow == 1 && !!this.integrationParams.kprocessworkflow?.definition_id) {
                             this.metadata.addComponent('ReporterIntegrationProcessWorkflowButton', this.actionItemsContainer).subscribe(object => {
+                                this.actionComponentRefs.push(object);
+                            });
+                        }
+                        break;
+                    case 'ksnapshots':
+                        if (this.integrationParams.activePlugins.ksnapshots == 1) {
+                            this.metadata.addComponent('ReporterIntegrationSnapshotButton', this.actionItemsContainer).subscribe(object => {
                                 this.actionComponentRefs.push(object);
                             });
                         }

@@ -1,0 +1,94 @@
+<div class="slds-p-horizontal_xx-small slds-grid slds-grid_vertical" system-to-bottom-noscroll>
+  <reports-designer-visualize-item-chart-type-panel [properties]="properties" [typeOptions]="typeOptions()" [dimensionsOptions]="dimensionsOptions()"/>
+  <div class="slds-grow slds-border_top slds-m-top_x-small" style="min-height: 0">
+    <reports-designer-visualize-item-chart-data-panel [properties]="properties" [rendererOptions]="rendererOptions()" style="display: block; height: 50%"/>
+    <div class="slds-p-top_x-small slds-border_top" style="height: 50%">
+      <system-collapsable-tab [collapsable]="false" title="LBL_CHART_OPTIONS" class="spice-collapsible-tab-grow">
+        <div class="slds-p-around_x-small slds-height_full">
+          <div class="slds-grid slds-wrap">
+            <div class="slds-form-element slds-size_1-of-1 slds-p-horizontal_x-small slds-p-bottom_x-small">
+              <label class="slds-form-element__label"><system-label label="LBL_TITLE"/></label>
+              <div class="slds-form-element__control">
+                <input type="text" class="slds-input" [(ngModel)]="properties.title"/>
+              </div>
+            </div>
+            <div class="slds-form-element slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-horizontal_x-small slds-p-bottom_x-small">
+              <label class="slds-form-element__label"><system-label label="LBL_CONTEXT"/></label>
+              <div class="slds-form-element__control">
+                <div class="slds-select_container">
+                  <select class="slds-select" [(ngModel)]="properties.context">
+                    <option value=""></option>
+                    @for (contextOption of contextOptions; track contextOption) {
+                    <option [value]="contextOption">{{contextOption}}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="slds-form-element slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-horizontal_x-small slds-p-bottom_x-small">
+              <label class="slds-form-element__label"><system-label label="LBL_LEGEND"/></label>
+              <div class="slds-form-element__control">
+                <div class="slds-select_container">
+                  <select class="slds-select" [(ngModel)]="properties.legend">
+                    @for (legendOption of legendOptions; track legendOption.value) {
+                    <option [value]="legendOption.value">{{legendOption.name}}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+            @if (canBeWaterfall) {
+            <div class="slds-form-element slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-horizontal_x-small slds-p-bottom_x-small">
+              <label class="slds-form-element__label"><system-label label="LBL_WATERFALL"/></label>
+              <div class="slds-form-element__control">
+                <div class="slds-select_container">
+                  <select class="slds-select" [(ngModel)]="waterfall">
+                    @for (waterfallOption of waterfallOptions; track waterfallOption.value) {
+                    <option [value]="waterfallOption.value">{{waterfallOption.name}}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+            }
+            @if (isFunnel) {
+            <div class="slds-form-element slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-horizontal_x-small slds-p-bottom_x-small">
+              <label class="slds-form-element__label"><system-label label="LBL_PERCENTAGE"/></label>
+              <div class="slds-form-element__control">
+                <div class="slds-select_container">
+                  <select class="slds-select" [(ngModel)]="funnelShare">
+                    @for (shareOption of funnelShareOptions; track shareOption.value) {
+                    <option [value]="shareOption.value">{{shareOption.name}}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+          <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-p-top_x-small slds-has-divider_top">
+            <system-checkbox class="slds-p-horizontal_x-small slds-m-right_medium" [ngModel]="properties.options.showvalues == 'on'" (ngModelChange)="setOption('showvalues', $event)">
+              <system-label label="LBL_SHOW_VALUES"/>
+            </system-checkbox>
+            <system-checkbox class="slds-p-horizontal_x-small slds-m-right_medium" [ngModel]="properties.options.shortvalues == 'on'" (ngModelChange)="setOption('shortvalues', $event)">
+              <system-label label="LBL_SHORTEN_LARGE_VALUES"/>
+            </system-checkbox>
+            <system-checkbox class="slds-p-horizontal_x-small slds-m-right_medium" [ngModel]="properties.options.emptyvalues == 'on'" (ngModelChange)="setOption('emptyvalues', $event)">
+              <system-label label="LBL_SHOW_EMPTY_VALUES"/>
+            </system-checkbox>
+            @if (canShowTotal) {
+            <system-checkbox class="slds-p-horizontal_x-small slds-m-right_medium" [ngModel]="properties.options.showtotal == 'on'" (ngModelChange)="setOption('showtotal', $event)">
+              <system-label label="LBL_SHOW_SUM"/>
+            </system-checkbox>
+            }
+            @if (hasSeveralSeries) {
+            <system-checkbox class="slds-p-horizontal_x-small slds-m-right_medium" [ngModel]="properties.options.logv == 'on'" (ngModelChange)="setOption('logv', $event)">
+              <system-label label="LBL_LOGARITHMIC_V_SCALE"/>
+            </system-checkbox>
+            }
+          </div>
+        </div>
+      </system-collapsable-tab>
+    </div>
+  </div>
+</div>

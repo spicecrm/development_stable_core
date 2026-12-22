@@ -1,7 +1,7 @@
 /**
  * @module SpiceCharts
  */
-import {SpiceChartCategoryLabelI, SpiceChartOneDimensionalInputI, SpiceChartSliceLabelI, SpiceChartTypeOneDimensional, SpiceChartScaleI, SpiceChartValueLabelI} from './interfaces/spicecharts.interfaces';
+import {SpiceChartBarListRowI, SpiceChartCategoryLabelI, SpiceChartCenterTotalI, SpiceChartOneDimensionalInputI, SpiceChartSliceLabelI, SpiceChartTypeOneDimensional, SpiceChartScaleI, SpiceChartValueLabelI} from './interfaces/spicecharts.interfaces';
 import {SpiceChartGeometry} from './spicechartgeometry';
 
 /**
@@ -103,7 +103,35 @@ export const SPICE_CHART_ONE_DIMENSIONAL = {
     /**
      * the width of the outline a selected value is rendered with
      */
-    SELECTED_STROKE_WIDTH: 3
+    SELECTED_STROKE_WIDTH: 3,
+    /**
+     * the largest font size the total in the hole of a doughnut is written in
+     */
+    TOTAL_MAX_FONT_SIZE: 28,
+    /**
+     * the space between the total in the hole of a doughnut and its caption
+     */
+    TOTAL_CAPTION_GAP: 2,
+    /**
+     * the font size of the labels and values of a bar list
+     */
+    BAR_LIST_FONT_SIZE: 12,
+    /**
+     * the thickness of the bars of a bar list
+     */
+    BAR_LIST_THICKNESS: 6,
+    /**
+     * the space between the label of a bar list row and its bar
+     */
+    BAR_LIST_TEXT_GAP: 6,
+    /**
+     * the space between two rows of a bar list
+     */
+    BAR_LIST_ROW_GAP: 12,
+    /**
+     * how far a bar list spreads its rows over a tall box, as a multiple of the height a row needs
+     */
+    BAR_LIST_MAX_SPREAD: 1.75
 } as const;
 
 /**
@@ -147,6 +175,73 @@ export class SpiceChartOneDimensionalLayout {
      */
     public get isCircular(): boolean {
         return isCircularSpiceChart(this.input.chartType);
+    }
+
+    /**
+     * true for the bar list, every value written as a row with its label and value above its bar
+     */
+    public get isBarList(): boolean {
+        return this.input.chartType == 'BarList';
+    }
+
+    /**
+     * the rows of a bar list, the bars measured against the largest value, values of zero or less drawn without a bar
+     */
+    public get barListRows(): SpiceChartBarListRowI[] {
+        return this.memo('barListRows', () => {
+        if (!this.isBarList || this.input.items.length == 0) return [];
+
+        const c = SPICE_CHART_ONE_DIMENSIONAL;
+        const width = this.input.size.width;
+        const charWidth = c.CHAR_WIDTH * c.BAR_LIST_FONT_SIZE / c.FONT_SIZE;
+        const rowHeight = c.BAR_LIST_FONT_SIZE + c.BAR_LIST_TEXT_GAP + c.BAR_LIST_THICKNESS + c.BAR_LIST_ROW_GAP;
+        const pitch = Math.min(Math.max(this.input.size.height / this.input.items.length, rowHeight), rowHeight * c.BAR_LIST_MAX_SPREAD);
+        const largest = Math.max(0, ...this.input.shownValues.filter(value => isFinite(value)));
+
+        return this.input.items.map((item, index): SpiceChartBarListRowI => {
+            // the first row starts below the edge so accents above its label stay inside the chart
+            const top = index * pitch + c.LABEL_GAP;
+            const barY = top + c.BAR_LIST_FONT_SIZE + c.BAR_LIST_TEXT_GAP;
+            const valueText = this.labelValue(item.value);
+            const label = item.label ?? '';
+            const share = largest > 0 ? Math.min(Math.max(this.drawnValues[index], 0) / largest, 1) : 0;
+
+            return {
+                index,
+                textY: top + c.BAR_LIST_FONT_SIZE / 2,
+                label,
+                labelText: this.geometry.fitLabel(label, width - valueText.length * charWidth - c.LABEL_GAP * 2, charWidth),
+                valueText,
+                valueX: width,
+                track: {x: 0, y: barY, width, height: c.BAR_LIST_THICKNESS},
+                bar: {x: 0, y: barY, width: share * width, height: c.BAR_LIST_THICKNESS},
+                color: item.color
+            };
+        });
+    });
+    }
+
+    /**
+     * the total of the shown values written into the hole of a doughnut when showTotal is set, undefined for every other chart
+     */
+    public get centerTotal(): SpiceChartCenterTotalI | undefined {
+        return this.memo('centerTotal', () => {
+        if (!this.input.showTotal || !this.hasHole) return undefined;
+
+        const c = SPICE_CHART_ONE_DIMENSIONAL;
+        const circle = this.circle;
+        const hole = circle.radius * c.DOUGHNUT_HOLE;
+        const total = this.input.items.reduce((sum, item, index) => this.input.hiddenIndexes.includes(index) || !isFinite(item.value) ? sum : sum + Math.max(item.value, 0), 0);
+        const text = this.input.formatter.formatShortValue(total, this.input.precision, this.input.currencyId, this.input.unit);
+        // the total fills the hole without touching the ring, a long one is written smaller
+        const fontSize = Math.min(c.TOTAL_MAX_FONT_SIZE, hole * 0.6, hole * 1.5 / Math.max(text.length * 0.6, 1));
+        const caption = this.geometry.fitLabel(this.input.totalLabel ?? '', hole * 1.6, c.CHAR_WIDTH);
+        const height = fontSize + (caption ? c.TOTAL_CAPTION_GAP + c.FONT_SIZE : 0);
+        // a half doughnut has its center on its open side, the texts stand on it
+        const top = this.isHalfCircle ? circle.y - height : circle.y - height / 2;
+
+        return {x: circle.x, valueY: top + fontSize / 2, text, fontSize, caption, captionY: top + fontSize + c.TOTAL_CAPTION_GAP + c.FONT_SIZE / 2};
+    });
     }
 
     /**
@@ -419,7 +514,8 @@ export class SpiceChartOneDimensionalLayout {
      */
     public get valueLabels(): SpiceChartValueLabelI[] {
         return this.memo('valueLabels', () => {
-        if (!this.input.showValues || this.input.hidesValues) return [];
+        // a bar list writes its values in its rows
+        if (!this.input.showValues || this.input.hidesValues || this.isBarList) return [];
 
         const shown = (index: number) => !this.input.hiddenIndexes.includes(index);
         const text = (index: number) => this.labelValue(this.input.items[index].value);

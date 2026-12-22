@@ -8,7 +8,12 @@ import {language} from '../../../services/language.service';
 import {backend} from '../../../services/backend.service';
 
 import {reporterconfig} from '../services/reporterconfig';
+import {Observable} from 'rxjs';
+import {ReporterSavedFilterI} from '../interfaces/reports.interfaces';
 
+/**
+ * dropdown of the saved filters of a report that applies the selected one to the user filters
+ */
 @Component({
     selector: 'reporter-filter-saved-filters',
     templateUrl: '../templates/reporterfiltersavedfilters.html',
@@ -21,7 +26,10 @@ export class ReporterFilterSavedFilters implements OnInit {
     @Input() public reportId: string = '';
     @Input() public _selectedFilterId: string = '';
 
-    public savedFilters: any[] = [];
+    /**
+     * the saved filters of the current user and the global ones
+     */
+    public savedFilters: ReporterSavedFilterI[] = [];
 
     constructor(public metadata: metadata, public model: model, public language: language, public reporterconfig: reporterconfig, public backend: backend) {
 
@@ -65,32 +73,25 @@ export class ReporterFilterSavedFilters implements OnInit {
      * load the savedFilters
      */
     public ngOnInit() {
-        this.backend.getRequest(`module/KReports/${this.reportId}/savedfilters`, {assigneduserid:"own"})
-            .subscribe(filters => {
-                this.savedFilters = filters;
-            });
+        this.loadSavedFilters().subscribe(filters => this.savedFilters = filters ?? []);
     }
 
     /**
-     * called from parent to push the new filter to the savedFilters array.
-     * @param newFilter: object
+     * reloads the saved filters and selects the given one without applying it again, e.g. after it was saved with the current filters
+     * @param filterId the id of the saved filter to select
      */
-    public pushNewFilter(newFilter) {
-        newFilter.selectedfilters = JSON.stringify(newFilter.selectedfilters);
-        if (!!newFilter.is_global) newFilter.name = '(G) ' + newFilter.name;
-        this.savedFilters.push(newFilter);
-        this.selectedFilter = newFilter.savedfilter_id;
-    }
-
-    /**
-     * update filter data from service
-     */
-    public updateFilterData() {
-        this.savedFilters.some(filter => {
-            if (this.selectedFilter == filter.savedfilter_id) {
-                filter.selectedfilters = JSON.stringify(this.reporterconfig.userFilters);
-                return true;
-            }
+    public reload(filterId: string): void {
+        this.loadSavedFilters().subscribe(filters => {
+            this.savedFilters = filters ?? [];
+            this._selectedFilterId = filterId;
+            this.selectFilterChange.emit(filterId);
         });
+    }
+
+    /**
+     * the saved filters of the current user and the global ones
+     */
+    private loadSavedFilters(): Observable<ReporterSavedFilterI[]> {
+        return this.backend.getRequest(`module/KReports/${this.reportId}/plugins/ksavedfilters/filters`, {assigneduserid: 'own'});
     }
 }

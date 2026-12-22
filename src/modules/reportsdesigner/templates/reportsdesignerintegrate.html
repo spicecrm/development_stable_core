@@ -1,7 +1,7 @@
 <div class="slds-grid" style="height: 100%">
   <div class="slds-size_1-of-3 slds-border_right slds-scrollable_y" style="height: 100%">
     @for (plugin of plugins; track plugin) {
-    <div (click)="setSelectedItemId(plugin.id)" [class.slds-theme_shade]="plugin.id == selectedItemId" class="slds-grid slds-p-around_x-small slds-size_1-of-1 slds-border_bottom" style="cursor: pointer">
+    <div (click)="setSelectedItemId(plugin.id)" [class.spice-reporter-designer__plugin_selected]="plugin.id == selectedItemId" class="slds-grid slds-p-around_x-small slds-size_1-of-1 slds-border_bottom" style="cursor: pointer">
       <div class="slds-truncate slds-grow slds-align-middle">
         <system-label [label]="plugin.name"></system-label>
       </div>

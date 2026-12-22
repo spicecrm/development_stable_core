@@ -1,0 +1,18 @@
+@if (reporterconfig.drilldownSteps().length > 1) {
+<nav role="navigation" aria-label="Breadcrumbs" class="slds-box slds-box_x-small slds-theme_default slds-m-horizontal_x-small slds-m-bottom_x-small">
+  <ol class="slds-breadcrumb slds-list_horizontal slds-wrap">
+    @for (step of reporterconfig.drilldownSteps(); track $index; let last = $last) {
+    <li class="slds-breadcrumb__item">
+      @if (last) {
+      <span class="slds-p-horizontal_x-small" aria-current="page">{{step.name}}</span>
+      } @else {
+      <a href="javascript:void(0);" (click)="reporterconfig.goToDrilldownStep($index)">{{step.name}}</a>
+      }
+      @if (step.filterLabel) {
+      <span class="slds-text-color_weak slds-p-right_x-small">({{step.filterLabel}})</span>
+      }
+    </li>
+    }
+  </ol>
+</nav>
+}

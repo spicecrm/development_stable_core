@@ -58,10 +58,12 @@ export class ReporterIntegrationExportButton implements OnChanges, AfterViewInit
                 if (this.integrationParams.activePlugins[plugin] != 1) continue;
 
                 switch (plugin) {
+                    case 'kpdfexport':
+                        if (this.hasPdfTemplate) return false;
+                        break;
                     case 'ktargetlistexport':
                     case 'kcsvexport':
                     case 'kexcelexport':
-                    case 'kpdfexport':
                     case 'kplannerexport':
                     case 'kbigqueryexport':
                         if (this.integrationParams.activePlugins[plugin] == 1) return false;
@@ -70,6 +72,13 @@ export class ReporterIntegrationExportButton implements OnChanges, AfterViewInit
         }
 
         return true;
+    }
+
+    /**
+     * whether the pdf export of the report has an output template, without one the pdf comes out empty and the export is not offered
+     */
+    private get hasPdfTemplate(): boolean {
+        return !!this.integrationParams?.kpdfexport?.outputtemplate_id;
     }
 
     /**
@@ -117,7 +126,7 @@ export class ReporterIntegrationExportButton implements OnChanges, AfterViewInit
                     }
                     break;
                 case 'kpdfexport':
-                    if (this.integrationParams.activePlugins.kpdfexport == 1) {
+                    if (this.integrationParams.activePlugins.kpdfexport == 1 && this.hasPdfTemplate) {
                         this.renderActionItem('ReporterIntegrationPDFexportButton');
                     }
 

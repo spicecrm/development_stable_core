@@ -27,6 +27,7 @@
 @import "../imports/bpmn.css";
 @import "../imports/spiceanimations.css";
 @import "../imports/spicemaintenance.css";
+@import "../imports/spicereporter.css";
 @import "imports/spicehcmpositions.css";
 :root {
     --color-white: white;

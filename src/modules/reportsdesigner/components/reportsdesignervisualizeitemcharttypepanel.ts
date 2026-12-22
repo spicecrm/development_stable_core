@@ -36,21 +36,6 @@ export class ReportsDesignerVisualizeItemChartTypePanel {
         return this.typeOptions.filter(typeOption => typeOption.dimensions.indexOf(this.properties.dims) > -1);
     }
 
-    /**
-     * @return colors: object[]
-     */
-    get themeColors() {
-        const theme = this.reportsDesignerService.visualizeColorTheme.find(color => color.id == this.properties.colors);
-        return !!theme ? theme.colors : [];
-    }
-
-    /**
-     * @return colors: object[]
-     */
-    get colorOptions() {
-        return this.reportsDesignerService.visualizeColorTheme;
-    }
-
     /*
     * A function that defines how to track changes for items in the iterable (ngForOf).
     * https://angular.io/api/common/NgForOf#properties
@@ -62,14 +47,4 @@ export class ReportsDesignerVisualizeItemChartTypePanel {
         return item.value;
     }
 
-    /*
-    * A function that defines how to track changes for items in the iterable (ngForOf).
-    * https://angular.io/api/common/NgForOf#properties
-    * @param index
-    * @param item
-    * @return index
-    */
-    public trackByFnIndex(index, item) {
-        return index;
-    }
 }

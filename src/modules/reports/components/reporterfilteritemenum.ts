@@ -1,11 +1,12 @@
 /**
  * @module ModuleReports
  */
-import {Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy, inject} from '@angular/core';
 import {language} from '../../../services/language.service';
 import {metadata} from '../../../services/metadata.service';
 import {backend} from '../../../services/backend.service';
 import {Subscription} from "rxjs";
+import {reporterconfig} from "../services/reporterconfig";
 
 @Component({
     selector: 'reporter-filter-item-enum',
@@ -25,6 +26,11 @@ export class ReporterFilterItemEnum implements OnInit, OnDestroy {
     public enumOptions: any[] = [];
     public _value: any = [];
     public subscription: Subscription = new Subscription();
+
+    /**
+     * resolves the domain validation of a JSON value typed by its schema
+     */
+    private reporterConfig = inject(reporterconfig);
 
     constructor(public metadata: metadata, public language: language, public backend: backend) {
         this.subscription = this.language.currentlanguage$.subscribe(() => {
@@ -86,6 +92,12 @@ export class ReporterFilterItemEnum implements OnInit, OnDestroy {
     }
 
     public getEnumOptions() {
+        // a JSON value typed by its schema offers the values of the domain validation of the schema property
+        const jsonOptions: string = this.reporterConfig.getConditionJsonType(this.wherecondition)?.options;
+        if (jsonOptions) {
+            this.enumOptions = this.language.getDisplayOptions(jsonOptions, true);
+            return;
+        }
         // if we have module and fieldname we can get the otpions locally .. otherwise we try remote
         if (this.moduleName && this.fieldName) {
             this.enumOptions = this.language.getFieldDisplayOptions(this.moduleName, this.fieldName, true);

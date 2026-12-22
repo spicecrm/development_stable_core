@@ -38,12 +38,14 @@
   </div>
 </div>
 <div class="slds-grid slds-grid_vertical" style="height: 50%">
-  <div class="slds-input-has-icon slds-input-has-icon_left" role="none">
-    <system-utility-icon icon="search" addclasses="slds-input__icon slds-input__icon_left"></system-utility-icon>
-    <input class="slds-input" type="search" [placeholder]="language.getLabel('LBL_SEARCH')" [(ngModel)]="filterKey" />
+  <div class="slds-p-around_xxx-small">
+    <div class="slds-input-has-icon slds-input-has-icon_left" role="none">
+      <system-utility-icon icon="search" addclasses="slds-input__icon slds-input__icon_left"/>
+      <input class="slds-input" type="search" [placeholder]="language.getLabel('LBL_SEARCH')" [(ngModel)]="filterKey" />
+    </div>
   </div>
   <div class="slds-grow slds-scrollable_y">
-    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+    <table class="slds-table slds-table_cell-buffer slds-table_bordered spice-table_no-box">
       <thead>
         <tr class="slds-line-height_reset">
           <th class="slds-cell-shrink"></th>

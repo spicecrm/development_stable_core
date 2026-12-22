@@ -34,6 +34,11 @@ export class ReporterCockpit implements OnInit, OnDestroy {
      */
     public allFields: any[] = [];
 
+    /**
+     * the names of the report categories by their id, for the titles of the buckets
+     */
+    public categoryNames: Record<string, string> = {};
+
     constructor(public backend: backend,
                 public modellist: modellist,
                 public language: language,
@@ -106,16 +111,16 @@ export class ReporterCockpit implements OnInit, OnDestroy {
     }
 
     /**
-     * set the buckets on the model list service from the loaded categories
+     * set the buckets on the model list service from the loaded categories, one per category id
      * @param categories
-     * @private
      */
-    public setBuckets(categories) {
+    public setBuckets(categories: {id: string, name: string}[]): void {
+        this.categoryNames = Object.fromEntries(categories.map(category => [category.id, category.name]));
         this.modellist.buckets = {
-            bucketfield: 'category_name',
+            bucketfield: 'category_id',
             buckettotal: [],
             bucketitems: categories.map(category => ({
-                bucket: category.name,
+                bucket: category.id,
                 values: {},
                 items: 0,
                 hidden: false
@@ -139,10 +144,10 @@ export class ReporterCockpit implements OnInit, OnDestroy {
     }
 
     /**
-     * @param categoryName: string
-     * @return filtered list items by category
+     * the loaded reports of a category
+     * @param categoryId
      */
-    public getCategoryReports(categoryName) {
-        return this.modellist.listData.list.filter(item => item.category_name == categoryName);
+    public getCategoryReports(categoryId: string) {
+        return this.modellist.listData.list.filter(item => item.category_id == categoryId);
     }
 }

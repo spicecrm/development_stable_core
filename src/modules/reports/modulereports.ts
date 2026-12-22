@@ -14,6 +14,7 @@ import {reporterconfig} from './services/reporterconfig';
 
 import {ReporterDetailView} from "./components/reporterdetailview";
 import {ReporterDetailViewHeader} from "./components/reporterdetailviewheader";
+import {ReporterDrilldownBreadcrumbs} from "./components/reporterdrilldownbreadcrumbs";
 import {ReporterFilterButton} from "./components/reporterfilterbutton";
 import {ReporterDetailViewRefreshButton} from "./components/reporterdetailviewrefreshbutton";
 import {ReporterDetailViewEditButton} from "./components/reporterdetailvieweditbutton";
@@ -30,9 +31,10 @@ import {ReporterFilterItemFunction} from "./components/reporterfilteritemfunctio
 import {ReporterFilterItemUserSingle} from "./components/reporterfilteritemusersingle";
 import {ReporterFilterItemUserMultiple} from "./components/reporterfilteritemusermultiple";
 import {ReporterDetailPresentationStandard} from "./components/reporterdetailpresentationstandard";
+import {ReporterPresentationHeaderCell} from "./components/reporterpresentationheadercell";
 import {ReporterDetailSelectFieldsModal} from "./components/reporterdetailselectfieldsmodal";
 import {ReporterDetailVisualization} from "./components/reporterdetailvisualization";
-import {ReporterDetailVisualizationGooglecharts} from "./components/reporterdetailvisualizationgooglecharts";
+import {ReporterDetailVisualizationSpiceCharts} from "./components/reporterdetailvisualizationspicecharts";
 import {ReporterVisualizationDashlet} from "./components/reportervisualizationdashlet";
 import {ReporterVisualizationContainer} from "./components/reportervisualizationcontainer";
 import {ReporterPresentationContainer} from "./components/reporterpresentationcontainer";
@@ -55,6 +57,7 @@ import {ReporterIntegrationExportButton} from "./components/reporterintegratione
 import {ReporterIntegrationTargetlistexportButton} from "./components/reporterintegrationtargetlistexportbutton";
 import {ReporterIntegrationExportMask} from "./components/reporterintegrationexportmask";
 import {ReporterIntegrationTargetlistexportModal} from "./components/reporterintegrationtargetlistexportmodal";
+import {ReporterFilterSaveModal} from "./components/reporterfiltersavemodal";
 import {ReporterIntegrationCSVexportButton} from "./components/reporterintegrationcsvexportbutton";
 import {ReporterIntegrationBigQueryExportButton} from "./components/reporterintegrationbigqueryexportbutton";
 
@@ -84,6 +87,7 @@ declare var moment: any;
         FieldReportCategory,
         ReporterDetailView,
         ReporterDetailViewHeader,
+        ReporterDrilldownBreadcrumbs,
         ReporterFilterButton,
         ReporterDetailViewRefreshButton,
         ReporterDetailViewEditButton,
@@ -101,9 +105,10 @@ declare var moment: any;
         ReporterFilterItemReference,
         ReporterFilterItemFunction,
         ReporterDetailPresentationStandard,
+        ReporterPresentationHeaderCell,
         ReporterDetailSelectFieldsModal,
         ReporterDetailVisualization,
-        ReporterDetailVisualizationGooglecharts,
+        ReporterDetailVisualizationSpiceCharts,
         ReporterVisualizationDashlet,
         ReporterVisualizationContainer,
         ReporterPresentationContainer,
@@ -127,6 +132,7 @@ declare var moment: any;
         ReporterIntegrationExportMask,
         ReporterIntegrationTargetlistexportButton,
         ReporterIntegrationTargetlistexportModal,
+        ReporterFilterSaveModal,
         ReporterIntegrationCSVexportButton,
         ReporterIntegrationBigQueryExportButton,
         ReporterIntegrationToolsButton,
@@ -134,6 +140,7 @@ declare var moment: any;
     ],
     exports: [
         ReporterFieldContainer,
+        ReporterFilterItem,
         ReporterFilterItemEnum,
         ReporterFilterItemText,
         ReporterFilterItemDate,
@@ -143,7 +150,11 @@ declare var moment: any;
         ReporterFilterItemParent,
         ReporterFilterItemCategory,
         ReporterVisualizationContainer,
-        ReporterPresentationContainer
+        ReporterPresentationContainer,
+        ReporterVisualizationDashlet,
+        ReporterPresentationDashlet,
+        ReporterDetailPresentationStandard,
+        ReporterPresentationHeaderCell
     ]
 })
 export class ModuleReports {

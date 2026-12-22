@@ -118,6 +118,7 @@ export class ReportsDesigner implements OnDestroy {
                             }
                             if (!res.listfields) this.model.setField('listfields', []);
                             if (!res.whereconditions) this.model.setField('whereconditions', []);
+                            if (!res.wheregroups) this.model.setField('wheregroups', []);
 
                             // set the tab info
                             this.navigationtab.setTabInfo({displayname: this.model.getField('name'), displaymodule: this.model.module});

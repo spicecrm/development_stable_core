@@ -75,3 +75,10 @@ administration-job-log .slds-card__body + .slds-card__footer {
     width: 18px;
     border-radius: 9px;
 }
+
+/* a bordered table that fills its container keeps the lines between its rows but no box of its own */
+.spice-table_no-box.slds-table_bordered {
+    --_slds-c-datatable-radius-border: 0;
+    border: 0;
+    border-radius: 0;
+}

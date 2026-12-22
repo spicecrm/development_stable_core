@@ -1,10 +1,11 @@
 /**
  * @module ModuleReportsDesigner
  */
-import {Component, Input, KeyValueDiffer, KeyValueDiffers, ChangeDetectionStrategy} from '@angular/core';
+import {Component, Input, KeyValueDiffer, KeyValueDiffers, ChangeDetectionStrategy, inject, OnInit} from '@angular/core';
 import {language} from '../../../services/language.service';
 import {model} from "../../../services/model.service";
 import {reporterconfig} from "../../../modules/reports/services/reporterconfig";
+import {ReportsDesignerService} from "../services/reportsdesigner.service";
 
 @Component({
     selector: 'reports-designer-condition',
@@ -12,7 +13,7 @@ import {reporterconfig} from "../../../modules/reports/services/reporterconfig";
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class ReportsDesignerCondition {
+export class ReportsDesignerCondition implements OnInit {
 
     /**
     * @input whereCondition: object
@@ -24,10 +25,23 @@ export class ReportsDesignerCondition {
      */
     public isMultiSelect: boolean = false;
 
+    /**
+     * resolves the current type of the field of the condition
+     */
+    private reportsDesignerService = inject(ReportsDesignerService);
+
     constructor(public language: language,
                 public model: model,
                 public reporterConfig: reporterconfig) {
 
+    }
+
+    /**
+     * takes the enum type of the field from its current definition, so a condition saved before the field became an enum gets the enum operators and the select of its values
+     */
+    public ngOnInit(): void {
+        const fieldType: string = this.reportsDesignerService.getFieldType(this.whereCondition.path);
+        if (['enum', 'multienum', 'radioenum'].includes(fieldType) && fieldType != this.whereCondition.type) this.whereCondition.type = fieldType;
     }
 
     /**
@@ -36,7 +50,7 @@ export class ReportsDesignerCondition {
     get itemType() {
         let type = 'text';
 
-        switch (this.whereCondition.type) {
+        switch (this.reporterConfig.getConditionJsonType(this.whereCondition)?.type || this.whereCondition.type) {
             case 'enum':
             case 'multienum':
             case 'radioenum':
@@ -116,7 +130,7 @@ export class ReportsDesignerCondition {
      */
     public getOperators() {
         let retArray = [];
-        const operatorType = this.reporterConfig.operatorAssignments[this.whereCondition.overrideType || this.whereCondition.type] || 'varchar';
+        const operatorType = this.reporterConfig.operatorAssignments[this.reporterConfig.getConditionType(this.whereCondition)] || 'varchar';
         let operators = this.reporterConfig.operatorTypes[operatorType];
         for (let oprator of operators) {
             retArray.push({

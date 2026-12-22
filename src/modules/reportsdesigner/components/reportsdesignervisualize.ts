@@ -113,13 +113,11 @@ export class ReportsDesignerVisualize {
 
     /**
      * initialize the visualization params and call loadPlugins
-     * call loadVisualizationColors from service
      */
     public ngOnInit() {
         // the plugins are known first so a new chart can start with the first of them
         this.plugins = this.reportsDesignerService.loadPlugins('ReportsDesignerVisualize');
         this.initializeVisualizationParams();
-        this.reportsDesignerService.loadVisualizationColors();
     }
 
     /**

@@ -34,12 +34,6 @@
             </div>
           </div>
         </div>
-        <div class="slds-form-element slds-size_1-of-2">
-          <label class="slds-form-element__label"><system-label label="LBL_GROUPING"></system-label></label>
-          <div class="slds-form-element__control">
-            <input type="text" [(ngModel)]="whereCondition.grouping" class="slds-input" [disabled]="true" />
-          </div>
-        </div>
       </div>
       <div class="slds-grid">
         <div class="slds-form-element slds-size_1-of-2">
@@ -72,10 +66,26 @@
       <div class="slds-grid">
         <div class="slds-form-element slds-size_1-of-2">
           <label class="slds-form-element__label">
-            <system-label label="LBL_CUSTOM_SQL_FUNCTION"></system-label>
-            <system-icon-help-text helpText="HLP_CUSTOM_SQL_FUNCTION_FILTER" />
+            <system-label label="LBL_CUSTOM_FUNCTION"/>
+            <system-icon-help-text helpText="HLP_CUSTOM_SQL_FUNCTION_FILTER"/>
           </label>
-          <system-input-base64 [(ngModel)]="whereCondition.customSqlQuery"></system-input-base64>
+          @if (offeredFunctions.length > 0) {
+            <div class="slds-form-element__control slds-p-bottom_xx-small">
+              <div class="slds-select_container">
+                <select class="slds-select" [ngModel]="whereCondition.customfunction || 'custom'" (ngModelChange)="setFunctionMode($event)">
+                  <option value="custom"><system-label label="LBL_CUSTOM_SQL"/></option>
+                  @for (customFunction of offeredFunctions; track customFunction.name) {
+                    <option [value]="customFunction.name"><system-label [label]="customFunction.label"/></option>
+                  }
+                </select>
+              </div>
+            </div>
+          }
+          @if (hasFunctionParameter) {
+            <reports-designer-json-value [item]="whereCondition"/>
+          } @else if (!whereCondition.customfunction) {
+            <system-input-base64 [(ngModel)]="whereCondition.customSqlQuery"/>
+          }
         </div>
         <div class="slds-form-element slds-size_1-of-2">
           <label class="slds-form-element__label"><system-label label="LBL_OVERRIDE_TYPE"></system-label></label>

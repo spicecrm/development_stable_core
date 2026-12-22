@@ -109,7 +109,6 @@ export class ReportsDesignerConditionGroup {
     * @set expanded = conditionId | null
      */
     public toggleExpand(conditionId) {
-        if (!this.reportsDesignerService.expertMode) return;
         this.expanded = conditionId == this.expanded ? null : conditionId;
     }
 

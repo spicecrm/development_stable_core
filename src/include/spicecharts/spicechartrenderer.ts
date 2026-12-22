@@ -135,11 +135,11 @@ export class SpiceChartSvgRenderer {
     }
 
     /**
-     * the values of a single series with their label and color, colored one by one for a pie or doughnut and for several colors, otherwise in one color
+     * the values of a single series with their label and color, colored one by one for a pie, doughnut or bar list and for several colors, otherwise in one color
      */
     private items(): SpiceChartItemI[] {
         const values = this.spec.series[0]?.values ?? [];
-        const perValue = isCircularSpiceChart(this.spec.chartType as SpiceChartTypeOneDimensional) || this.spec.colors?.length > 1;
+        const perValue = isCircularSpiceChart(this.spec.chartType as SpiceChartTypeOneDimensional) || this.spec.chartType == 'BarList' || this.spec.colors?.length > 1;
 
         return this.spec.categories.map((label, index) => ({
             label,
@@ -168,6 +168,8 @@ export class SpiceChartSvgRenderer {
             smooth: !!this.spec.smooth,
             waterfall: this.spec.waterfall ?? 'none',
             outsideLabels: this.spec.showLegend === false,
+            showTotal: !!this.spec.showTotal,
+            totalLabel: this.spec.totalLabel ?? '',
             size,
             progress: 1,
             formatter: this.formatter
@@ -182,6 +184,19 @@ export class SpiceChartSvgRenderer {
             layout.sliceLabels.forEach(label => out.push(
                 this.element('path', {d: label.connector, fill: 'none', stroke: label.color, 'stroke-width': 1})
                 + this.text(label.x, label.y, label.text, {'text-anchor': label.anchor, 'dominant-baseline': 'middle', 'font-size': c.FONT_SIZE, fill: '#444444'})
+            ));
+
+            const total = layout.centerTotal;
+            if (total) {
+                out.push(this.text(total.x, total.valueY, total.text, {'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': total.fontSize, 'font-weight': 'bold', fill: '#181818'}));
+                if (total.caption) out.push(this.text(total.x, total.captionY, total.caption, {'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': c.FONT_SIZE, fill: '#747474'}));
+            }
+        } else if (layout.isBarList) {
+            layout.barListRows.forEach(row => out.push(
+                this.text(0, row.textY, row.labelText, {'dominant-baseline': 'middle', 'font-size': c.BAR_LIST_FONT_SIZE, fill: '#181818'})
+                + this.text(row.valueX, row.textY, row.valueText, {'text-anchor': 'end', 'dominant-baseline': 'middle', 'font-size': c.BAR_LIST_FONT_SIZE, fill: '#181818'})
+                + this.element('rect', {...row.track, rx: c.BAR_LIST_THICKNESS / 2, fill: '#e5e5e5'})
+                + this.element('rect', {...row.bar, rx: c.BAR_LIST_THICKNESS / 2, fill: row.color})
             ));
         } else {
             layout.valueTicks.forEach(tick => out.push(isBar
