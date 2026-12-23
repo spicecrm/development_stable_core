@@ -455,3 +455,31 @@ export interface AdministrationActivityConfigI {
     /** the paths resolving to the users working on the activity */
     employees: AdministrationFieldPathI[];
 }
+
+/**
+ * a session listed in the session viewer
+ */
+export interface SessionViewerSessionI {
+    /** the md5 hash of the session id */
+    id: string;
+    /** the id of the logged in user */
+    userId?: string;
+    /** the name of the logged in user */
+    userName?: string;
+    /** the hash of the session an agent session was started from, only set for agent sessions */
+    agentSessionOf?: string;
+    /** true for an agent session listed below the session it was started from */
+    isGrouped?: boolean;
+    /** the name of the user impersonating the user of the session, only set for impersonated sessions */
+    impersonatingUserName?: string;
+    /** true when an MCP client used the session */
+    isMCP?: boolean;
+    /** the size of the session content in bytes */
+    size: number;
+    /** true for the session of the current user */
+    isCurrent: boolean;
+    /** the last use of the session */
+    lastActivity?: string;
+    /** when the session expires */
+    expiration?: string;
+}

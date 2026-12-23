@@ -791,9 +791,17 @@ export interface GenerativeAIAssistantPublicConversationI {
  */
 export interface GenerativeAIAssistantIconConfigI {
     /**
-     * full gradient tile, the plain red glyph, or the plain white glyph for a dark background
+     * full gradient tile, the plain red glyph, the plain white glyph for a dark background, or the plain glyph in the text color of its surroundings
      */
-    variant?: 'tile' | 'mark' | 'inverse';
+    variant?: 'tile' | 'mark' | 'inverse' | 'muted';
+    /**
+     * width and height of the icon, e.g. 16px
+     */
+    size?: string;
+    /**
+     * whether the icon is without a title of its own, e.g. inside a button that has one
+     */
+    isDecorative?: boolean;
 }
 
 /**

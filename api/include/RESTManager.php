@@ -47,6 +47,7 @@ use SpiceCRM\includes\Middleware\AdministrationAccessMiddleware;
 use SpiceCRM\includes\Middleware\ApiUserScopeMiddleware;
 use SpiceCRM\modules\Administration\AdministrationScopes;
 use SpiceCRM\includes\Middleware\CompressionMiddleware;
+use SpiceCRM\includes\Middleware\DenyAgentSessionMiddleware;
 use SpiceCRM\includes\Middleware\DenyImpersonationMiddleware;
 use SpiceCRM\includes\Middleware\DeveloperMiddleware;
 use SpiceCRM\includes\Middleware\ErrorMiddleware;
@@ -70,6 +71,7 @@ use SpiceCRM\includes\SugarObjects\SpiceConfig;
 use SpiceCRM\includes\utils\SpiceUtils;
 use SpiceCRM\modules\UserAliases\UserAlias;
 use SpiceCRM\modules\Users\User;
+use SpiceCRM\includes\SpiceSession\SpiceAgentSession;
 
 class RESTManager
 {
@@ -811,6 +813,7 @@ class RESTManager
         }
 
         $userScopes  = $isApiUser ? ApiUserScopes::getScopesForUser($userId) : [];
+        $isAgentSession = SpiceAgentSession::isAgentSession();
 
         # a route the caller may not use is normally not registered at all, so the answer is the 404 of
         # a route that does not exist. With system.disclose_protected_routes the route is registered
@@ -894,6 +897,10 @@ class RESTManager
                 # runs before the re-authentication so an impersonating user is refused before proving any identity
                 if (!empty($route['options']['denyImpersonation'])) {
                     $routeObject->add(DenyImpersonationMiddleware::class);
+                }
+
+                if ($isAgentSession) {
+                    $routeObject->add(new DenyAgentSessionMiddleware($route));
                 }
 
                 # added last so they run first: a caller who may not be here is turned away before any

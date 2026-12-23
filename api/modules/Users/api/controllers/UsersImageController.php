@@ -39,5 +39,6 @@ class UsersImageController
         $userBean->user_image = $body['imagedata'];
         $userBean->save();
 
+        return $res->withJson(['success' => true]);
     }
 }

@@ -342,3 +342,34 @@ export interface GlobalNavigationTabFieldI {
         fielddisplayclass: string;
     };
 }
+
+/**
+ * the state of the agent session of the current session
+ */
+export interface AgentSessionStateI {
+    active: boolean;
+}
+
+/**
+ * the agent session that was started, its id is the token the agent authenticates with
+ */
+export interface AgentSessionStartI {
+    id: string;
+}
+
+/**
+ * the componentconfig of the agent session button: how the instructions are handed over and the link they are opened with
+ */
+export interface AgentSessionConfigI {
+    handover?: 'copy' | 'download' | 'link';
+    link?: string;
+}
+
+/**
+ * the componentconfig of the AI icon on the agent session button
+ */
+export interface AgentSessionIconConfigI {
+    variant: 'mark' | 'muted';
+    size: string;
+    isDecorative: boolean;
+}

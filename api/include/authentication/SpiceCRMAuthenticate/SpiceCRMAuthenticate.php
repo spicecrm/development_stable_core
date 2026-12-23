@@ -18,6 +18,7 @@ use SpiceCRM\includes\SugarObjects\SpiceConfig;
 use SpiceCRM\includes\utils\SpiceUtils;
 use SpiceCRM\modules\SystemTenants\SystemTenant;
 use SpiceCRM\modules\Users\User;
+use SpiceCRM\includes\SpiceSession\SpiceAgentSession;
 
 class SpiceCRMAuthenticate implements AuthenticatorI
 {
@@ -75,7 +76,7 @@ class SpiceCRMAuthenticate implements AuthenticatorI
         $language = SpiceLanguageManager::getInstance()->getSystemDefaultLanguage();
         $label = LanguageManager::getLabelTranslation('ERR_SESSION_EXPIRED', $language);
 
-        if (!isset($_SESSION['authenticated_user_id'])) {
+        if (!isset($_SESSION['authenticated_user_id']) || !SpiceAgentSession::isUsable()) {
             throw new SessionExpiredException($label['default'] ?: "Session Expired", 0);
         }
 

@@ -220,6 +220,13 @@ export class GlobaUserPanel {
     }
 
     /**
+     * check if the user may hand over to an agent, also granted by the action all on the module Application
+     */
+    get canHandOverToAgent(): boolean {
+        return !!this.metadata.checkModuleAcl('Application', 'agenthandover');
+    }
+
+    /**
      * open user settings modal
      */
     public openUserSettingsModal() {

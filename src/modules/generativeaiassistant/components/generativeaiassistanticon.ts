@@ -22,9 +22,9 @@ import {GenerativeAIAssistantIconConfigI} from '../interfaces/generativeaiassist
 export class GenerativeAIAssistantIcon {
 
     /**
-     * full gradient tile, the plain red glyph, or the plain white glyph for a dark background
+     * full gradient tile, the plain red glyph, the plain white glyph for a dark background, or the plain glyph in the text color of its surroundings
      */
-    public variant = input<'tile' | 'mark' | 'inverse'>('tile');
+    public variant = input<'tile' | 'mark' | 'inverse' | 'muted'>('tile');
 
     /**
      * width and height of the icon
@@ -37,14 +37,29 @@ export class GenerativeAIAssistantIcon {
     private configVariant = signal<GenerativeAIAssistantIconConfigI['variant'] | undefined>(undefined);
 
     /**
+     * the size of the componentconfig, set when the icon is rendered dynamically
+     */
+    private configSize = signal<string | undefined>(undefined);
+
+    /**
+     * true when the icon is rendered without a title of its own, set by the componentconfig
+     */
+    public isDecorative = signal<boolean>(false);
+
+    /**
+     * the size of the componentconfig, else of the input
+     */
+    public displaySize = computed<string>(() => this.configSize() ?? this.size());
+
+    /**
      * the variant of the componentconfig, else of the input
      */
-    public displayVariant = computed<'tile' | 'mark' | 'inverse'>(() => this.configVariant() ?? this.variant());
+    public displayVariant = computed<'tile' | 'mark' | 'inverse' | 'muted'>(() => this.configVariant() ?? this.variant());
 
     /**
      * the fill color of the plain glyph
      */
-    public glyphColor = computed<string>(() => this.displayVariant() === 'inverse' ? '#FFFFFF' : '#F72121');
+    public glyphColor = computed<string>(() => ({inverse: '#FFFFFF', muted: 'currentColor'}[this.displayVariant() as string] ?? '#F72121'));
 
     /**
      * number of rendered icons, used for unique gradient ids
@@ -62,5 +77,7 @@ export class GenerativeAIAssistantIcon {
      */
     set componentconfig(config: GenerativeAIAssistantIconConfigI) {
         this.configVariant.set(config?.variant);
+        this.configSize.set(config?.size);
+        this.isDecorative.set(!!config?.isDecorative);
     }
 }

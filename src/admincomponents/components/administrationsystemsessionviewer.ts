@@ -8,6 +8,7 @@ import {modal} from '../../services/modal.service';
 import {backend} from '../../services/backend.service';
 import {toast} from '../../services/toast.service';
 import {helper} from "../../services/helper.service";
+import {SessionViewerSessionI} from '../interfaces/admincomponents.interfaces';
 
 @Component({
     selector: 'administration-system-session-viewer',
@@ -27,7 +28,7 @@ export class AdministrationSystemSessionViewer {
     /**
      * holds the active sessions
      */
-    public sessions: any = [];
+    public sessions: SessionViewerSessionI[] = [];
 
     /**
      * holds an error message if loading the sessions failed, e.g. because no custom session
@@ -68,8 +69,8 @@ export class AdministrationSystemSessionViewer {
         this.loaded = false;
         this.errorMessage = '';
         this.backend.getRequest('admin/spicesession/sessions').subscribe({
-            next: (sessions) => {
-                this.sessions = sessions;
+            next: (sessions: SessionViewerSessionI[]) => {
+                this.sessions = this.groupAgentSessions(sessions);
                 this.loaded = true;
             },
             error: (err) => {
@@ -77,6 +78,23 @@ export class AdministrationSystemSessionViewer {
                 this.loaded = true;
             }
         });
+    }
+
+    /**
+     * lists each agent session below the session it was started from, agent sessions whose session is gone come last
+     * @param sessions
+     */
+    private groupAgentSessions(sessions: SessionViewerSessionI[]): SessionViewerSessionI[] {
+        const mainSessions = sessions.filter(session => !session.agentSessionOf);
+        const mainSessionIds = new Set(mainSessions.map(session => session.id));
+
+        return [
+            ...mainSessions.flatMap(mainSession => [
+                mainSession,
+                ...sessions.filter(session => session.agentSessionOf == mainSession.id).map(session => ({...session, isGrouped: true}))
+            ]),
+            ...sessions.filter(session => session.agentSessionOf && !mainSessionIds.has(session.agentSessionOf))
+        ];
     }
 
     /**
@@ -128,8 +146,8 @@ export class AdministrationSystemSessionViewer {
                 if (res) {
                     this.backend.deleteRequest(`admin/spicesession/session/${id}`).subscribe({
                         next: (res) => {
-                            let i = this.sessions.findIndex(s => s.id == id);
-                            if (i >= 0) this.sessions.splice(i, 1);
+                            // the backend ends the agent sessions of the session too
+                            this.sessions = this.sessions.filter(s => s.id != id && s.agentSessionOf != id);
                         },
                         error: (err) => {
                             this.toast.sendToast(err.error?.error?.message || 'Error deleting session.', 'error');

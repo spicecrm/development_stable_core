@@ -39,7 +39,24 @@
       @for (session of sessions; track session.id) {
       <tr >
         <td>
-          <div class="slds-truncate">{{session.userName}}</div>
+          <div class="slds-truncate" [ngClass]="{'slds-p-left_medium': session.isGrouped}">
+            @if (session.isGrouped) {
+            <system-utility-icon icon="forward" size="xx-small" addclasses="slds-m-right_xx-small"/>
+            }
+            {{session.userName}}
+            @if (session.agentSessionOf) {
+            <span class="slds-badge slds-m-left_x-small"><system-label label="LBL_AGENT_SESSION"/></span>
+            }
+            @if (session.isMCP) {
+            <span class="slds-badge slds-m-left_x-small" [ngClass]="{'slds-theme_warning': session.impersonatingUserName}"><system-label label="LBL_MCP"/></span>
+            }
+            @if (session.impersonatingUserName) {
+            <span class="slds-m-left_x-small" system-title="LBL_IMPERSONATING_USER">
+              <system-utility-icon icon="people" size="xx-small" colorclass="slds-icon-text-error"/>
+              {{session.impersonatingUserName}}
+            </span>
+            }
+          </div>
         </td>
         <td>
           <div class="slds-truncate">{{session.userId}}</div>

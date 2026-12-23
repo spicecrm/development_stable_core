@@ -109,6 +109,7 @@ import {GlobalHeaderNotifications} from './components/globalheadernotifications'
 import {GlobalNotificationsListView} from './components/globalnotificationslistview';
 import {GlobalCountdown} from "./components/globalcountdown";
 import {GlobalHeaderReminders} from "./components/globalheaderreminders";
+import {GlobalUserPanelAgentSession} from "./components/globaluserpanelagentsession";
 import {GlobalSubscriptionsManager} from "./components/globalsubscriptionsmanager";
 import {GlobalLoginOAuth2} from "./components/globalloginoauth2";
 import {GlobalLoginOAuth2Button} from "./components/globalloginoauth2button";
@@ -157,6 +158,7 @@ import {GlobalFieldTranslationsLanguageButton} from "./components/globalfieldtra
         GlobalHeaderReload,
         GlobalHeaderReloadModal,
         GlobalHeaderReminders,
+        GlobalUserPanelAgentSession,
         GlobalFooter,
         GlobalNavigation,
         GlobalNavigationMenu,

@@ -173,6 +173,8 @@ class SpiceSessionFile implements SessionHandlerInterface
      *
      * @return array list of ['id' => md5 hash of the session id, 'lastActivity' => formatted date,
      *                         'userId' => string|null, 'userName' => string|null, 'size' => int,
+     *                         'agentSessionOf' => string|null md5 hash of the session an agent session was started from,
+     *                         'impersonatingUserId' => string|null, 'isMCP' => bool true if an MCP client used the session,
      *                         'isCurrent' => bool true if this is the session the current request is running under,
      *                         'expiration' => formatted date the session is considered expired, derived from the
      *                             file's mtime (last write or read()-refreshed touch) plus _maxLifetime]
@@ -189,15 +191,14 @@ class SpiceSessionFile implements SessionHandlerInterface
 
             $id = substr(basename($file), strlen($this->_filePrefix));
             $data = file_get_contents($file);
-            $user = SpiceSession::extractSessionUser($data !== false ? $data : '');
+            $info = SpiceSession::extractSessionInfo($data !== false ? $data : '');
             $mtime = filemtime($file);
 
             $sessions[] = [
                 // hashed rather than the raw session id, since the session id is also the bearer token
                 'id' => md5($id),
                 'lastActivity' => date_create()->setTimestamp($mtime)->format(TimeDate::DB_DATETIME_FORMAT),
-                'userId' => $user['userId'],
-                'userName' => $user['userName'],
+                ...$info,
                 'size' => $data !== false ? strlen($data) : 0,
                 'isCurrent' => $currentId !== '' && $id === $currentId,
                 // no per-file ttl is tracked, so approximated from the mtime plus the configured max lifetime

@@ -1,0 +1,8 @@
+<button class="slds-button slds-button_icon" [disabled]="isBusy()" [system-title]="isActive() ? 'LBL_AGENT_SESSION_STOP' : 'LBL_AGENT_SESSION_START'" (click)="toggle()">
+  <!-- one icon per state, the dynamic component takes its config only when it is created -->
+  @if (isActive()) {
+  <system-dynamic-component component="GenerativeAIAssistantIcon" [componentconfig]="activeIconConfig"/>
+  } @else {
+  <system-dynamic-component component="GenerativeAIAssistantIcon" [componentconfig]="inactiveIconConfig"/>
+  }
+</button>

@@ -1,6 +1,8 @@
 @if (displayVariant() === 'tile') {
-<svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 512 512" role="img" aria-label="SpiceCRM AI Assistant">
+<svg [attr.width]="displaySize()" [attr.height]="displaySize()" viewBox="0 0 512 512" role="img" [attr.aria-hidden]="isDecorative() || null" [attr.aria-label]="isDecorative() ? null : 'SpiceCRM AI Assistant'">
+  @if (!isDecorative()) {
   <title>SpiceCRM AI Assistant</title>
+  }
   <defs>
     <linearGradient id="{{uid}}-tile" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FF5238"/>
@@ -28,8 +30,10 @@
   </g>
 </svg>
 } @else {
-<svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 48 48" fill="none" role="img" aria-label="SpiceCRM AI Assistant">
+<svg [attr.width]="displaySize()" [attr.height]="displaySize()" viewBox="0 0 48 48" fill="none" role="img" [attr.aria-hidden]="isDecorative() || null" [attr.aria-label]="isDecorative() ? null : 'SpiceCRM AI Assistant'">
+  @if (!isDecorative()) {
   <title>SpiceCRM AI Assistant</title>
+  }
   <path [attr.fill]="glyphColor()" fill-rule="evenodd" clip-rule="evenodd" d="
     M16 7 H32 A11 11 0 0 1 43 18 V25 A11 11 0 0 1 32 36 H23
     L14.6 42.9 C13.8 43.5 12.7 42.8 12.9 41.8 L13.9 35.9

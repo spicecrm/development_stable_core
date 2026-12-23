@@ -34,6 +34,7 @@ use SpiceCRM\includes\utils\SecurityUtils;
 use SpiceCRM\modules\SystemTenants\SystemTenant;
 use SpiceCRM\modules\UserAccessLogs\UserAccessLog;
 use SpiceCRM\modules\Users\User;
+use SpiceCRM\includes\SpiceSession\SpiceAgentSession;
 
 class AuthenticationController
 {
@@ -913,11 +914,12 @@ class AuthenticationController
 
     /**
      * Called when a user requests to logout. Should invalidate the session and redirect
-     * to the login page.
+     * to the login page. Ends the session's agent session too.
      */
     public function logout()
     {
         $this->getCurrentUser()->call_custom_logic('before_logout');
+        SpiceAgentSession::stop();
         session_destroy();
         LogicHook::getInstance()->call_custom_logic('Users', null,'after_logout');
     }

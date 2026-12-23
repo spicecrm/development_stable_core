@@ -61,6 +61,8 @@ use SpiceCRM\modules\SpiceACL\SpiceACL;
 use SpiceCRM\modules\SystemTenants\hooks\TenantUserHooks;
 use SpiceCRM\modules\UserPreferences\UserPreference;
 use Throwable;
+use SpiceCRM\includes\ErrorHandlers\ForbiddenException;
+use SpiceCRM\includes\SpiceSession\SpiceAgentSession;
 
 // workaround for spiceinstaller
 
@@ -315,8 +317,18 @@ class User extends SpiceBean
         return $this->_userPreferenceFocus->getPreference($name, $category, $default);
     }
 
+    /**
+     * saves the user
+     * @param bool $check_notify
+     * @param bool $fts_index_bean
+     * @return string the id of the user
+     * @throws ForbiddenException when the request runs in an agent session
+     * @throws BadRequestException when the user name already exists
+     */
     function save($check_notify = false, $fts_index_bean = true)
     {
+        SpiceAgentSession::deny('An agent session can not change users.');
+
         $this->keepContactDataOnImpersonation();
         $this->clearIncompleteParent();
 
@@ -705,9 +717,14 @@ class User extends SpiceBean
     /**
      * Sets new password and resets password expiration timers
      * @param string $new_password
+     * @param string $system_generated
+     * @return void
+     * @throws ForbiddenException when the request runs in an agent session
      */
     public function setNewPassword($new_password, $system_generated = '0')
     {
+        SpiceAgentSession::deny('An agent session can not change passwords.');
+
         $user_hash = self::getPasswordHash($new_password); //todo $new_password should be checked for password complexity
         $this->setPreference('loginexpiration', '0');
         $this->setPreference('lockout', '');

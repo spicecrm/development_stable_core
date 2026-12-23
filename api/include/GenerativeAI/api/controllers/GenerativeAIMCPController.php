@@ -11,6 +11,7 @@ use SpiceCRM\includes\ErrorHandlers\ForbiddenException;
 use SpiceCRM\includes\Logger\LoggerManager;
 use SpiceCRM\includes\SpiceBeans\SpiceModules;
 use SpiceCRM\includes\SpiceDictionary\SpiceDictionaryDefinition;
+use SpiceCRM\includes\SpiceSession\SpiceSession;
 use SpiceCRM\includes\SpiceSlim\SpiceResponse as Response;
 use SpiceCRM\modules\SpiceACL\SpiceACL;
 
@@ -39,6 +40,8 @@ class GenerativeAIMCPController
         $id = $payload['id'] ?? null;
         $method = $payload['method'];
         $params = $payload['params'] ?? [];
+
+        SpiceSession::markAsMCP();
 
         try {
             $authController = AuthenticationController::getInstance();

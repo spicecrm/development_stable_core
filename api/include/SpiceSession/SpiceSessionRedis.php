@@ -190,6 +190,8 @@ class SpiceSessionRedis implements SessionHandlerInterface
      *
      * @return array list of ['id' => md5 hash of the session id, 'lastActivity' => formatted date,
      *                         'userId' => string|null, 'userName' => string|null, 'size' => int,
+     *                         'agentSessionOf' => string|null md5 hash of the session an agent session was started from,
+     *                         'impersonatingUserId' => string|null, 'isMCP' => bool true if an MCP client used the session,
      *                         'isCurrent' => bool true if this is the session the current request is running under,
      *                         'expiration' => formatted date the session key expires in redis, or null if it carries no ttl]
      */
@@ -204,15 +206,14 @@ class SpiceSessionRedis implements SessionHandlerInterface
             $id = substr($key, strlen($this->_keyPrefix));
             $ttl = $redis->ttl($key);
             $data = $redis->get($key);
-            $user = SpiceSession::extractSessionUser($data !== false ? $data : '');
+            $info = SpiceSession::extractSessionInfo($data !== false ? $data : '');
 
             $sessions[] = [
                 // hashed rather than the raw session id, since the session id is also the bearer token
                 'id' => md5($id),
                 // approximated from the remaining ttl, since redis does not track a key's last write/access time by default
                 'lastActivity' => $ttl > 0 ? date_create()->setTimestamp(time() - ($this->_ttl - $ttl))->format(TimeDate::DB_DATETIME_FORMAT) : null,
-                'userId' => $user['userId'],
-                'userName' => $user['userName'],
+                ...$info,
                 'size' => $data !== false ? strlen($data) : 0,
                 'isCurrent' => $currentId !== '' && $id === $currentId,
                 // redis tracks a ttl per key natively, so the expiration is exact rather than approximated
