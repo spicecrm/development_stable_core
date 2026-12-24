@@ -135,6 +135,14 @@ export class GlobalNavigationTabbedMenuModules {
     );
 
     /**
+     * whether the selected module offers a submenu, the list takes the whole dropdown otherwise
+     */
+    public hasSubmenu: Signal<boolean> = computed(() => {
+        const activeModule = this.activeModule();
+        return this.menuRows().find(menuRow => menuRow.module == activeModule)?.hasTrigger ?? this.showModuleTrigger(activeModule);
+    });
+
+    /**
      * the id of the currently active tab
      */
     private activeTabId: Signal<string> = toSignal(this.navigation.activeTab$, {initialValue: this.navigation.activeTab});

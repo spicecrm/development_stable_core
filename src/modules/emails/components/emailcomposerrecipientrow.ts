@@ -3,6 +3,7 @@
  */
 import {Component, ComponentRef, computed, DestroyRef, ElementRef, inject, Injector, input, OnInit, output, Signal, signal, viewChild, WritableSignal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {CdkDragDrop} from '@angular/cdk/drag-drop';
 import {Subject} from 'rxjs';
 import {debounceTime, distinctUntilChanged, filter, switchMap, take, tap} from 'rxjs/operators';
 import {model} from '../../../services/model.service';
@@ -56,6 +57,11 @@ export class EmailComposerRecipientRow extends EmailComposerDropdown implements 
      * emits the row the user wants to show
      */
     public showRow$ = output<'cc' | 'bcc' | 'replyto'>();
+
+    /**
+     * emits true when a recipient of the row starts to be dragged and false when the drag ends
+     */
+    public dragging$ = output<boolean>();
 
     /**
      * the text typed into the input
@@ -218,6 +224,19 @@ export class EmailComposerRecipientRow extends EmailComposerDropdown implements 
      */
     public remove(recipientId: string): void {
         this.writeRecipients(this.allRecipients().filter(recipient => recipient.id != recipientId));
+    }
+
+    /**
+     * moves the dropped recipient to this row, at the position it was dropped
+     * @param event
+     */
+    public onDrop(event: CdkDragDrop<unknown, unknown, EmailRecipientI>): void {
+        if (event.previousContainer === event.container && event.previousIndex === event.currentIndex) return;
+
+        const otherRecipients = this.allRecipients().filter(recipient => recipient.id != event.item.data.id);
+        const rowRecipients = otherRecipients.filter(recipient => recipient.address_type == this.addressType());
+        rowRecipients.splice(event.currentIndex, 0, {...event.item.data, address_type: this.addressType()});
+        this.writeRecipients([...otherRecipients.filter(recipient => recipient.address_type != this.addressType()), ...rowRecipients]);
     }
 
     /**

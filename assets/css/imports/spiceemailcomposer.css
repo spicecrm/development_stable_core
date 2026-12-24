@@ -28,6 +28,17 @@
     min-width: 10rem;
 }
 
+/*
+ * the recipients are dragged between the rows, the row a recipient would be dropped on is highlighted
+ */
+.spice-email-composer__row .cdk-drag {
+    cursor: grab;
+}
+
+.spice-email-composer__row.cdk-drop-list-dragging {
+    background-color: var(--color-grey-3);
+}
+
 .spice-email-composer__body,
 .spice-email-composer__section {
     border-bottom: 1px solid var(--color-grey-5);

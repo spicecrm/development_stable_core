@@ -1,4 +1,4 @@
-<div class="spice-email-composer-header">
+<div cdkDropListGroup class="spice-email-composer-header">
   @if (!isRecipientsOnly()) {
   <div class="spice-email-composer__row slds-grid slds-grid_vertical-align-center">
     <span class="spice-email-composer__label slds-form-element__label"><system-label label="LBL_FROM"/></span>
@@ -11,15 +11,16 @@
   </div>
   }
   @if (!isSchedule) {
-  <email-composer-recipient-row [addressType]="'to'" [recipients]="toRecipients()" [canCopyFromParent]="hasParent()" [showCcLink]="!isCcVisible()" [showBccLink]="!isBccVisible()" [showReplyToLink]="canReplyTo() && !isReplyToVisible()" (showRow$)="showRow($event)"/>
+  <email-composer-recipient-row (dragging$)="setDragging($event)" [addressType]="'to'" [recipients]="toRecipients()" [canCopyFromParent]="hasParent()" [showCcLink]="!isCcVisible()" [showBccLink]="!isBccVisible()" [showReplyToLink]="canReplyTo() && !isReplyToVisible()" (showRow$)="showRow($event)"/>
   @if (isCcVisible()) {
-  <email-composer-recipient-row [addressType]="'cc'" [recipients]="ccRecipients()" [canCopyFromParent]="hasParent()"/>
+  <email-composer-recipient-row (dragging$)="setDragging($event)" [addressType]="'cc'" [recipients]="ccRecipients()" [canCopyFromParent]="hasParent()"/>
   }
   @if (isBccVisible()) {
-  <email-composer-recipient-row [addressType]="'bcc'" [recipients]="bccRecipients()" [canCopyFromParent]="hasParent()"/>
+  <email-composer-recipient-row (dragging$)="setDragging($event)" [addressType]="'bcc'" [recipients]="bccRecipients()" [canCopyFromParent]="hasParent()"/>
   }
   @if (isReplyToVisible()) {
-  <div class="spice-email-composer__row slds-grid slds-grid_vertical-align-center">
+  <div cdkDropList cdkDropListOrientation="mixed" [cdkDropListEnterPredicate]="canDropOnReplyTo" (cdkDropListDropped)="onReplyToDrop($event)"
+       class="spice-email-composer__row slds-grid slds-grid_vertical-align-center">
     <span class="spice-email-composer__label slds-form-element__label"><system-label label="LBL_REPLY_TO"/></span>
     <field-container class="slds-grow" field="reply_to_addr" [fieldconfig]="inlineFieldConfig"/>
   </div>

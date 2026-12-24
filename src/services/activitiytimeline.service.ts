@@ -1,7 +1,8 @@
 /**
  * @module services
  */
-import {Injectable, EventEmitter,} from '@angular/core';
+import {EventEmitter, inject, Injectable} from '@angular/core';
+import {Md5} from "ts-md5";
 
 /**
  * @ignore
@@ -16,7 +17,10 @@ import {metadata} from './metadata.service';
 import {modelutilities} from './modelutilities.service';
 import {backend} from './backend.service';
 import {broadcast} from './broadcast.service';
+import {socket} from './socket.service';
+import {ActivityTimelineItemI, ActivityTimelineResponseI} from './interfaces.service';
 import {BehaviorSubject, Observable, Subject, of} from "rxjs";
+import {debounceTime, filter} from "rxjs/operators";
 
 /**
  * defines the type for the modules
@@ -126,6 +130,16 @@ export class activitiytimeline {
      */
     public openness$: BehaviorSubject<boolean>;
 
+    /**
+     * the socket room of the activities of the parent, set while the service listens to it
+     */
+    private activitiesRoom: string;
+
+    /**
+     * the socket service
+     */
+    private socket = inject(socket);
+
     constructor(public metadata: metadata, public backend: backend, public modelutilities: modelutilities, public configurationService: configurationService, public session: session, public broadcast: broadcast) {
         this.serviceSubscriptions.push(this.broadcast.message$.subscribe(message => this.handleMessage(message)));
 
@@ -182,7 +196,64 @@ export class activitiytimeline {
             subscription.unsubscribe();
         }
 
+        this.socket.leaveRoom('module', this.activitiesRoom);
+
         this.backend.cancelPendingRequests([this.httpRequestsRefID]);
+    }
+
+    /**
+     * joins the activities room of the parent and silently loads the added activities when a notification arrives, the parent has to be set before
+     */
+    public listenToAddedActivities(): void {
+        const moduleEvents$ = this.socket.initializeNamespace('module');
+        // without the socket configuration no namespace is created
+        if (!this.socket.sockets['module']) return;
+
+        this.activitiesRoom = Md5.hashStr(`Activities:${this.parent.id}`).toString();
+        this.socket.joinRoom('module', this.activitiesRoom);
+
+        this.serviceSubscriptions.push(
+            moduleEvents$.pipe(
+                filter(event => event.type == 'activityadded' && event.data?.room == this.activitiesRoom),
+                // bundles activities added at once and leaves the index the second it needs to show them
+                debounceTime(1000)
+            ).subscribe(() => this.modules.forEach(module => this.loadAddedActivities(module)))
+        );
+    }
+
+    /**
+     * loads the entries shown so far again without a loading state, unchanged entries stay as they are so an opened one is not closed
+     * @param module
+     */
+    private loadAddedActivities(module: activityTimeLineModules): void {
+        const body = {
+            count: true,
+            limit: Math.max(this.defaultLimit, this.activities[module].list.length),
+            objects: JSON.stringify(this.filters.objectfilters),
+            own: this.filters.own,
+            searchterm: this.filters.searchterm
+        };
+
+        this.backend.postRequest(`module/${module}/fts/${this.parent.module}/${this.parent.id}`, {}, body, this.httpRequestsRefID).subscribe((response: ActivityTimelineResponseI) => {
+            if (!response) return;
+
+            const timeline = this.activities[module];
+            timeline.list = response.items.map(item => this.keepUnchangedItem(timeline.list, item));
+            timeline.totalcount = parseInt(`${response.totalcount}`, 10);
+            timeline.aggregates = response.aggregates ?? [];
+        });
+    }
+
+    /**
+     * returns the entry already in the list if the loaded one is the same version of it, the loaded one otherwise
+     * @param list
+     * @param item
+     */
+    private keepUnchangedItem(list: ActivityTimelineItemI[], item: ActivityTimelineItemI): ActivityTimelineItemI {
+        item.data = this.modelutilities.backendModel2spice(item.module, item.data);
+
+        const current = list.find(i => i.module == item.module && i.id == item.id);
+        return current && moment(current.data.date_modified).isSame(item.data.date_modified) ? current : item;
     }
 
     /**

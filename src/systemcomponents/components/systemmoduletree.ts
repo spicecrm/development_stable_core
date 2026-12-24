@@ -40,6 +40,11 @@ export class SystemModuleTree implements AfterViewInit {
     public selectableModule = input<string>();
 
     /**
+     * when set, only nodes of modules with this field can be selected and are highlighted, all other nodes can only be expanded
+     */
+    public selectableField = input<string>();
+
+    /**
      * when true, the first level below the start module is loaded and expanded right away
      */
     public expandRoot = input<boolean>(false);

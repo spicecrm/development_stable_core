@@ -1,11 +1,12 @@
-<div class="spice-email-composer__row slds-grid slds-grid_vertical-align-center">
+<div cdkDropList cdkDropListOrientation="mixed" cdkDropListElementContainer=".slds-listbox_horizontal" (cdkDropListDropped)="onDrop($event)"
+     class="spice-email-composer__row slds-grid slds-grid_vertical-align-center">
   <span class="spice-email-composer__label slds-form-element__label"><system-label [label]="label()"/></span>
   <div class="slds-combobox_container slds-grow">
     <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click" [class.slds-is-open]="isOpen()" role="combobox">
       <div class="slds-combobox__form-element" role="none">
         <ul class="slds-listbox slds-listbox_horizontal slds-listbox_inline" role="listbox">
           @for (recipient of recipients(); track recipient.id) {
-          <li class="slds-listbox-item" role="presentation">
+          <li cdkDrag [cdkDragData]="recipient" (cdkDragStarted)="dragging$.emit(true)" (cdkDragEnded)="dragging$.emit(false)" class="slds-listbox-item slds-drag--preview" role="presentation">
             <span class="slds-pill" role="option" [title]="recipient.email_address">
               @if (recipient.parent_type) {
               <span class="slds-pill__icon_container">

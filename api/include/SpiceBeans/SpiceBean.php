@@ -1778,7 +1778,7 @@ class SpiceBean
             $ret_array['order_by'] = " ORDER BY " . $order_by;
         }
 
-        if (SpiceACL::getInstance() && method_exists(SpiceACL::getInstance(), 'addACLAccessToListArray')) {
+        if (!BeanFactory::isIgnoringACL() && SpiceACL::getInstance() && method_exists(SpiceACL::getInstance(), 'addACLAccessToListArray')) {
             SpiceACL::getInstance()->addACLAccessToListArray($ret_array, $this);
         }
 

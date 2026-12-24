@@ -6,6 +6,7 @@ namespace SpiceCRM\modules\Calendar\api\handlers;
 use Exception;
 use SpiceCRM\includes\SpiceDictionary\database\DBManagerFactory;
 use SpiceCRM\includes\SpiceFTSManager\SpiceFTSActivityHandler;
+use SpiceCRM\includes\SpiceFTSManager\SpiceFTSHandler;
 use SpiceCRM\includes\SpiceFTSManager\SpiceFTSUtils;
 use SpiceCRM\modules\SpiceACL\SpiceACL;
 
@@ -32,6 +33,22 @@ class CalendarRestHandler
             }
         }
         return $result;
+    }
+
+    /**
+     * true when the current user may list at least one of the activity modules configured for the calendar, whether its index is initialized or not
+     * @return bool
+     */
+    public function hasListableActivities(): bool
+    {
+        foreach (SpiceFTSHandler::getInstance()->modules as $ftsModule) {
+            $settings = json_decode(html_entity_decode($ftsModule['settings'] ?? ''), true);
+            if (!empty($settings['calendarsearch']) && SpiceACL::getInstance()->checkACLAccess($ftsModule['module'], 'list')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

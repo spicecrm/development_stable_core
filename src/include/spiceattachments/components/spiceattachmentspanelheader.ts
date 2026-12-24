@@ -59,8 +59,8 @@ export class SpiceAttachmentsPanelHeader implements OnInit, OnDestroy {
      * @param message
      */
     public handleMessage(message: any) {
-        // only handle if the module is the list module
-        if (message.messagedata.module !== this.model.module && message.messagedata.id !== this.model.id){
+        // only handle the attachments of this record
+        if (message.messagedata.module !== this.model.module || message.messagedata.id !== this.model.id){
             return;
         }
 

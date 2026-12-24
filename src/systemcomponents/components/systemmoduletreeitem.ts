@@ -114,18 +114,29 @@ export class SystemModuleTreeItem implements OnInit {
     }
 
     /**
-     * true if the node can be selected: every node, or only the nodes of the selectable module when the tree restricts it
+     * true if the node can be selected: every node, or only the nodes of the selectable module or of modules with the selectable field when the tree restricts it
      */
     get isSelectable(): boolean {
+        if (!this.isRestricted) return true;
+        if (this.nodedata.nodeId == 'root') return false;
+
         const selectableModule = this.moduleTree.selectableModule();
-        return !selectableModule || (this.nodedata.nodeId != 'root' && this.module == selectableModule);
+        const selectableField = this.moduleTree.selectableField();
+        return (!selectableModule || this.module == selectableModule) && (!selectableField || !!this.metadata.getModuleFields(this.module)[selectableField]);
     }
 
     /**
      * true if the tree restricts the selection and this node is one that can be selected
      */
     get isHighlighted(): boolean {
-        return !!this.moduleTree.selectableModule() && this.isSelectable;
+        return this.isRestricted && this.isSelectable;
+    }
+
+    /**
+     * true if the tree allows only certain nodes to be selected
+     */
+    private get isRestricted(): boolean {
+        return !!this.moduleTree.selectableModule() || !!this.moduleTree.selectableField();
     }
 
     get isSelected() {

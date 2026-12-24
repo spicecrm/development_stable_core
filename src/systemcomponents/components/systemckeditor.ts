@@ -9,6 +9,7 @@ import {
     Autoformat,
     Autosave,
     BalloonToolbar,
+    Base64UploadAdapter,
     BlockQuote,
     BlockToolbar,
     Bold,
@@ -51,7 +52,6 @@ import {
     PastePlainText,
     PluginConstructor,
     RemoveFormat,
-    SimpleUploadAdapter,
     SourceEditing,
     SpecialCharacters,
     SpecialCharactersEssentials,
@@ -82,10 +82,10 @@ export class SystemCKEditor extends ClassicEditor {
      * the plugins every editor instance loads, an editor drops the ones it does not need with removePlugins
      */
     public static override builtinPlugins: PluginConstructor[] = [
-        Alignment, AutoImage, AutoLink, Autoformat, Autosave, BalloonToolbar, BlockQuote, BlockToolbar, Bold, Code, CodeBlock, Essentials,
+        Alignment, AutoImage, AutoLink, Autoformat, Autosave, BalloonToolbar, Base64UploadAdapter, BlockQuote, BlockToolbar, Bold, Code, CodeBlock, Essentials,
         FindAndReplace, FontBackgroundColor, FontColor, FontFamily, GeneralHtmlSupport, Heading, Highlight, HorizontalLine, HtmlComment, HtmlEmbed,
         Image, ImageCaption, ImageInsert, ImageResize, ImageStyle, ImageToolbar, ImageUpload, Indent, Italic, Link, LinkImage, List, ListProperties,
-        Markdown, MediaEmbed, Mention, PageBreak, Paragraph, PasteFromOffice, PastePlainText, RemoveFormat, SimpleUploadAdapter, SourceEditing,
+        Markdown, MediaEmbed, Mention, PageBreak, Paragraph, PasteFromOffice, PastePlainText, RemoveFormat, SourceEditing,
         SpecialCharacters, SpecialCharactersEssentials, StandardEditingMode, Strikethrough, Style, Subscript, Superscript, Table, TableCaption,
         TableCellProperties, TableColumnResize, TableProperties, TableToolbar, TextTransformation, Title, Underline, WordCount
     ];

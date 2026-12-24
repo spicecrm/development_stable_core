@@ -1083,6 +1083,7 @@ class Compiler
             } else {
                 # the password hash of a user never goes into a document
                 if ($obj instanceof User && $part === 'user_hash') return '';
+                if ($part === 'full_name' && !$keepFetchedRowValue && $obj instanceof SpiceBean) return $this->getFormattedName($obj);
                 $field = $obj->field_defs[$part];
                 switch ($field['type']) {
                     case 'link':
@@ -1395,6 +1396,39 @@ class Compiler
     }
 
     /**
+     * the full name of a person in the name format of the default system preferences, the name of a user is the one of the linked contact or employee
+     * @param SpiceBean $bean
+     * @return string the plain full name of the bean when it has none of the parts the format asks for
+     */
+    private function getFormattedName(SpiceBean $bean): string
+    {
+        $person = $bean;
+        if ($bean instanceof User && !empty($bean->parent_type) && !empty($bean->parent_id)) {
+            try {
+                $person = BeanFactory::getBean($bean->parent_type, $bean->parent_id, ['ignoreACL' => true]) ?: $bean;
+            } catch (Throwable $e) {
+                # a user whose person is gone keeps the name of the user
+                $person = $bean;
+            }
+        }
+
+        $nameParts = [
+            's' => $this->getEnumLabel($person->field_defs['salutation'] ?? [], $person->salutation ?? ''),
+            'd' => $person->degree1 ?? '',
+            'f' => $person->first_name ?? '',
+            'l' => $person->last_name ?? '',
+            'a' => $person->degree2 ?? '',
+        ];
+        $format = SpiceConfig::getInstance()->config['default_preferences']['locale_name_format'] ?? '';
+        $name = preg_replace_callback('/[sdfla]/', fn(array $match): string => trim((string) $nameParts[$match[0]]), $format ?: 's f l');
+
+        # empty parts leave spaces and commas behind
+        $name = trim(preg_replace(['/\s+/u', '/ ,/'], [' ', ','], $name), ' ,');
+
+        return $name !== '' ? $name : (string) $bean->full_name;
+    }
+
+    /**
      * the label an enum value reads as. the type of the validation the domain of the field carries decides
      * where that label comes from: an option list is held in the option lists of the language, a foreign
      * validation names another dictionary and the value is a row of the table that dictionary sits on.
@@ -1525,6 +1559,10 @@ class Compiler
             } elseif ( $obj instanceof SpiceBean ) {
                 # the password hash of a user never goes into a document
                 if ($obj instanceof User && $part === 'user_hash') return '';
+                if ($part === 'full_name' && !$raw) {
+                    $bean = $obj;
+                    return SpiceUtils::cleanHtmlBody(html_entity_decode($this->getFormattedName($obj), ENT_QUOTES));
+                }
                 $field = $obj->field_defs[$part];
                 switch ($field['type']) {
                     case 'link':

@@ -4,6 +4,7 @@
 import {CommonModule} from "@angular/common";
 import {NgModule} from "@angular/core";
 import {FormsModule} from "@angular/forms";
+import {DragDropModule} from "@angular/cdk/drag-drop";
 
 import {DirectivesModule} from "../../directives/directives";
 
@@ -72,6 +73,7 @@ import {fieldEmailTemplateContentMethod} from "./fields/fieldemailtemplateconten
         ObjectComponents,
         SystemComponents,
         DirectivesModule,
+        DragDropModule,
     ],
     declarations: [
         EmailToObjectButton,

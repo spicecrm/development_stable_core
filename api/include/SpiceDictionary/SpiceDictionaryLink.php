@@ -42,12 +42,27 @@ class SpiceDictionaryLink
     public $ignoreACL = false;
 
     /**
+     * whether the loaded records were read without the acl
+     * @var bool
+     */
+    private bool $isLoadedIgnoringACL = false;
+
+    /**
      * true if the acl of the linked module is not applied, because it is switched off for this link or a bean is just being loaded with ignoreACL
      * @return bool
      */
     public function isACLIgnored(): bool
     {
         return $this->ignoreACL === true || BeanFactory::isIgnoringACL();
+    }
+
+    /**
+     * true if the link is loaded and its records were read with the same acl handling that applies now, so records read without the acl are never returned to a caller that has to respect it
+     * @return bool
+     */
+    private function isLoadedForCurrentACL(): bool
+    {
+        return $this->loaded && $this->isLoadedIgnoringACL === $this->isACLIgnored();
     }
 
     /**
@@ -104,6 +119,7 @@ class SpiceDictionaryLink
         $this->rows = $data['rows'];
         $this->beans = null;
         $this->loaded = true;
+        $this->isLoadedIgnoringACL = $this->isACLIgnored();
     }
 
     /**
@@ -134,7 +150,7 @@ class SpiceDictionaryLink
      */
     public function get($role = false)
     {
-        if (!$this->loaded) {
+        if (!$this->isLoadedForCurrentACL()) {
             // added sort option for link
             $params = [];
             if ($this->def['sort']) {
@@ -416,7 +432,7 @@ class SpiceDictionaryLink
             $params['sort'] = $this->def['sort'];
         }
 
-        if (!$this->loaded && empty($params)) {
+        if (!$this->isLoadedForCurrentACL() && empty($params)) {
             $this->load($params);
         }
 
@@ -536,7 +552,7 @@ class SpiceDictionaryLink
         if (!is_array($params))
             $params = array();
 
-        if (!$this->loaded && empty($params)) {
+        if (!$this->isLoadedForCurrentACL() && empty($params)) {
             $this->load();
         }
         return $this->relationship->getCount($this, $params);
@@ -652,11 +668,11 @@ class SpiceDictionaryLink
             case "_relationship":
                 return $this->relationship;
             case "beans":
-                if (!is_array($this->beans))
+                if (!is_array($this->beans) || ($this->loaded && !$this->isLoadedForCurrentACL()))
                     $this->getBeans();
                 return $this->beans;
             case "rows":
-                if (!is_array($this->rows))
+                if (!is_array($this->rows) || ($this->loaded && !$this->isLoadedForCurrentACL()))
                     $this->load();
                 return $this->rows;
         }
@@ -694,6 +710,7 @@ class SpiceDictionaryLink
      */
     public function setLoaded(){
         $this->loaded = true;
+        $this->isLoadedIgnoringACL = $this->isACLIgnored();
     }
 
     /**

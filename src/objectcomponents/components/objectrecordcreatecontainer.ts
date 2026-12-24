@@ -95,6 +95,11 @@ export class ObjectRecordCreateContainer implements OnInit {
             this.componentconfig = this.metadata.getComponentConfig(this.constructor.name, this.model.module);
         }
 
+        // a button can open the tab with a form of its own, copied since the config is shared with the other tabs
+        if (this.navigationtab.tabdata?.componentset) {
+            this.componentconfig = {...this.componentconfig, componentset: this.navigationtab.tabdata.componentset};
+        }
+
        this.metadata.getActionSetItems(this.componentconfig.actionset);
 
         this.setHeader();

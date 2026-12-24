@@ -28,12 +28,28 @@ class BeanFactory
     private static bool $isIgnoringACL = false;
 
     /**
-     * true while a bean is being loaded with the ignoreACL param, including everything loaded on the way unless that sets ignoreACL to false itself
+     * true within runWithoutACL() and while a bean is being loaded with the ignoreACL param, including everything loaded on the way unless that sets ignoreACL to false itself
      * @return bool
      */
     public static function isIgnoringACL(): bool
     {
         return self::$isIgnoringACL;
+    }
+
+    /**
+     * runs the callback without the acl on lists and links, for steps the system takes on its own no matter which user triggered them
+     * @param callable $callback
+     * @return mixed the return value of the callback
+     */
+    public static function runWithoutACL(callable $callback): mixed
+    {
+        $wasIgnoringACL = self::$isIgnoringACL;
+        self::$isIgnoringACL = true;
+        try {
+            return $callback();
+        } finally {
+            self::$isIgnoringACL = $wasIgnoringACL;
+        }
     }
 
     /**

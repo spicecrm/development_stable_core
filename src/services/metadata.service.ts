@@ -10,7 +10,7 @@ import {
     ViewContainerRef
 } from "@angular/core";
 import {HttpClient} from "@angular/common/http";
-import {DefaultUrlSerializer, PRIMARY_OUTLET, Router} from "@angular/router";
+import {ActivatedRouteSnapshot, DefaultUrlSerializer, PRIMARY_OUTLET, Router} from "@angular/router";
 import {LocationStrategy} from "@angular/common";
 import {session} from "./session.service";
 import {broadcast} from "./broadcast.service";
@@ -2088,12 +2088,29 @@ export class aclCheck  {
         }
 
         // if ( route.params.module === 'Users' && this.session.authData.portalOnly ) return false; // prevents "portal only users" from listing the user list
-        if (route.params.module && route.params.module != "Home" && !this.metadata.checkModuleAcl(route.params.module, route.data.aclaction)) {
-            this.router.navigate(["/modules/Home"]);
+        const {module, aclAction} = this.getRequiredAccess(route);
+        if (module && module != "Home" && !this.metadata.checkModuleAcl(module, aclAction)) {
+            this.router.navigate(["/module/Home"]);
             return false;
         } else {
             return true;
         }
+    }
+
+    /**
+     * the module a route leads to and the acl action it requires there, a list view always requires list; without an action any right on the module is enough
+     * @param route
+     */
+    private getRequiredAccess(route: ActivatedRouteSnapshot): {module?: string, aclAction?: string} {
+        const path = route.routeConfig.path.replace('tab/:tabid/', '');
+        const routeDefinition = this.metadata.routes.find(r => r.path == path);
+        const isListView = routeDefinition?.component == 'ObjectListViewContainer';
+
+        return {
+            // a fixed list route like module/Users has no module parameter, the module is the end of its path
+            module: route.params.module ?? (isListView ? path.split('/').pop() : undefined),
+            aclAction: routeDefinition?.aclaction || (isListView ? 'list' : undefined)
+        };
     }
 }
 

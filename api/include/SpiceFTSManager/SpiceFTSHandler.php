@@ -618,6 +618,8 @@ class SpiceFTSHandler
 
             $indexArray = $beanHandler->normalizeBean();
 
+            SpiceFTSActivityNotifier::queue($bean, $indexArray[SpiceFTSActivityBuilder::INDEX_OBJECT]['parents'] ?? []);
+
             // check if we are in a transaction then collect the entries
             if ($this->inTransaction) {
                 // check if we shoudl set the transaction to syncronous processing
@@ -661,6 +663,8 @@ class SpiceFTSHandler
                     // update the date
                     $bean->db->query("UPDATE {$bean->_tablename} SET date_indexed = '" . TimeDate::getInstance()->nowDb() . "' WHERE id = '{$bean->id}'");
                 }
+
+                SpiceFTSActivityNotifier::send();
             }
         }
 
@@ -1984,6 +1988,9 @@ class SpiceFTSHandler
             }
         }
 
+        # only now a stream that loads itself finds the new activity in the index
+        SpiceFTSActivityNotifier::send();
+
         // reset the transaction array and flag
         $this->transactionEntries['elastic'] = [];
         $this->transactionEntries['database'] = [];
@@ -1995,6 +2002,7 @@ class SpiceFTSHandler
      * by simply removing all transactional entries so nothing will be processed when a commit is called
      */
     public function rollbackTransaction(){
+        SpiceFTSActivityNotifier::reset();
         $this->transactionEntries['elastic'] = [];
         $this->transactionEntries['database'] = [];
         $this->inTransaction = false;

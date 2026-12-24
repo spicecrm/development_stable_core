@@ -145,11 +145,8 @@ export class DashboardGenericDashlet implements OnInit, OnDestroy {
                         }
                         break;
                     case 'model.save':
-                        const savedItemIndex = this.records.findIndex(item => item.id == message.messagedata.id);
-                        if (savedItemIndex >= 0) {
-                            this.records = [];
-                            this.loadRecords();
-                        }
+                        // any saved record can enter, change or leave the list, a new one or one with another status
+                        this.loadRecords();
                         break;
                 }
             })
@@ -216,7 +213,7 @@ export class DashboardGenericDashlet implements OnInit, OnDestroy {
      */
     public loadMore() {
 
-        const canLoadMore = this.recordTotal > this.records.length;
+        const canLoadMore = !this.dashletconfig?.disableLoadMore && this.recordTotal > this.records.length;
 
         if (!canLoadMore || this.loading) return;
 

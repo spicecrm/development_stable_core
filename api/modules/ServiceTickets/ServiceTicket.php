@@ -71,6 +71,21 @@ class ServiceTicket extends SpiceBean
     }
 
     /**
+     * keep a new ticket unassigned when it is sent with an empty assigned user, the save of a record otherwise assigns it to the current user
+     *
+     * @param array<string, mixed> $beanDataArray
+     * @return void
+     */
+    public function mapFromRestArray($beanDataArray)
+    {
+        parent::mapFromRestArray($beanDataArray);
+
+        if ($this->isNew() && array_key_exists('assigned_user_id', $beanDataArray) && empty($beanDataArray['assigned_user_id'])) {
+            $this->assigned_user_id = '';
+        }
+    }
+
+    /**
      * overrides save generating a ticket number
      *
      * @param false $check_notify

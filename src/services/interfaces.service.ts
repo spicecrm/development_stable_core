@@ -636,3 +636,23 @@ export interface SpeechDictationI {
      */
     abort: () => void;
 }
+
+/**
+ * one activity in the activity stream of a record
+ */
+export interface ActivityTimelineItemI {
+    id: string;
+    module: string;
+    date_activity: string;
+    related_ids: string[];
+    data: Record<string, unknown>;
+}
+
+/**
+ * the activities of a record as returned by the backend
+ */
+export interface ActivityTimelineResponseI {
+    items: ActivityTimelineItemI[];
+    totalcount: number | string;
+    aggregates?: Record<string, unknown[]>;
+}

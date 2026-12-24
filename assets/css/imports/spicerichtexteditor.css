@@ -42,3 +42,16 @@ system-toolbar-groups {
     top: 100%;
     left: 0.5rem;
 }
+
+/*
+ * an editor with the inner height 100% takes the space its flex column leaves, but stays usable when there is little
+ */
+.spice-richtext-editor-fill {
+    flex: 1 1 0;
+    min-height: 9rem;
+}
+
+.spice-richtext-editor-fill > system-richtext-editor {
+    display: block;
+    height: 100%;
+}

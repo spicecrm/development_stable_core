@@ -104,7 +104,7 @@ export class SpiceAttachmentsPanel implements AfterViewInit, OnDestroy {
     /**
      * @ignore
      *
-     * passed in component config; collapsedTileCount shows only that many tiles until the user expands them, embedded shows the panel without its own frame and margins, padded so it and its drop zone fill a surrounding container
+     * passed in component config; hideAddFromRecord removes the button to pick files of the parent record, collapsedTileCount shows only that many tiles until the user expands them, embedded shows the panel without its own frame and margins, padded so it and its drop zone fill a surrounding container
      */
     public componentconfig: {
         systemCateogryId?: string,
@@ -114,7 +114,8 @@ export class SpiceAttachmentsPanel implements AfterViewInit, OnDestroy {
         embedded?: boolean,
         hideWhenEmpty?: boolean,
         tiles?: boolean,
-        collapsedTileCount?: number
+        collapsedTileCount?: number,
+        hideAddFromRecord?: boolean
     } = {};
 
     /**
@@ -375,7 +376,7 @@ export class SpiceAttachmentsPanel implements AfterViewInit, OnDestroy {
      * a getter if we have a parent attachment service
      */
     get hasParentAttachments(){
-        return !!this.parentModel.data.parent_type && !!this.parentModel.data.parent_id;
+        return !this.componentconfig.hideAddFromRecord && !!this.parentModel.data.parent_type && !!this.parentModel.data.parent_id;
     }
 
     /**

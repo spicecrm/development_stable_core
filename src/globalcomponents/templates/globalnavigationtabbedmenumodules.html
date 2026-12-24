@@ -10,9 +10,9 @@
     <span class="slds-assistive-text"><system-label label="LBL_MAIN_MENU"></system-label></span>
   </button>
 </div>
-<div class="slds-dropdown slds-dropdown_left slds-dropdown_large" [class.slds-hide]="isSuppressed()">
+<div class="slds-dropdown slds-dropdown_left" [class.slds-dropdown_large]="hasSubmenu()" [class.slds-dropdown_x-small]="!hasSubmenu()" [class.slds-hide]="isSuppressed()">
   <div class="slds-grid">
-    <ul class="slds-dropdown__list slds-size_1-of-2 slds-border_right" role="menu">
+    <ul class="slds-dropdown__list" [class.slds-size_1-of-2]="hasSubmenu()" [class.slds-border_right]="hasSubmenu()" [class.slds-size_1-of-1]="!hasSubmenu()" role="menu">
       @if (!activeModuleVisible) {
       <li class="slds-dropdown__item slds-nav-vertical__item slds-has-divider_bottom" [ngClass]="{'slds-is-active': navModule == activeModule()}" (click)="navigateTo(navModule)">
         <a href="javascript:void(0);" role="menuitem" tabindex="-1">
@@ -43,8 +43,10 @@
       </li>
       }
     </ul>
+    @if (hasSubmenu()) {
     <div class="slds-size_1-of-2">
       <global-navigation-tabbed-module-menu [module]="activeModule()" (actionTriggered)="closeMenu()"></global-navigation-tabbed-module-menu>
     </div>
+    }
   </div>
 </div>

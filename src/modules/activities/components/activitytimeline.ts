@@ -55,6 +55,7 @@ export class ActivityTimeline implements OnInit, OnDestroy {
         this.activitiytimeline.parent = this.model;
         if (this.componentconfig.usefts) this.activitiytimeline.usefts = true;
         if (this.componentconfig.defaultentries) this.activitiytimeline.defaultLimit = this.componentconfig.defaultentries;
+        this.activitiytimeline.listenToAddedActivities();
     }
 
     /**

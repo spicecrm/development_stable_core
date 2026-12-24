@@ -3,6 +3,7 @@
  */
 import {AfterViewInit, ChangeDetectorRef, Component, computed, DestroyRef, inject, input, NgZone, OnInit, output, Signal, signal, viewChild, WritableSignal} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
+import {CdkDragDrop} from '@angular/cdk/drag-drop';
 import {Observable, of} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {model} from '../../../services/model.service';
@@ -90,19 +91,24 @@ export class EmailComposerHeader implements OnInit, AfterViewInit {
     public hasReplyTo: WritableSignal<boolean> = signal<boolean>(false);
 
     /**
-     * true when the cc row is shown: asked for or holding recipients
+     * true while a recipient is dragged, every row is shown then to drop it on
      */
-    public isCcVisible: Signal<boolean> = computed(() => this.isCcRequested() || this.ccRecipients().length > 0);
+    public isDragging: WritableSignal<boolean> = signal<boolean>(false);
 
     /**
-     * true when the bcc row is shown: asked for or holding recipients
+     * true when the cc row is shown: asked for, holding recipients or while a recipient is dragged
      */
-    public isBccVisible: Signal<boolean> = computed(() => this.isBccRequested() || this.bccRecipients().length > 0);
+    public isCcVisible: Signal<boolean> = computed(() => this.isDragging() || this.isCcRequested() || this.ccRecipients().length > 0);
 
     /**
-     * true when the reply to row is shown: asked for or holding an address
+     * true when the bcc row is shown: asked for, holding recipients or while a recipient is dragged
      */
-    public isReplyToVisible: Signal<boolean> = computed(() => this.canReplyTo() && (this.isReplyToRequested() || this.hasReplyTo()));
+    public isBccVisible: Signal<boolean> = computed(() => this.isDragging() || this.isBccRequested() || this.bccRecipients().length > 0);
+
+    /**
+     * true when the reply to row is shown: asked for, holding an address or while a recipient is dragged
+     */
+    public isReplyToVisible: Signal<boolean> = computed(() => this.canReplyTo() && (this.isDragging() || this.isReplyToRequested() || this.hasReplyTo()));
 
     /**
      * true when the reply to address can be set, false when the field config hides it
@@ -248,6 +254,30 @@ export class EmailComposerHeader implements OnInit, AfterViewInit {
                 this.isReplyToRequested.set(true);
                 break;
         }
+    }
+
+    /**
+     * shows every row while a recipient is dragged
+     * @param isDragging
+     */
+    public setDragging(isDragging: boolean): void {
+        this.isDragging.set(isDragging);
+        // the drop targets are measured right after the drag started, the rows have to be rendered by then
+        if (isDragging) this.changeDetectorRef.detectChanges();
+    }
+
+    /**
+     * true when a recipient can be dropped on the reply to row: it holds a single address, which is not overwritten
+     */
+    public canDropOnReplyTo = (): boolean => !this.hasReplyTo();
+
+    /**
+     * moves the dropped recipient to the reply to address
+     * @param event
+     */
+    public onReplyToDrop(event: CdkDragDrop<unknown, unknown, EmailRecipientI>): void {
+        this.model.setField('reply_to_addr', event.item.data.email_address);
+        this.model.setField('recipient_addresses', this.recipients().filter(recipient => recipient.id != event.item.data.id));
     }
 
     /**

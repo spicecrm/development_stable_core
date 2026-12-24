@@ -18,6 +18,7 @@ use SpiceCRM\includes\SpiceFTSManager\SpiceFTSHandler;
 use SpiceCRM\includes\SpiceFTSManager\SpiceFTSUtils;
 use SpiceCRM\includes\SysCategoryTrees\SysCategoryTree;
 use SpiceCRM\includes\SysModuleLists\SysModuleListManager;
+use SpiceCRM\modules\Calendar\api\handlers\CalendarRestHandler;
 use SpiceCRM\modules\SpiceACL\SpiceACL;
 
 class SpiceUIModulesController
@@ -73,6 +74,11 @@ class SpiceUIModulesController
 
         $retArray = [];
         foreach (SpiceModules::getInstance()->modules as $module) {
+
+            # the calendar has no acl of its own, without an activity to list it would only be an empty screen
+            if ($module['module'] == 'Calendar' && !(new CalendarRestHandler())->hasListableActivities()) {
+                continue;
+            }
 
             $aclArray = SpiceACL::getInstance()->getModuleAccess($module['module']);
 
