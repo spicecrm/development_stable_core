@@ -11,24 +11,24 @@
       <div class="slds-form-element__control">
         @switch (property.kind) {
         @case ('boolean') {
-        <system-checkbox #input [disabled]="disabled()" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />
+        <system-checkbox #input [disabled]="disabled() || property.isReadOnly" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />
         }
         @case ('number') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-truncate" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-input-number #input [asNumber]="true" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />
         }
         }
         @case ('integer') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-truncate" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-input-integer #input [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />
         }
         }
         @case ('enum') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-truncate" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-select #input [idOnly]="true" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event || null)">
@@ -39,7 +39,7 @@
         }
         }
         @case ('multiselect') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-checkbox-group class="slds-grid slds-wrap" [ngModel]="value()[property.name] ?? property.default ?? []" (ngModelChange)="setProperty(property.name, $event)">
@@ -52,10 +52,10 @@
         }
         }
         @case ('address') {
-        <system-input-address #input [disabled]="disabled()" [ngModel]="value()[property.name] ?? null" (ngModelChange)="setProperty(property.name, $event)"/>
+        <system-input-address #input [disabled]="disabled() || property.isReadOnly" [ngModel]="value()[property.name] ?? null" (ngModelChange)="setProperty(property.name, $event)"/>
         }
         @case ('foreignkey') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-truncate" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-select #input [idOnly]="true" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event || null)">
@@ -66,21 +66,21 @@
         }
         }
         @case ('date') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-truncate" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-input-date #input system-input-date-formatted [showCalendarButton]="false" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setDateProperty(property.name, $event)" />
         }
         }
         @case ('time') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-truncate" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-input-time #input [ngModel]="momentValues()[property.name]" (ngModelChange)="setTimeProperty(property.name, $event)" />
         }
         }
         @case ('datetime') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-truncate" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <div class="slds-grid">
@@ -90,33 +90,33 @@
         }
         }
         @case ('textarea') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-text-longform" style="white-space: pre-wrap; min-height: 4rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-input-textarea #input [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />
         }
         }
         @case ('html') {
-        <system-richtext-editor [readOnly]="disabled()" innerheight="150" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />
+        <system-richtext-editor [readOnly]="disabled() || property.isReadOnly" innerheight="150" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />
         }
         @case ('relate') {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-truncate" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-input-relate-record #input [modules]="property.modules" [defaultModule]="property.defaultModule" [ngModel]="value()[property.name] ?? null" (ngModelChange)="setProperty(property.name, $event)" />
         }
         }
         @case ('label') {
-        <system-input-label #input [disabled]="disabled()" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />
+        <system-input-label #input [disabled]="disabled() || property.isReadOnly" [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />
         }
         @case ('array') {
-        <system-json-array #input [schema]="property.definition" [disabled]="disabled()" [showRequiredErrors]="showRequiredErrors()" [ngModel]="value()[property.name] ?? property.default ?? []" (ngModelChange)="setProperty(property.name, $event)" class="slds-box_border" />
+        <system-json-array #input [schema]="property.definition" [disabled]="disabled() || property.isReadOnly" [showRequiredErrors]="showRequiredErrors()" [ngModel]="value()[property.name] ?? property.default ?? []" (ngModelChange)="setProperty(property.name, $event)" class="slds-box_border" />
         }
         @case ('object') {
-        <system-json-object #input [schema]="property.definition" [disabled]="disabled()" [showRequiredErrors]="showRequiredErrors()" [ngModel]="value()[property.name] ?? property.default ?? {}" (ngModelChange)="setProperty(property.name, $event)" class="slds-box_border slds-p-around_xx-small" />
+        <system-json-object #input [schema]="property.definition" [disabled]="disabled() || property.isReadOnly" [showRequiredErrors]="showRequiredErrors()" [ngModel]="value()[property.name] ?? property.default ?? {}" (ngModelChange)="setProperty(property.name, $event)" class="slds-box_border slds-p-around_xx-small" />
         }
         @default {
-        @if (disabled()) {
+        @if (disabled() || property.isReadOnly) {
         <div class="slds-box slds-box_x-small slds-truncate" style="min-height: 2rem">{{displayValues()[property.name]}}</div>
         } @else {
         <system-input-text #input [ngModel]="value()[property.name] ?? property.default" (ngModelChange)="setProperty(property.name, $event)" />

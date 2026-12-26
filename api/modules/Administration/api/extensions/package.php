@@ -26,6 +26,51 @@ $routes = [
     ],
     [
         'method'      => 'get',
+        'route'       => '/configuration/packages/templates[/{repository}]',
+        'class'       => PackageController::class,
+        'function'    => 'getTemplates',
+        'description' => 'lists the output, email and text message templates and the stylesheets of a repository, compared with this system by the md5 hash of their content. Templates for a module this system does not have are left out. Returns an array of {"type": "outputtemplates"|"emailtemplates"|"textmessagetemplates"|"stylesheets", "id", "name", "module", "templateType", "language", "status": "new"|"identical"|"changed"|"unavailable", "localName"}. Fails with the error code templatesNotProvided when the repository does not offer templates.',
+        'scope'       => 'read',
+        'dictionaries' => ['outputtemplates', 'email_templates', 'textmessage_templates', 'sysuihtmlstylesheets', 'sysuihtmlformats'],
+        'options'     => ['adminOnly' => true, 'aclAction' => 'operationsadvanced', 'validate' => true],
+        'parameters'  => [
+            'repository' => [
+                'in' => 'path',
+                'description' => 'the id of the repository, the default repository when left out',
+                'type' => ValidationMiddleware::TYPE_GUID,
+                'required' => false,
+                'example' => 'b5feb33a-8ae4-11eb-b159-00fffe0c4f07'
+            ]
+        ]
+    ],
+    [
+        'method'      => 'post',
+        'route'       => '/configuration/packages/templates[/{repository}]',
+        'class'       => PackageController::class,
+        'function'    => 'loadTemplates',
+        'description' => 'loads the selected templates and stylesheets from a repository, an entry existing with the same id is overwritten. Stylesheets used by the templates are loaded along when they are missing on this system. Returns {"templates", "stylesheets"} with the number of loaded entries.',
+        'scope'       => 'edit',
+        'dictionaries' => ['outputtemplates', 'email_templates', 'textmessage_templates', 'sysuihtmlstylesheets', 'sysuihtmlformats'],
+        'options'     => ['adminOnly' => true, 'aclAction' => 'operationsadvanced', 'validate' => true],
+        'parameters'  => [
+            'repository' => [
+                'in' => 'path',
+                'description' => 'the id of the repository, the default repository when left out',
+                'type' => ValidationMiddleware::TYPE_GUID,
+                'required' => false,
+                'example' => 'b5feb33a-8ae4-11eb-b159-00fffe0c4f07'
+            ],
+            'templates' => [
+                'in' => 'body',
+                'description' => 'the entries to load, an array of {"type", "id"} with the values of the list',
+                'type' => ValidationMiddleware::TYPE_COMPLEX,
+                'required' => true,
+                'example' => [['type' => 'emailtemplates', 'id' => '21408485-7376-4acf-80fc-7018865e4dfe']]
+            ]
+        ]
+    ],
+    [
+        'method'      => 'get',
         'route'       => '/configuration/packages/{repository}',
         'class'       => PackageController::class,
         'function'    => 'getPackages',

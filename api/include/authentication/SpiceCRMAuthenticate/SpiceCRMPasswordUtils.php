@@ -5,6 +5,7 @@ namespace SpiceCRM\includes\authentication\SpiceCRMAuthenticate;
 /***** SPICE-SUGAR-HEADER-SPACEHOLDER *****/
 
 use DateTime;
+use SpiceCRM\extensions\modules\TextMessages\TextMessage;
 use SpiceCRM\extensions\modules\TextMessageTemplates\TextMessageTemplate;
 use SpiceCRM\includes\authentication\AuthenticationController;
 use SpiceCRM\includes\ErrorHandlers\BadRequestException;
@@ -20,6 +21,7 @@ use SpiceCRM\includes\SpiceTemplateCompiler\System;
 use SpiceCRM\includes\SugarObjects\SpiceConfig;
 use SpiceCRM\includes\TimeDate;
 use SpiceCRM\includes\utils\DBUtils;
+use SpiceCRM\includes\utils\SecurityUtils;
 use SpiceCRM\includes\utils\SpiceUtils;
 use SpiceCRM\modules\Emails\Email;
 use SpiceCRM\modules\EmailTemplates\EmailTemplate;
@@ -74,7 +76,7 @@ class SpiceCRMPasswordUtils
             $template = null;
             # gateway mailbox does not require email template. The template must be defined on the gateway server
             if ($configs->mailboxId != 'gateway') {
-                $template = $this->getChannelTemplateByType($userObj, 'sendPassword', $configs->channel);
+                $template = self::getSelectedTemplate($userObj, 'passwordsetting.send_password_template_id', 'sendPassword', $configs->channel);
             }
             $userObj->sendCredentialToUser($template, 'password', ['password' => $newPassword, 'source_frontend_url' => (new System())->frontend_url()]);
         }
@@ -104,64 +106,109 @@ class SpiceCRMPasswordUtils
     }
 
     /**
-     * @param string $token
+     * whether users can reset a forgotten password on the login screen, uiAllowForgotPass of config.php applies until the login management has saved the setting
      * @return bool
-     * @throws \Exception
      */
-    public function checkToken(string $token): bool
+    public static function isPasswordResetEnabled(): bool
     {
-        $db = DBManagerFactory::getInstance();
-        $token = $db->getOne(sprintf('SELECT id FROM users_password_tokens WHERE id = "%s" AND date_generated >= CURRENT_TIMESTAMP - INTERVAL ' . (@SpiceConfig::getInstance()->config['passwordsetting']['linkexpirationtime'] * 1) . ' MINUTE', $db->quote($token)));
-        return (bool)$token;
+        $config = SpiceConfig::getInstance()->config;
+
+        return (bool)($config['passwordsetting']['allow_password_reset'] ?? $config['uiAllowForgotPass'] ?? false);
     }
 
     /**
-     * get user by token
-     * @param $token
-     * @return false|User
+     * hashes a password token together with its user, only the hash is stored
+     * @param string $userId
+     * @param string $token
+     * @return string 32 characters, the length the id of users_password_tokens can hold
+     * @throws \Exception when the system has no valid encryption passphrase
+     */
+    private static function hashToken(string $userId, string $token): string
+    {
+        return substr(hash_hmac('sha256', "passwordtoken|$userId|$token", SecurityUtils::getPassphrase()), 0, 32);
+    }
+
+    /**
+     * finds a user by the email address, otherwise by the username
+     * @param string $emailOrUsername
+     * @return User|null
      * @throws \Exception
      */
-    private function getUserByToken($token)
+    private function findUser(string $emailOrUsername): ?User
     {
-        $timedate = TimeDate::getInstance();
+        /** @var User $userClass */
+        $userClass = BeanFactory::getBean('Users');
+        $user = $userClass->retrieve_by_email_address($emailOrUsername);
 
-        $userObj = false;
-        $db = DBManagerFactory::getInstance();
-
-        if (isset(SpiceConfig::getInstance()->config['passwordsetting']['linkexpirationtime'])) {
-            $expirationTime = SpiceConfig::getInstance()->config['passwordsetting']['linkexpirationtime']*1;
-        } else $expirationTime = 5;
-
-        # After that, $expirationTime might be 0. This means "off".
-        if ( $expirationTime ) {
-            $now = new DateTime();
-            $now->setTimestamp(time() - ($expirationTime * 60));
-            $sqlExpirationTime = "AND date_generated >= '" . $now->format( $timedate->get_db_date_time_format() )."'";
-        } else $sqlExpirationTime = '';
-
-        $userId = $db->fetchOne(sprintf("SELECT user_id FROM users_password_tokens WHERE id = '%s' " . $sqlExpirationTime, $db->quote($token)));
-        if ($userId) {
-            /** @var User $userObj */
-            $userObj = BeanFactory::getBean("Users", $userId['user_id']);
+        if (!$user) {
+            # findByUserName does not fill email1, so the user is retrieved again
+            $userId = $userClass->findByUserName($emailOrUsername)?->id;
+            $user = $userId ? BeanFactory::getBean('Users', $userId) : null;
         }
-        return $userObj;
+
+        return $user && !empty($user->id) ? $user : null;
+    }
+
+    /**
+     * get the user the token was sent to, every call counts as an attempt and a token is refused after five of them
+     * @param string $emailOrUsername
+     * @param string $token
+     * @return User|null
+     * @throws \Exception
+     */
+    private function getUserByToken(string $emailOrUsername, string $token): ?User
+    {
+        $user = $this->findUser($emailOrUsername);
+        if (!$user) return null;
+
+        $db = DBManagerFactory::getInstance();
+        $userId = $db->quote($user->id);
+
+        # counted and committed before the comparison: the request of a wrong token fails, which would roll the count back
+        $db->query("UPDATE users_password_tokens SET attempts = attempts + 1 WHERE user_id = '$userId'");
+        $db->transactionCommit();
+
+        $expirationTime = (int)(SpiceConfig::getInstance()->config['passwordsetting']['linkexpirationtime'] ?? 5);
+
+        # an expiration time of 0 means the token does not expire
+        $whereExpiration = '';
+        if ($expirationTime) {
+            $generatedAfter = (new DateTime())->setTimestamp(time() - $expirationTime * 60)->format(TimeDate::getInstance()->get_db_date_time_format());
+            $whereExpiration = "AND date_generated >= '$generatedAfter'";
+        }
+
+        $storedToken = $db->fetchOne("SELECT id FROM users_password_tokens WHERE user_id = '$userId' AND attempts <= 5 $whereExpiration");
+
+        return $storedToken && hash_equals($storedToken['id'], self::hashToken($user->id, $token)) ? $user : null;
     }
 
     /**
      * reset password by token
+     * @param string $emailOrUsername the email address or username the token was requested with
      * @param string $token
      * @param string $password
      * @return bool
-     * @throws ForbiddenException | \Exception
+     * @throws ForbiddenException when the password reset is disabled
+     * @throws BadRequestException when the token is not valid
+     * @throws \Exception
      */
-    public function resetPasswordByToken(string $token, string $password): bool
+    public function resetPasswordByToken(string $emailOrUsername, string $token, string $password): bool
     {
-        $userObj = $this->getUserByToken($token);
+        if (!self::isPasswordResetEnabled()) {
+            throw new ForbiddenException('Password reset is disabled');
+        }
+
+        $userObj = $this->getUserByToken($emailOrUsername, $token);
         if (!$userObj) {
             throw new BadRequestException("Invalid Token");
         }
 
         $userObj->setNewPassword($password);
+
+        # a token is valid for one reset only
+        $db = DBManagerFactory::getInstance();
+        $db->query(sprintf("DELETE FROM users_password_tokens WHERE user_id = '%s'", $db->quote($userObj->id)));
+
         /** @var UserAccessLog $accessLog */
         $accessLog = BeanFactory::getBean('UserAccessLogs');
         $accessLog->addRecord('pwdreset');
@@ -195,9 +242,7 @@ class SpiceCRMPasswordUtils
             $user = $userIdOrBean;
         }
 
-        $destLang = $user->getPreference('language');
-        if (!isset($destLang[0])) $destLang = SpiceLanguageManager::getInstance()->getSystemDefaultLanguage();
-        if (!isset($destLang[0])) $destLang = 'en_us';
+        $destLang = self::getUserLanguage($user);
 
         /** @var EmailTemplate | TextMessageTemplate $template */
         $template = BeanFactory::getBean($templateModule);
@@ -223,43 +268,110 @@ class SpiceCRMPasswordUtils
     }
 
     /**
+     * the language of the user, otherwise the default language of the system
+     * @param User $user
+     * @return string
+     * @throws \Exception when the languages cannot be read
+     */
+    private static function getUserLanguage(User $user): string
+    {
+        return $user->getPreference('language') ?: SpiceLanguageManager::getSystemDefaultLanguage() ?: 'en_us';
+    }
+
+    /**
+     * the template selected in the login management, otherwise the one of the type in the language of the user
+     * @param User $user
+     * @param string $settingName config setting with the id of the selected template, e.g. passwordsetting.send_password_template_id
+     * @param string $templateType
+     * @param string $channel sms or email
+     * @return EmailTemplate|TextMessageTemplate
+     * @throws \Exception when there is no template
+     */
+    public static function getSelectedTemplate(User $user, string $settingName, string $templateType, string $channel): EmailTemplate | TextMessageTemplate
+    {
+        $templateId = SpiceConfig::getInstance()->get($settingName);
+        if ($templateId) {
+            /** @var EmailTemplate|TextMessageTemplate|false $template */
+            $template = BeanFactory::getBean($channel == 'sms' ? 'TextMessageTemplates' : 'EmailTemplates', $templateId);
+            if ($template && !empty($template->id)) return $template;
+        }
+
+        return self::getChannelTemplateByType($user, $templateType, $channel);
+    }
+
+    /**
+     * the message with the token from the template of the channel, a simple text when no template is defined
+     * @param User $user
+     * @param string $token
+     * @param string $channel sms or email
+     * @return array{subject: string, body: string} the subject is empty for an sms
+     * @throws \Exception when the template cannot be compiled or the label cannot be read
+     */
+    private static function composeTokenMessage(User $user, string $token, string $channel): array
+    {
+        try {
+            $template = self::getSelectedTemplate($user, "passwordsetting.password_reset_{$channel}_template_id", 'sendTokenForNewPassword', $channel);
+        } catch (Exception $e) {
+            LoggerManager::getLogger()->warn('login', "No $channel template for the password token, a simple text is sent: {$e->getMessage()}");
+            return self::composeSimpleTokenMessage($user, $token, $channel);
+        }
+
+        $compiledContent = $template->parse(null, ['token' => $token]);
+        if ($channel == 'sms') return ['subject' => '', 'body' => $compiledContent];
+
+        return ['subject' => DBUtils::fromHtml($compiledContent['subject']), 'body' => DBUtils::fromHtml($compiledContent['body_html'])];
+    }
+
+    /**
+     * the message with the token as a simple text in the language of the user
+     * @param User $user
+     * @param string $token
+     * @param string $channel sms or email
+     * @return array{subject: string, body: string} the subject is empty for an sms
+     * @throws \Exception when the label cannot be read
+     */
+    private static function composeSimpleTokenMessage(User $user, string $token, string $channel): array
+    {
+        $languageManager = SpiceLanguageManager::getInstance();
+        $text = $languageManager->getLabel('MSG_PASSWORD_RESET_CODE', self::getUserLanguage($user));
+        # getLabel answers the name of the label when it is not translated to the language
+        if ($text === 'MSG_PASSWORD_RESET_CODE') $text = $languageManager->getLabel('MSG_PASSWORD_RESET_CODE', 'en_us');
+
+        if ($channel == 'sms') return ['subject' => '', 'body' => "$text: $token"];
+
+        return ['subject' => $text, 'body' => "<p>$text: <b>$token</b></p>"];
+    }
+
+    /**
      * send token to user
      * @param string $emailOrUsername
      * @return bool
+     * @throws ForbiddenException when the password reset is disabled or no channel is set
      * @throws Exception | \Exception
      */
     public function sendTokenToUser(string $emailOrUsername): bool
     {
+        if (!self::isPasswordResetEnabled()) {
+            throw new ForbiddenException('Password reset is disabled');
+        }
+
         $db = DBManagerFactory::getInstance();
 
-        /** @var User $userClass */
-        $userClass = BeanFactory::getBean("Users");
-        $userObj = $userClass->retrieve_by_email_address($emailOrUsername);
+        $userObj = $this->findUser($emailOrUsername);
         if (!$userObj) {
-            // fallback to search by user name
-            $userObj = $userClass->findByUserName($emailOrUsername);
-            //we need to retrieve in order to have email1 popuplated.
-            //findbyusername is doing a retrieve_by_string_fields which doesnt populate email1
-            $userObj = BeanFactory::getBean("Users", $userObj->id);
-            if (!$userObj) {
-                throw new Exception("User not found via username/email");
-            }
+            throw new Exception("User not found via username/email");
         }
+
         $email = $userObj->email1;
         $user_id = $userObj->id;
-
-        if (empty($user_id)) {
-            throw new Exception("User with email " . $emailOrUsername . " not found");
-        }
-
-        $user = BeanFactory::newBean('Users');
-        $token = $user->generatePassword();
+        $token = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $tokenHash = self::hashToken($user_id, $token);
 
         // store the new token
-        $db->query(sprintf("INSERT INTO users_password_tokens ( id, user_id, date_generated ) VALUES ( '%s', '%s', '%s' )", $db->quote($token), ($user_id), TimeDate::getInstance()->nowDb()));
+        $db->query(sprintf("INSERT INTO users_password_tokens ( id, user_id, date_generated, attempts ) VALUES ( '%s', '%s', '%s', 0 )", $tokenHash, ($user_id), TimeDate::getInstance()->nowDb()));
 
         //delete old token
-        $db->query(sprintf("delete from users_password_tokens where id != '%s' and user_id = '%s'", $db->quote($token), $user_id));
+        $db->query(sprintf("delete from users_password_tokens where id != '%s' and user_id = '%s'", $tokenHash, $user_id));
 
         $sendChannel = SpiceConfig::getInstance()->get('passwordsetting.send_password_channel');
         $mailboxId = SpiceConfig::getInstance()->get('passwordsetting.send_password_channel_mailbox_id');
@@ -282,25 +394,31 @@ class SpiceCRMPasswordUtils
 
         } else {
 
-            $emailTempl = $this->getChannelTemplateByType($user_id, 'sendTokenForNewPassword', $sendChannel);
+            $content = self::composeTokenMessage($userObj, $token, $sendChannel);
 
-            //replace instance variables in email templates
-            $memmy = $emailTempl->parse(null, ['token' => $token]);
-            $emailTempl->body_html = $memmy['body_html'];
-            $emailTempl->body = $memmy['body'];
-            $emailTempl->subject = $memmy['subject'];
+            if ($sendChannel == 'sms') {
+                /** @var TextMessage $message */
+                $message = BeanFactory::newBean('TextMessages');
+                $message->description = $content['body'];
+                $message->msisdn = $userObj->phone_mobile;
+                $message->mailbox_id = $mailboxId;
+                $result = $message->send();
 
-            /** @var Email $emailObj */
-            $emailObj = BeanFactory::getBean('Emails');
-
-            $emailObj->name = DBUtils::fromHtml($emailTempl->subject);
-            $emailObj->body = DBUtils::fromHtml($emailTempl->body_html);
-            $emailObj->mailbox_id = $mailboxId;
-            $emailObj->addEmailAddress('to', $email);
-            $result = $emailObj->sendEmail();
+                # the sent message is kept as a record, the token must not be readable in it
+                $message->description = str_replace($token, '***', $message->description);
+                $message->save();
+            } else {
+                /** @var Email $message */
+                $message = BeanFactory::getBean('Emails');
+                $message->name = $content['subject'];
+                $message->body = $content['body'];
+                $message->mailbox_id = $mailboxId;
+                $message->addEmailAddress('to', $email);
+                $result = $message->sendEmail();
+            }
 
             if (!$result['result']) {
-                throw new Exception("Unable to send email");
+                throw new Exception("Unable to send $sendChannel");
             }
         }
 

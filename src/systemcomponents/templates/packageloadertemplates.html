@@ -1,0 +1,113 @@
+<div role="tabpanel" [class.slds-grid]="isCompact()" [class.slds-grid_vertical]="isCompact()" [class.slds-height_full]="isCompact()">
+  <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-gutters_x-small slds-p-vertical_small slds-m-horizontal_none slds-border_bottom slds-shrink-none" [class.slds-p-horizontal_medium]="!isCompact()">
+    <div class="slds-col slds-grow">
+      <input class="slds-input" type="search" autocomplete="off" [placeholder]="searchPlaceholder" [attr.aria-label]="searchPlaceholder" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"/>
+    </div>
+    <div class="slds-col slds-no-flex">
+      <div class="slds-select_container">
+        <select class="slds-select" [attr.aria-label]="typeOptions()[0].text" [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)">
+          @for (option of typeOptions(); track option.filter) {
+          <option [value]="option.filter">{{option.text}}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="slds-col slds-no-flex">
+      <div class="slds-select_container">
+        <select class="slds-select" [attr.aria-label]="moduleOptions()[0].text" [ngModel]="moduleFilter()" (ngModelChange)="moduleFilter.set($event)">
+          @for (option of moduleOptions(); track option.filter) {
+          <option [value]="option.filter">{{option.text}}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="slds-col slds-no-flex">
+      <div class="slds-select_container">
+        <select class="slds-select" [attr.aria-label]="statusOptions()[0].text" [ngModel]="statusFilter()" (ngModelChange)="setStatusFilter($event)">
+          @for (option of statusOptions(); track option.filter) {
+          <option [value]="option.filter">{{option.text}}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="slds-col slds-no-flex">
+      <button class="slds-button slds-button_brand" [disabled]="selectedViews().length == 0 || isLoading() || packageLoader.isBusy()" (click)="loadSelected()">
+        @if (isLoadingSelection()) {
+        <system-spinner size="14" inverse="true" class="slds-m-right_x-small"/>
+        }
+        <system-label label="LBL_LOAD"/>&nbsp;{{selectedViews().length}}
+      </button>
+    </div>
+  </div>
+  @if (isLoading()) {
+  <div class="slds-p-vertical_large slds-align_absolute-center">
+    <system-spinner size="16"/>
+  </div>
+  } @else if (errorLabel()) {
+  <div class="slds-m-top_small slds-scoped-notification slds-theme_warning" [class.slds-m-horizontal_medium]="!isCompact()" role="status">
+    <div class="slds-media slds-media_center">
+      <div class="slds-media__figure">
+        <system-utility-icon icon="warning" size="small" colorclass="slds-icon-text-default"/>
+      </div>
+      <div class="slds-media__body">
+        <p><system-label [label]="errorLabel()"/></p>
+      </div>
+    </div>
+  </div>
+  } @else if (isCompact()) {
+  <div class="slds-scrollable_y slds-grow" [style.min-height]="0">
+    <ng-container *ngTemplateOutlet="templateList"/>
+  </div>
+  } @else {
+  <div system-to-bottom>
+    <ng-container *ngTemplateOutlet="templateList"/>
+  </div>
+  }
+</div>
+<ng-template #templateList>
+  <table class="slds-table slds-max-medium-table_stacked">
+    <thead>
+      <tr class="slds-line-height_reset slds-border_bottom">
+        <th scope="col">
+          <system-checkbox [hidelabel]="true" [disabled]="!hasSelectable() || isLoadingSelection()" [ngModel]="isAllSelected()" (ngModelChange)="setAllSelected($event)"/>
+        </th>
+        <th scope="col"><system-label label="LBL_NAME"/></th>
+        <th scope="col"><system-label label="LBL_TYPE"/></th>
+        <th scope="col"><system-label label="LBL_CATEGORY"/></th>
+        <th scope="col"><system-label label="LBL_MODULE"/></th>
+        <th scope="col"><system-label label="LBL_LANGUAGE"/></th>
+        <th scope="col"><system-label label="LBL_STATUS"/></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (view of visibleViews(); track view.key) {
+      <tr class="slds-hint-parent slds-border_bottom">
+        <td>
+          <system-checkbox [hidelabel]="true" [disabled]="!view.isSelectable || isLoadingSelection()" [ngModel]="view.isSelected" (ngModelChange)="setSelected(view, $event)"/>
+        </td>
+        <td class="slds-cell-wrap">
+          <div>{{view.template.name}}</div>
+          @if (view.template.localName && view.template.localName != view.template.name) {
+          <div class="slds-text-body_small slds-text-color_weak">{{view.template.localName}}</div>
+          }
+        </td>
+        <td class="slds-cell-wrap"><system-label [label]="view.typeLabel"/></td>
+        <td class="slds-cell-wrap">{{view.templateTypeName}}</td>
+        <td class="slds-cell-wrap">{{view.moduleName}}</td>
+        <td>{{view.template.language}}</td>
+        <td><span class="slds-badge" [ngClass]="view.statusTheme"><system-label [label]="view.statusLabel"/></span></td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="7" class="slds-text-align_center slds-text-color_weak">
+          <system-label label="MSG_NO_RECORDS_FOUND"/>
+          @if (searchTerm()) {
+          <span>: "{{searchTerm()}}"</span>
+          <button class="slds-button slds-m-left_x-small" (click)="searchTerm.set('')"><system-label label="LBL_CLEAR"/></button>
+          }
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</ng-template>

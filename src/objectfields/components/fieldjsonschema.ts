@@ -7,7 +7,7 @@ import {ObjectJsonSchemaDefinitionI} from "../../services/interfaces.service";
 import {SystemJsonObject} from "../../systemcomponents/components/systemjsonobject";
 
 /**
- * renders the data of a json_schema domain field with system-json-object, as inputs per property of the json schema whose id the record holds in the {field}_schema_id field
+ * renders the data of a json_schema domain field with system-json-object, as inputs per property of the json schema whose id the record holds in the {field}_schema_id field, as the role set in fieldconfig.role may edit or see them when there is one
  */
 @Component({
     selector: 'field-json-schema',
@@ -17,7 +17,7 @@ import {SystemJsonObject} from "../../systemcomponents/components/systemjsonobje
 export class fieldJSONSchema extends fieldGeneric implements OnInit {
 
     /**
-     * the object json schema the record holds, undefined while it holds none
+     * the object json schema the record holds, as the configured role sees it, undefined while it holds none
      */
     public schemaDefinition: WritableSignal<ObjectJsonSchemaDefinitionI | undefined> = signal<ObjectJsonSchemaDefinitionI | undefined>(undefined);
 
@@ -99,7 +99,7 @@ export class fieldJSONSchema extends fieldGeneric implements OnInit {
         if (schemaId != this.schemaId) {
             const isSchemaSwitch = this.schemaId !== undefined && this.isEditMode();
             this.schemaId = schemaId;
-            this.schemaDefinition.set(this.configurationService.getObjectJsonSchemaDefinition(schemaId));
+            this.schemaDefinition.set(SystemJsonObject.filterByRole(this.configurationService.getObjectJsonSchemaDefinition(schemaId), this.fieldconfig.role));
 
             // values of another schema do not fit the new one
             if (isSchemaSwitch && this.model.getField(this.fieldname)) this.model.setField(this.fieldname, null);

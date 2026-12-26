@@ -1,13 +1,14 @@
 /**
  * @module AdminComponentsModule
  */
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { backend } from '../../services/backend.service';
 import { modal } from '../../services/modal.service';
 import { toast } from '../../services/toast.service';
 import { take } from 'rxjs/operators';
 import { language } from '../../services/language.service';
 import {configurationService} from "../../services/configuration.service";
+import {LoginTemplatesService} from "../services/logintemplates.service";
 
 /**
  * @ignore
@@ -37,8 +38,13 @@ export class AdministrationPasswordConfig implements OnInit {
         pwdvaliditydays: 0,
         send_password_channel: undefined,
         send_password_channel_mailbox_id: undefined,
+        send_password_template_id: '',
         send_username_channel: undefined,
         send_username_channel_mailbox_id: undefined,
+        send_username_template_id: '',
+        allow_password_reset: false,
+        password_reset_email_template_id: '',
+        password_reset_sms_template_id: '',
     };
 
     public configBackup: any;
@@ -46,6 +52,11 @@ export class AdministrationPasswordConfig implements OnInit {
      * holds the available mailboxes
      */
     public mailboxes: {id: string, name: string, outbound_comm: string}[] = [];
+
+    /**
+     * holds the templates that can be selected
+     */
+    public templates = inject(LoginTemplatesService).templates;
 
     constructor( public backend: backend,
                  public modal: modal,
@@ -103,14 +114,21 @@ export class AdministrationPasswordConfig implements OnInit {
             pwdvaliditydays: this.config.pwdvaliditydays,
             send_password_channel: this.config.send_password_channel,
             send_password_channel_mailbox_id: this.config.send_password_channel_mailbox_id,
+            send_password_template_id: this.config.send_password_template_id,
             send_username_channel: this.config.send_username_channel,
             send_username_channel_mailbox_id: this.config.send_username_channel_mailbox_id,
+            send_username_template_id: this.config.send_username_template_id,
+            allow_password_reset: this.config.allow_password_reset ? '1':'0',
+            password_reset_email_template_id: this.config.password_reset_email_template_id,
+            password_reset_sms_template_id: this.config.password_reset_sms_template_id,
         };
         this.isLoading = true;
         this.backend.postRequest('configuration/configurator/editor/bycategory/passwordsetting', null, { config: config })
             .pipe(take(1))
             .subscribe( response => {
                 this.configBackup = JSON.parse(JSON.stringify( this.config ));
+                // the login screen shows the link after a logout without a reload
+                this.configurationService.data.allowForgotPass = this.config.allow_password_reset;
                 this.toast.sendToast( 'Password Configuration successfully saved.', 'success' );
                 this.isLoading = false;
             });
@@ -133,8 +151,14 @@ export class AdministrationPasswordConfig implements OnInit {
                 this.config.pwdvaliditydays = parseInt( response.pwdvaliditydays, 10 ) || 0;
                 this.config.send_password_channel = response.send_password_channel;
                 this.config.send_password_channel_mailbox_id = response.send_password_channel_mailbox_id;
+                this.config.send_password_template_id = response.send_password_template_id ?? '';
                 this.config.send_username_channel = response.send_username_channel;
                 this.config.send_username_channel_mailbox_id = response.send_username_channel_mailbox_id;
+                this.config.send_username_template_id = response.send_username_template_id ?? '';
+                // not saved yet: the setting of the config.php applies
+                this.config.allow_password_reset = !!Number(response.allow_password_reset ?? this.configurationService.data.allowForgotPass);
+                this.config.password_reset_email_template_id = response.password_reset_email_template_id ?? '';
+                this.config.password_reset_sms_template_id = response.password_reset_sms_template_id ?? '';
                 this.configBackup = JSON.parse( JSON.stringify( this.config ) );
                 this.isLoading = false;
             });

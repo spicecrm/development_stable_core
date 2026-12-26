@@ -169,14 +169,14 @@ class SpiceAttachmentsController
      * @param Response $res
      * @param array $args
      * @return Response
-     * @throws ForbiddenException when the user may not view the record
+     * @throws ForbiddenException when the user may neither edit the record nor manage its attachments
      * @throws \Exception when a query fails
      */
     public function deleteAttachments(Request $req, Response $res, array $args): Response
     {
         $seed = BeanFactory::getBean($args['beanName'], $args['beanId']);
-        if ($seed && !$seed->ACLAccess('view')) {
-            throw (new ForbiddenException("not allowed to view this record"))->setErrorCode('noModuleView');
+        if ($seed && !$seed->ACLAccess('edit') && !$seed->ACLAccess('manageattachments')) {
+            throw (new ForbiddenException('not allowed to edit this record'))->setErrorCode('noModuleEdit');
         }
 
         $params = $req->getQueryParams();
@@ -222,19 +222,27 @@ class SpiceAttachmentsController
         return $res->withJson(['count' => SpiceAttachments::getAttachmentsCount($args['beanName'], $args['beanId'], $params['categoryId'])]);
     }
     /**
-     * returns the list of attachments for given bean ids
+     * returns the attachments of each of the given records, an empty list for a record the user may not view
      *
      * @param Request $req
      * @param Response $res
      * @param array $args
      * @return Response
-     * @throws ForbiddenException
+     * @throws \Exception when a query fails
      */
     public function getAttachmentsCountPerBean(Request $req, Response $res, array $args): Response
     {
         $params = $req->getParsedBody();
 
-        return $res->withJson(SpiceAttachments::getAttachmentsCountPerBean($args['beanName'], $params['beanIds'], $params['returnFiles']));
+        $beanIds = $params['beanIds'] ?? [];
+
+        $viewableIds = array_values(array_filter($beanIds, function (string $beanId) use ($args): bool {
+            $seed = BeanFactory::getBean($args['beanName'], $beanId);
+            return !$seed || $seed->ACLAccess('view');
+        }));
+        $attachments = SpiceAttachments::getAttachmentsCountPerBean($args['beanName'], $viewableIds, $params['returnFiles'] ?? false);
+
+        return $res->withJson(array_merge(array_fill_keys($beanIds, []), $attachments));
     }
 
     /**
@@ -378,10 +386,13 @@ class SpiceAttachmentsController
     /**
      * deletes an attachment
      *
-     * @param $req
-     * @param $res
-     * @param $args
-     * @return mixed
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws ForbiddenException when the user may not edit the named record or the one the attachment belongs to
+     * @throws NotFoundException when the attachment does not exist
+     * @throws \Exception when a query fails
      */
     public function deleteAttachment(Request $req, Response $res, array $args): Response
     {
@@ -392,6 +403,9 @@ class SpiceAttachmentsController
         if ($seed && !$seed->ACLAccess('edit') && !$seed->ACLAccess('manageattachments')) {
             throw (new ForbiddenException("not allowed to edit this record"))->setErrorCode('noModuleView');
         }
+
+        # the attachment can belong to another record than the one named in the request
+        SpiceAttachments::getAccessibleAttachment($args['attachmentId'], true);
 
         return $res->withJson(SpiceAttachments::deleteAttachment($args['attachmentId']));
     }
@@ -417,6 +431,8 @@ class SpiceAttachmentsController
             throw (new ForbiddenException("not allowed to view this record"))->setErrorCode('noModuleView');
         }
 
+        # the attachment can belong to another record than the one named in the request
+        SpiceAttachments::getAccessibleAttachment($args['attachmentId']);
         $attachment = SpiceAttachments::getAttachment($args['attachmentId'], false);
 
         if ($attachment['file_mime_type'] == 'message/rfc822') {
@@ -551,19 +567,37 @@ class SpiceAttachmentsController
      * @param Response $res
      * @param array $args
      * @return Response
-     * @throws ForbiddenException
+     * @throws ForbiddenException when the user may not view the source record or not edit the target record
+     * @throws NotFoundException when the source record does not exist
+     * @throws \Exception when a query fails
      */
     public function cloneAttachments(Request $req, Response $res, array $args): Response
     {
         $seed = BeanFactory::getBean($args['fromBeanName'], $args['fromBeanId']); //set encode to false to avoid things like ' being translated to &#039;
-        if (!$seed->ACLAccess('view')) {
-            throw (new ForbiddenException("not allowed to edit this record"))->setErrorCode('noModuleView');
+        if (!$seed) {
+            throw new NotFoundException('source record not found');
         }
-        $params = $req->getParsedBody();
-        $selectedFiles = $params['selectedFiles'];
+        if (!$seed->ACLAccess('view')) {
+            throw (new ForbiddenException('not allowed to view the source record'))->setErrorCode('noModuleView');
+        }
 
-        if (is_array($params['selectedFileIds'] ?? null)) {
-            $selectedFiles = $this->filterAttachmentsById($args['fromBeanName'], $args['fromBeanId'], $params['selectedFileIds']);
+        # the target may not exist yet while attachments are added to a new record
+        $target = BeanFactory::getBean($args['beanName'], $args['beanId']);
+        if ($target && !$target->ACLAccess('edit')) {
+            throw (new ForbiddenException('not allowed to edit the target record'))->setErrorCode('noModuleEdit');
+        }
+
+        $params = $req->getParsedBody();
+        $selectedFiles = [];
+        # the entries are always read from the source record, the client only chooses them and may name them
+        $selectedFileIds = $params['selectedFileIds'] ?? (empty($params['selectedFiles']) ? null : array_column($params['selectedFiles'], 'id'));
+
+        if (is_array($selectedFileIds)) {
+            $selectedFiles = $this->filterAttachmentsById($args['fromBeanName'], $args['fromBeanId'], $selectedFileIds);
+            $displayNames = array_column($params['selectedFiles'] ?? [], 'display_name', 'id');
+            foreach ($selectedFiles as $index => $file) {
+                $selectedFiles[$index]['display_name'] = $displayNames[$file['id']] ?? $file['display_name'];
+            }
 
             # an empty selection would make the clone fall back to all attachments of the source record
             if (count($selectedFiles) == 0) {
@@ -645,9 +679,14 @@ class SpiceAttachmentsController
      * @param Response $res
      * @param array $args
      * @return Response
+     * @throws ForbiddenException when the user may not change the attachments of the record
+     * @throws NotFoundException when the attachment does not exist
+     * @throws \Exception when a query fails
      */
     public function SpiceUpdateAttachmentData(Request $req, Response $res, array $args): Response
     {
+        SpiceAttachments::getAccessibleAttachment($args['id'], true);
+
         return $res->withJson(SpiceAttachments::updateAttachmentData($args['id'], $req->getParsedBody()));
     }
 

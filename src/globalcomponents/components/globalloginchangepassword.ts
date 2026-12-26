@@ -1,7 +1,8 @@
 /**
  * @module GlobalComponents
  */
-import {Component, ComponentRef, Input, Optional, ChangeDetectionStrategy} from '@angular/core';
+import {Component, ComponentRef, Input, Optional, ChangeDetectionStrategy, viewChild} from '@angular/core';
+import {System2FAInput} from '../../systemcomponents/components/system2fainput';
 import {loginService} from '../../services/login.service';
 import {configurationService} from '../../services/configuration.service';
 import {session} from '../../services/session.service';
@@ -84,6 +85,11 @@ export class GlobalLoginChangePassword {
      * input for two-factor authentication code
      */
     public code2fa: string;
+
+    /**
+     * the input of the 2FA code
+     */
+    private twoFactorInput = viewChild(System2FAInput);
 
     constructor(public loginService: loginService,
                 public http: HttpClient,
@@ -174,6 +180,7 @@ export class GlobalLoginChangePassword {
                     switch (err.error?.error?.errorCode) {
                         case 4: // 2FA code required
                             this.twoFactorAuthCodeRequired = true;
+                            setTimeout(() => this.twoFactorInput()?.focus());
                             this.toast.sendToast(err.error.error.message, 'success');
                             break;
                         case 'invalid2FACode': // wrong 2FA code

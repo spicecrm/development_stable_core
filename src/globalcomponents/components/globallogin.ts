@@ -1,7 +1,7 @@
 /**
  * @module GlobalComponents
  */
-import {ChangeDetectorRef, Component, Injector, OnDestroy, ChangeDetectionStrategy, viewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, Injector, OnDestroy, ChangeDetectionStrategy, computed, viewChild} from '@angular/core';
 import {loginService} from '../../services/login.service';
 import {configurationService} from '../../services/configuration.service';
 import {session} from '../../services/session.service';
@@ -19,6 +19,7 @@ import {
     TOTPAuthenticationGenerateModal
 } from "../../include/totpauthentication/components/totpauthenticationgeneratemodal";
 import {backend} from "../../services/backend.service";
+import {GlobalLoginForgotPassword} from './globalloginforgotpassword';
 import {GlobalLoginForm} from "./globalloginform";
 
 
@@ -45,6 +46,16 @@ export class GlobalLogin implements OnDestroy {
      * the login form component
      */
     private loginForm = viewChild(GlobalLoginForm);
+
+    /**
+     * the forgot password component
+     */
+    private forgotPassword = viewChild(GlobalLoginForgotPassword);
+
+    /**
+     * true while the forgot password component waits for the backend, the overlay covers the complete box
+     */
+    public isForgotPasswordSending = computed<boolean>(() => !!this.forgotPassword()?.sending());
 
     /**
      * holds the prompt user boolean

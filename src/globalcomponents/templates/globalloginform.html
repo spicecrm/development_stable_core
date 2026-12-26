@@ -24,29 +24,31 @@
     </div>
   </div>
   @if (twoFactorAuthCodeRequired()) {
-  <div class="slds-form-element slds-m-vertical_small slds-grid slds-grid_vertical-align-center">
-    <div [class.slds-input-has-icon_left-right]="hasOptional2FAMethods()" [class.slds-input-has-icon_group-right]="hasOptional2FAMethods()" class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left slds-grow">
-      <system-utility-icon icon="scan" addclasses="slds-icon slds-input__icon slds-input__icon_left slds-icon-text-default"/>
-      <input #twofactorinput [disabled]="disabled()" type="text" name="code2fa" autocomplete="one-time-code" [ngModel]="code2fa()" (ngModelChange)="set2FACode($event)" class="slds-input slds-p-vertical_xx-small" tabindex="2" system-placeholder="LBL_ENTER_CODE"/>
+  <div class="slds-form-element slds-m-vertical_small">
+    <div class="slds-grid slds-grid_vertical-align-center slds-p-bottom_x-small">
+      <system-label label="LBL_ENTER_CODE"/>
       @if (hasOptional2FAMethods()) {
-      <div class="slds-input__icon-group slds-input__icon-group_right" style="margin-top: 0">
+      <div class="slds-col_bump-left">
         @if (optional2FAMethods().sms) {
-        <button (click)="resendAuthCode('sms', $event)" tabindex="-1" class="slds-button slds-button_icon slds-input__icon_right" system-title="MSG_RESEND_CODE_VIA_SMS">
+        <button type="button" (click)="resendAuthCode('sms', $event)" tabindex="-1" class="slds-button slds-button_icon" system-title="MSG_RESEND_CODE_VIA_SMS">
           <system-button-icon icon="sms"/>
         </button>
         } @if (optional2FAMethods().email) {
-        <button (click)="resendAuthCode('email', $event)" tabindex="-1" class="slds-button slds-button_icon slds-input__icon_right" system-title="MSG_RESEND_CODE_VIA_EMAIL">
+        <button type="button" (click)="resendAuthCode('email', $event)" tabindex="-1" class="slds-button slds-button_icon" system-title="MSG_RESEND_CODE_VIA_EMAIL">
           <system-button-icon icon="email"/>
         </button>
         }
       </div>
       }
     </div>
-    @if (rememberDeviceVisible()) {
-    <system-checkbox [ngModel]="rememberDevice()" (ngModelChange)="rememberDevice.set($event)" name="remember-device" class="slds-m-left_xx-small">
-      <system-label label="LBL_REMEMBER_DEVICE"/>
-    </system-checkbox>
-    }
+    <div class="slds-grid slds-wrap slds-grid_vertical-align-center">
+      <system-2fa-input #twofactorinput name="code2fa" [disabled]="disabled()" [ngModel]="code2fa()" (ngModelChange)="set2FACode($event)"/>
+      @if (showRememberDevice() && rememberDeviceVisible()) {
+      <system-checkbox [ngModel]="rememberDevice()" (ngModelChange)="rememberDevice.set($event)" name="remember-device" class="slds-col_bump-left">
+        <system-label label="LBL_REMEMBER_DEVICE"/>
+      </system-checkbox>
+      }
+    </div>
   </div>
   }
   @if (showKeepMeLoggedIn()) {

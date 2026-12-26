@@ -1,11 +1,12 @@
 /**
  * @module AdminComponentsModule
  */
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { backend } from '../../services/backend.service';
 import { toast } from '../../services/toast.service';
 import {AdminConfig2FAI} from "../interfaces/admincomponents.interfaces";
 import {configurationService} from "../../services/configuration.service";
+import {LoginTemplatesService} from "../services/logintemplates.service";
 @Component({
     selector: 'administration-login-methods',
     templateUrl: '../templates/administrationloginmethods.html',
@@ -28,11 +29,18 @@ export class AdministrationLoginMethods implements OnInit {
         twoFactorAuthMethod: 'one_time_password',
         smsMailboxId: undefined,
         emailMailboxId: undefined,
+        smsTemplateId: '',
+        emailTemplateId: '',
         requireOn: '',
         trustDeviceDays: '90',
     };
 
     public configBackup: any;
+
+    /**
+     * holds the templates that can be selected
+     */
+    public templates = inject(LoginTemplatesService).templates;
 
     constructor( public backend: backend,
                  public configurationService: configurationService,
@@ -64,6 +72,8 @@ export class AdministrationLoginMethods implements OnInit {
             'method': this.config.twoFactorAuthMethod,
             'sms_mailbox_id': this.config.smsMailboxId,
             'email_mailbox_id': this.config.emailMailboxId,
+            'sms_template_id': this.config.smsTemplateId,
+            'email_template_id': this.config.emailTemplateId,
             'trust_device_days': this.config.trustDeviceDays,
             'require_on': this.config.requireOn,
         };
@@ -96,6 +106,8 @@ export class AdministrationLoginMethods implements OnInit {
                 this.config.requireOn = response.require_on ?? '';
                 this.config.smsMailboxId = response.sms_mailbox_id;
                 this.config.emailMailboxId = response.email_mailbox_id;
+                this.config.smsTemplateId = response.sms_template_id ?? '';
+                this.config.emailTemplateId = response.email_template_id ?? '';
                 this.config.trustDeviceDays = response.trust_device_days;
                 this.configBackup = JSON.parse( JSON.stringify( this.config ) );
                 this.isLoading = false;

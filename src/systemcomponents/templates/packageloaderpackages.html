@@ -1,7 +1,7 @@
 <div role="tabpanel" [class.slds-grid]="isCompact()" [class.slds-grid_vertical]="isCompact()" [class.slds-height_full]="isCompact()">
   <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-gutters_x-small slds-p-vertical_small slds-m-horizontal_none slds-border_bottom slds-shrink-none">
     <div class="slds-col slds-grow">
-      <input class="slds-input" type="search" [placeholder]="searchPlaceholder()" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"/>
+      <input class="slds-input" type="search" autocomplete="off" [placeholder]="searchPlaceholder()" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"/>
     </div>
     <div class="slds-col slds-no-flex">
       <div class="slds-button-group" role="group">

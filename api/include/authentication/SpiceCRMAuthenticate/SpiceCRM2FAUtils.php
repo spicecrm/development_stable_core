@@ -11,12 +11,14 @@ use SpiceCRM\includes\authentication\TOTPAuthentication\TOTPAuthentication;
 use SpiceCRM\includes\ErrorHandlers\Exception as SpiceException;
 use SpiceCRM\includes\ErrorHandlers\ForbiddenException;
 use SpiceCRM\includes\ErrorHandlers\UnauthorizedException;
+use SpiceCRM\includes\Logger\LoggerManager;
 use SpiceCRM\includes\SpiceBeans\BeanFactory;
 use SpiceCRM\includes\SpiceDictionary\database\DBManagerFactory;
 use SpiceCRM\includes\SpiceGateway\SpiceGatewayClientHandler;
 use SpiceCRM\includes\SpicePhoneNumberParser\SpicePhoneNumberParser;
 use SpiceCRM\includes\SugarObjects\SpiceConfig;
 use SpiceCRM\includes\TimeDate;
+use SpiceCRM\includes\utils\DBUtils;
 use SpiceCRM\includes\utils\SpiceUtils;
 use SpiceCRM\modules\Emails\Email;
 use SpiceCRM\modules\SystemTenants\SystemTenant;
@@ -281,6 +283,31 @@ class SpiceCRM2FAUtils
     }
 
     /**
+     * the message with the code from the template of the channel, a simple text when there is no usable template so the user can still log in
+     * @param User $user
+     * @param string $code
+     * @param string $channel sms or email
+     * @return array{subject: string, body: string} the subject is empty for an sms
+     */
+    private static function composeCodeMessage(User $user, string $code, string $channel): array
+    {
+        try {
+            $template = SpiceCRMPasswordUtils::getSelectedTemplate($user, "user_login_2fa.{$channel}_template_id", 'twoFactorToken', $channel);
+            $compiledContent = $template->parse(null, ['code' => $code]);
+            $message = $channel == 'sms'
+                ? ['subject' => '', 'body' => (string)$compiledContent]
+                : ['subject' => DBUtils::fromHtml($compiledContent['subject']), 'body' => DBUtils::fromHtml($compiledContent['body_html'])];
+            if (str_contains($message['body'], $code)) return $message;
+
+            LoggerManager::getLogger()->warn('login', "The $channel template {$template->id} does not contain the login code, a simple text is sent");
+        } catch (\Throwable $e) {
+            LoggerManager::getLogger()->warn('login', "No $channel template for the login code, a simple text is sent: {$e->getMessage()}");
+        }
+
+        return ['subject' => $channel == 'sms' ? '' : 'Verification Code', 'body' => "Your CRM login code is $code"];
+    }
+
+    /**
      * send code by sms
      * @param User $user
      * @return void
@@ -299,9 +326,11 @@ class SpiceCRM2FAUtils
         }
 
         # send the code in the master system to use its mailbox
-        $tenantId = SystemTenant::$currentTenantID;
+        $tenantId = SystemTenant::isInTenantSystem() ? SystemTenant::$currentTenantID : null;
 
-        if (SystemTenant::multitenancyEnabled()) {
+        if ($tenantId) {
+            # keeps the language of the tenant user, it cannot be read from the master database
+            $user->getPreference('language');
             SystemTenant::switchToMaster();
         }
 
@@ -319,12 +348,12 @@ class SpiceCRM2FAUtils
             /** @var TextMessage $sms */
             $sms = BeanFactory::newBean('TextMessages');
             $sms->mailbox_id = $mailboxId;
-            $sms->description = "Your CRM login code is $code";
+            $sms->description = self::composeCodeMessage($user, $code, 'sms')['body'];
             $sms->msisdn = $phoneNumber;
             $sms->send();
         }
 
-        if (SystemTenant::multitenancyEnabled()) {
+        if ($tenantId) {
             SystemTenant::switchToTenant($tenantId);
         }
     }
@@ -353,9 +382,11 @@ class SpiceCRM2FAUtils
 
 
         # send the code in the master system to use its mailbox
-        $tenantId = SystemTenant::$currentTenantID;
+        $tenantId = SystemTenant::isInTenantSystem() ? SystemTenant::$currentTenantID : null;
 
-        if (SystemTenant::multitenancyEnabled()) {
+        if ($tenantId) {
+            # keeps the language of the tenant user, it cannot be read from the master database
+            $user->getPreference('language');
             SystemTenant::switchToMaster();
         }
 
@@ -373,14 +404,15 @@ class SpiceCRM2FAUtils
             /** @var Email $email */
             $email = BeanFactory::newBean('Emails');
             $email->mailbox_id = $mailboxId;
-            $email->name = 'Verification Code';
-            $email->body = "Your CRM login code is $code";
+            $content = self::composeCodeMessage($user, $code, 'email');
+            $email->name = $content['subject'];
+            $email->body = $content['body'];
             $email->addEmailAddress('to', $emailAddress);
 
             $email->sendEmail();
         }
 
-        if (SystemTenant::multitenancyEnabled()) {
+        if ($tenantId) {
             SystemTenant::switchToTenant($tenantId);
         }
     }

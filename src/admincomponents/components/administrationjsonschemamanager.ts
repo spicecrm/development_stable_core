@@ -13,7 +13,8 @@ import {AdministrationJsonSchemaI, AdministrationJsonSchemaOptionI} from "../int
 import {language} from "../../services/language.service";
 import {outputToObservable, takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {AdministrationJsonSchemaCreateModal} from "./administrationjsonschemacreatemodal";
-import {SystemJsonSchemaEditorPaneT} from "../../systemcomponents/interfaces/systemcomponents.interfaces";
+import {SystemJsonSchemaEditor} from "../../systemcomponents/components/systemjsonschemaeditor";
+import {SystemJsonSchemaDefinitionI, SystemJsonSchemaEditorPaneT, SystemJsonSchemaScopeI} from "../../systemcomponents/interfaces/systemcomponents.interfaces";
 
 /**
  * manages the json schemas: the global and custom schemas are picked in the header, the selected one is edited below with the visual json schema editor or as raw json
@@ -95,12 +96,15 @@ export class AdministrationJsonSchemaManager implements OnInit {
     });
 
     /**
-     * whether the edited schema is valid json describing an object
+     * whether the edited schema is valid json describing an object whose fields are only assigned to scopes the schema defines
      */
     public readonly isValid = computed<boolean>(() => {
         try {
-            const definition = JSON.parse(this.draftDefinition());
-            return definition?.type == 'object' && !!definition.properties && !!this.draftLabel();
+            const definition: SystemJsonSchemaDefinitionI = JSON.parse(this.draftDefinition());
+            const scopes: SystemJsonSchemaScopeI[] = Array.isArray(definition?.['x-scopes']) ? definition['x-scopes'] : [];
+            const hasUnknownScope = SystemJsonSchemaEditor.findScopeAssignments(definition).some(assignment => !scopes.some(scope => scope.name == assignment.scope));
+
+            return definition?.type == 'object' && !!definition.properties && !!this.draftLabel() && !hasUnknownScope;
         } catch {
             return false;
         }

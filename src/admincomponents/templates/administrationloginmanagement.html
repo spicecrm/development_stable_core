@@ -1,33 +1,25 @@
 <div class="slds-grid slds-grid_vertical-align-center slds-p-around_small slds-border_bottom">
-  <system-icon icon="custom:custom62"></system-icon>
-  <h2 class="slds-text-heading_medium"><system-label label="LBL_LOGIN_MANAGEMENT"></system-label></h2>
+  <system-icon icon="custom:custom62"/>
+  <h2 class="slds-text-heading_medium"><system-label label="LBL_LOGIN_MANAGEMENT"/></h2>
 </div>
 
-<div class="slds-box slds-m-horizontal_medium slds-m-bottom_medium slds-m-top_medium" style="padding: 0">
-  <administration-login-restriction></administration-login-restriction>
-</div>
-
-<div system-to-bottom>
-  <div style="height: 50%" class="slds-p-bottom_medium slds-p-horizontal_medium">
-    <div class="slds-box slds-grid" style="height: 100%; padding: 0">
-      <div class="slds-size_1-of-2" style="height: 100%">
-        <administration-login-restriction-ip-addresses #whiteList color="white" [siblingComponent]="blackListComponent" style="display: block; height: 100%"></administration-login-restriction-ip-addresses>
-      </div>
-      <div class="slds-size_1-of-2 slds-border_left" style="height: 100%">
-        <administration-login-restriction-ip-addresses #blackList color="black" [siblingComponent]="whiteListComponent" style="display: block; height: 100%"></administration-login-restriction-ip-addresses>
-      </div>
-    </div>
-  </div>
-
-  <div style="height: 50%" class="slds-p-bottom_medium">
-    <div class="slds-grid slds-m-horizontal_medium slds-grid_vertical-align-start" style="height: 100%">
-      <div class="slds-size_1-of-2">
-        <administration-password-config class="slds-box slds-m-right_x-small slds-m-bottom_medium" style="padding: 0; display: block"></administration-password-config>
-        <administration-login-methods class="slds-box slds-m-right_x-small" style="padding: 0; display: block"></administration-login-methods>
-      </div>
-      <div class="slds-size_1-of-2" style="height: 100%">
-        <administration-blocked-users class="slds-box slds-m-left_x-small" style="padding: 0; display: block; height: 100%"></administration-blocked-users>
-      </div>
-    </div>
+<div class="slds-tabs_scoped spice-tabs_scoped-borderless">
+  <ul class="slds-tabs_scoped__nav" role="tablist">
+    @for (tab of tabs; track tab.id) {
+    <li class="slds-tabs_scoped__item" [class.slds-is-active]="activeTab() == tab.id" role="presentation">
+      <a class="slds-tabs_scoped__link" href="javascript:void(0);" role="tab" [attr.aria-selected]="activeTab() == tab.id" (click)="activeTab.set(tab.id)">
+        <system-label [label]="tab.label"/>
+      </a>
+    </li>
+    }
+  </ul>
+  <!-- the tabs are hidden and not removed, so unsaved changes survive a change of the tab -->
+  <div class="slds-tabs_scoped__content slds-p-around_none" role="tabpanel" system-to-bottom>
+    <administration-password-config class="spice-display-block slds-height_full" [class.slds-hide]="activeTab() != 'password'"/>
+    <administration-login-methods class="spice-display-block slds-height_full" [class.slds-hide]="activeTab() != 'twofactor'"/>
+    <administration-login-restriction class="spice-display-block slds-height_full" [class.slds-hide]="activeTab() != 'restrictions'"/>
+    <administration-login-restriction-ip-addresses #whiteList class="spice-display-block slds-height_full" [class.slds-hide]="activeTab() != 'whitelist'" color="white" [siblingComponent]="blackList"/>
+    <administration-login-restriction-ip-addresses #blackList class="spice-display-block slds-height_full" [class.slds-hide]="activeTab() != 'blacklist'" color="black" [siblingComponent]="whiteList"/>
+    <administration-blocked-users class="spice-display-block slds-height_full" [class.slds-hide]="activeTab() != 'blockedusers'"/>
   </div>
 </div>

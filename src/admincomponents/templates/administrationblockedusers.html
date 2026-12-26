@@ -1,27 +1,18 @@
-<div class="slds-grid slds-grid_vertical slds-p-around_medium" [system-overlay-loading-spinner]="isLoading" style="height: 100%">
-  <div class="slds-grid slds-grid_align-spread" [ngClass]="{'slds-border-bottom':blockedUsers.length === 0}">
-    <div class="slds-text-heading_small slds-m-bottom_x-small">
-      <system-label label="LBL_BLOCKED_USERS"></system-label>
-    </div>
-    <button (click)="loadBlockedUsers()" system-title="LBL_RELOAD" class="slds-button slds-button_icon slds-m-left_xx-small">
-      <system-button-icon icon="refresh"></system-button-icon>
+<div class="slds-grid slds-grid_vertical slds-height_full" [system-overlay-loading-spinner]="isLoading">
+  <div class="slds-shrink-none slds-grid slds-grid_align-end slds-theme_shade slds-border_bottom slds-p-horizontal_medium slds-p-vertical_x-small">
+    <button class="slds-button slds-button_icon slds-button_icon-border-filled" system-title="LBL_RELOAD" [disabled]="isLoading" (click)="loadBlockedUsers()">
+      <system-button-icon icon="refresh"/>
     </button>
   </div>
-  <div class="slds-scrollable_y" [ngClass]="{'slds-grow':blockedUsers.length!==0}">
-    <table class="slds-table slds-table_bordered slds-table_header-fixed" [ngStyle]="{borderBottom:blockedUsers.length===0?'none':'auto'}">
+  <div class="slds-grow slds-scrollable">
+    <table class="slds-table slds-table_bordered slds-table_header-fixed">
       <thead>
         <tr class="slds-text-title_caps">
           <th>
-            <div class="slds-truncate slds-p-horizontal_x-small">
-              <system-label label="LBL_USER_NAME"></system-label>
-            </div>
+            <div class="slds-truncate slds-p-around_x-small"><system-label label="LBL_USER_NAME"/></div>
           </th>
-          <th style="width: 100%">
-            <div class="slds-truncate slds-p-horizontal_x-small">
-              <system-label label="LBL_PERMANENT" style="display: inline-block"></system-label>
-              /
-              <system-label label="LBL_UNTIL" style="display: inline-block"></system-label>
-            </div>
+          <th class="slds-size_1-of-1">
+            <div class="slds-truncate slds-p-around_x-small"><system-label label="LBL_PERMANENT"/> / <system-label label="LBL_UNTIL"/></div>
           </th>
           <th></th>
         </tr>
@@ -34,7 +25,9 @@
           </td>
           <td class="slds-p-right_x-small">
             <div class="slds-truncate">
-              @if (user.login_blocked) { permanent } @if (!user.login_blocked && user.login_blocked_until) {
+              @if (user.login_blocked) {
+              <system-label label="LBL_PERMANENT"/>
+              } @if (!user.login_blocked && user.login_blocked_until) {
               <system-display-datetime [date]="user.login_blocked_until"></system-display-datetime>
               }
             </div>
@@ -52,10 +45,10 @@
         }
       </tbody>
     </table>
+    @if (!isLoading && blockedUsers.length === 0) {
+    <div class="slds-p-around_large slds-align_absolute-center">
+      <system-illustration-no-records><system-label label="MSG_NO_USERS_BLOCKED"/></system-illustration-no-records>
+    </div>
+    }
   </div>
-  @if (!isLoading && blockedUsers.length === 0) {
-  <div class="slds-grow slds-p-around_small slds-align_absolute-center">
-    <system-illustration-no-records><system-label label="MSG_NO_USERS_BLOCKED" /></system-illustration-no-records>
-  </div>
-  }
 </div>

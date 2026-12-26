@@ -4,6 +4,7 @@
 namespace SpiceCRM\modules\ServiceTickets;
 
 use DateTime;
+use SpiceCRM\includes\ErrorHandlers\ForbiddenException;
 use SpiceCRM\includes\SpiceBeans\BeanFactory;
 use SpiceCRM\includes\SpiceBeans\SpiceBean;
 use SpiceCRM\includes\SpiceNumberRanges\SpiceNumberRanges;
@@ -11,6 +12,7 @@ use SpiceCRM\includes\TimeDate;
 use SpiceCRM\includes\authentication\AuthenticationController;
 use SpiceCRM\extensions\modules\QuestionAnswers\QuestionAnsweringHandler;
 use SpiceCRM\includes\utils\SpiceUtils;
+use SpiceCRM\modules\SpiceACL\SpiceACL;
 
 class ServiceTicket extends SpiceBean
 {
@@ -75,14 +77,64 @@ class ServiceTicket extends SpiceBean
      *
      * @param array<string, mixed> $beanDataArray
      * @return void
+     * @throws ForbiddenException when the queue is changed without the list right on the service queues
      */
     public function mapFromRestArray($beanDataArray)
     {
         parent::mapFromRestArray($beanDataArray);
 
+        $this->checkQueueChange($beanDataArray['servicequeues'] ?? null);
+
         if ($this->isNew() && array_key_exists('assigned_user_id', $beanDataArray) && empty($beanDataArray['assigned_user_id'])) {
             $this->assigned_user_id = '';
         }
+    }
+
+    /**
+     * refuses a change of the queue on an existing ticket when the user has no list right on the service queues, the queue of a newly chosen category is allowed
+     *
+     * @param array{beans?: array<string, array>, beans_relations_to_delete?: array<string, array>}|null $queueLink
+     * @return void
+     * @throws ForbiddenException when the queue is changed without that right
+     */
+    private function checkQueueChange(?array $queueLink): void
+    {
+        if ($this->isNew() || SpiceACL::getInstance()->checkAccess('ServiceQueues', 'list')) return;
+
+        $currentQueueId = (string)$this->fetched_row['servicequeue_id'];
+        $linkedQueueIds = array_keys($queueLink['beans'] ?? []);
+
+        # the link is applied after the save and would set the queue there
+        $isLinkChanged = !empty($queueLink['beans_relations_to_delete']) || array_diff($linkedQueueIds, [$currentQueueId]);
+        $isFieldChanged = (string)$this->servicequeue_id !== $currentQueueId;
+
+        if ($isLinkChanged || ($isFieldChanged && !$this->isQueueOfNewCategory())) {
+            throw (new ForbiddenException('Forbidden to change the service queue.'))->setErrorCode('noQueueChange');
+        }
+    }
+
+    /**
+     * whether the queue is the one configured on a category that has just been chosen
+     *
+     * @return bool
+     */
+    private function isQueueOfNewCategory(): bool
+    {
+        if (empty($this->servicequeue_id)) return false;
+
+        foreach (['sysservicecategory_id1', 'sysservicecategory_id2', 'sysservicecategory_id3', 'sysservicecategory_id4'] as $field) {
+            if (empty($this->$field) || $this->$field == $this->fetched_row[$field]) continue;
+
+            $categoryId = $this->db->quote($this->$field);
+            $category = $this->db->fetchOne("SELECT servicequeue_id FROM sysservicecategories WHERE id = '$categoryId'");
+            if ($category && $category['servicequeue_id'] == $this->servicequeue_id) return true;
+
+            $treeNode = $this->db->fetchOne("SELECT add_params FROM syscategorytreenodes WHERE id = '$categoryId'");
+            $nodeParams = $treeNode ? json_decode(html_entity_decode((string)$treeNode['add_params']), true) : [];
+            if (($nodeParams['servicequeue_id'] ?? null) == $this->servicequeue_id) return true;
+        }
+
+        return false;
     }
 
     /**

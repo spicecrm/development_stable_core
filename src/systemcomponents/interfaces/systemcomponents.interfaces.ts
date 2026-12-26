@@ -332,6 +332,10 @@ export interface SystemJsonObjectPropertyI {
      * whether the property must be filled in, listed in the required keyword of the object schema
      */
     isRequired: boolean;
+    /**
+     * whether the property is only displayed while the object is edited, a nested object decides per property
+     */
+    isReadOnly: boolean;
 }
 
 /**
@@ -888,6 +892,134 @@ export interface PackageLoaderGroupDefinitionI {
 }
 
 /**
+ * the type of an entry in the templates tab of the package loader
+ */
+export type PackageLoaderTemplateTypeT = 'outputtemplates' | 'emailtemplates' | 'textmessagetemplates' | 'stylesheets';
+
+/**
+ * the state of a template on this system: not there, there with the same or with other content, or not loadable because the system has no table for it
+ */
+export type PackageLoaderTemplateStatusT = 'new' | 'identical' | 'changed' | 'unavailable';
+
+/**
+ * a template or stylesheet of the repository compared with this system
+ */
+export interface PackageLoaderTemplateI {
+    /**
+     * the type of the entry
+     */
+    type: PackageLoaderTemplateTypeT;
+    /**
+     * the id of the entry, the same on the repository and on this system
+     */
+    id: string;
+    /**
+     * the name of the entry on the repository
+     */
+    name: string;
+    /**
+     * the module the template is written for, empty when it has none
+     */
+    module: string;
+    /**
+     * the use of the template, a value of the type field of its module
+     */
+    templateType: string;
+    /**
+     * the language code of the template
+     */
+    language: string;
+    /**
+     * the state of the entry on this system
+     */
+    status: PackageLoaderTemplateStatusT;
+    /**
+     * the name of the matching entry on this system, empty when there is none
+     */
+    localName: string;
+}
+
+/**
+ * a template with the texts and the selection state its table row shows
+ */
+export interface PackageLoaderTemplateViewI {
+    /**
+     * type and id of the template, unique in the list
+     */
+    key: string;
+    /**
+     * the template itself
+     */
+    template: PackageLoaderTemplateI;
+    /**
+     * the label of the template type
+     */
+    typeLabel: string;
+    /**
+     * the translated use of the template
+     */
+    templateTypeName: string;
+    /**
+     * the translated name of the module
+     */
+    moduleName: string;
+    /**
+     * the label of the state on this system
+     */
+    statusLabel: string;
+    /**
+     * the badge theme of the state on this system
+     */
+    statusTheme: string;
+    /**
+     * false when there is nothing to load
+     */
+    isSelectable: boolean;
+    /**
+     * true while the template is ticked
+     */
+    isSelected: boolean;
+}
+
+/**
+ * the type filter of the templates tab
+ */
+export type PackageLoaderTemplateFilterT = 'all' | PackageLoaderTemplateTypeT;
+
+/**
+ * the status filter of the templates tab, open for the new and the changed ones together, selected for the ticked ones
+ */
+export type PackageLoaderTemplateStatusFilterT = 'all' | 'open' | 'new' | 'changed' | 'selected';
+
+/**
+ * an option of a filter dropdown of the templates tab
+ */
+export interface PackageLoaderTemplateFilterOptionI<T> {
+    /**
+     * the filter the option sets
+     */
+    filter: T;
+    /**
+     * the translated text with the number of templates the filter shows
+     */
+    text: string;
+}
+
+/**
+ * the number of templates and stylesheets a load wrote
+ */
+export interface PackageLoaderTemplateResultI {
+    /**
+     * the number of loaded templates
+     */
+    templates: number;
+    /**
+     * the number of loaded stylesheets, including the ones loaded along with a template
+     */
+    stylesheets: number;
+}
+
+/**
  * the step a package card is in while it loads or removes its package, empty when idle
  */
 export type PackageLoaderStepT = '' | 'package' | 'removing' | 'configuration';
@@ -1000,9 +1132,9 @@ export interface SystemTimezoneOptionI {
 export type SystemJsonSchemaFieldTypeT = 'text' | 'textarea' | 'html' | 'date' | 'time' | 'datetime' | 'dropdown' | 'multiselect' | 'address' | 'relate' | 'foreignkey' | 'decimal' | 'integer' | 'checkbox' | 'section' | 'table';
 
 /**
- * what the right pane of the json schema editor shows: the attributes of the selected entry, the preview of the form in display or edit mode, the schema as json or the details projected by the host
+ * what the right pane of the json schema editor shows: the attributes of the selected entry, the preview of the form in display or edit mode, the schema as json, the details projected by the host or the scopes and roles of the schema
  */
-export type SystemJsonSchemaEditorPaneT = 'field' | 'preview' | 'source' | 'details';
+export type SystemJsonSchemaEditorPaneT = 'field' | 'preview' | 'source' | 'details' | 'scopes';
 
 /**
  * where the values of a dropdown field of the json schema editor come from: entered by hand or taken from a domain validation
@@ -1039,6 +1171,79 @@ export interface SystemJsonSchemaOptionI {
      * the label key shown for the value
      */
     title?: string;
+}
+
+/**
+ * a scope of a json schema: a group of fields the roles of the schema get access to
+ */
+export interface SystemJsonSchemaScopeI {
+    /**
+     * the key the fields and the access of the roles refer to
+     */
+    name: string;
+    /**
+     * the label key shown for the scope
+     */
+    title?: string;
+}
+
+/**
+ * what a role may do with the fields of a scope: edit them, only see them, or not even that
+ */
+export type SystemJsonSchemaAccessT = 'edit' | 'display' | 'none';
+
+/**
+ * a role of a json schema, e.g. employee or hroffice: a form rendered with a role shows the fields its access allows
+ */
+export interface SystemJsonSchemaRoleI {
+    /**
+     * the key the forms refer to
+     */
+    name: string;
+    /**
+     * the label key shown for the role
+     */
+    title?: string;
+    /**
+     * the access per scope name, * for the fields without a scope; a scope not listed is not accessible
+     */
+    access?: {[scope: string]: SystemJsonSchemaAccessT};
+}
+
+/**
+ * a row of the access matrix of a json schema: a scope, or the fields without one, with the access of every role
+ */
+export interface SystemJsonSchemaAccessRowI {
+    /**
+     * the scope name, * for the fields without a scope
+     */
+    scope: string;
+    /**
+     * the translated name of the row
+     */
+    display: string;
+    /**
+     * the access of the roles, in their order
+     */
+    cells: {role: string, access: SystemJsonSchemaAccessT}[];
+}
+
+/**
+ * the json schema of an object as system-json-object renders it
+ */
+export interface SystemJsonObjectSchemaI {
+    /**
+     * the schemas of the properties
+     */
+    properties?: {[property: string]: {[keyword: string]: unknown}};
+    /**
+     * the names of the properties that must be filled in
+     */
+    required?: string[];
+    /**
+     * the roles limiting the access to the properties, on the root object only
+     */
+    'x-roles'?: SystemJsonSchemaRoleI[];
 }
 
 /**
@@ -1109,6 +1314,18 @@ export interface SystemJsonSchemaDefinitionI {
      * whether the value is sensitive, the api masks it when reading and keeps the stored value when the masked value is written back
      */
     'x-sensitive'?: boolean;
+    /**
+     * the scopes the fields of the schema can be assigned to, on the root object only
+     */
+    'x-scopes'?: SystemJsonSchemaScopeI[];
+    /**
+     * the roles with their access to the scopes, on the root object only
+     */
+    'x-roles'?: SystemJsonSchemaRoleI[];
+    /**
+     * the names of the scopes a property is assigned to, a property without any takes over the access of the section or table holding it
+     */
+    'x-scope'?: string[];
     /**
      * any other json schema keyword, kept as it is
      */

@@ -15,19 +15,26 @@ $routes = [
         'route' => '/authentication/passwordtoken/token/{token}',
         'class' => AuthenticateController::class,
         'function' => 'authResetPasswordByToken',
-        'description' => '',
+        'description' => 'sets a new password with the token the user received by email or SMS; a token is valid for one reset, for a limited time and for five attempts',
         'options' => ['noAuth' => true, 'adminOnly' => false, 'validate' => true],
         'parameters' => [
             'token' => [
                 'in' => 'path',
-                'description' => '',
+                'description' => 'the six digit token the user received',
                 'type' => ValidationMiddleware::TYPE_STRING,
                 'required' => true,
-                'example' => 'iie94894hjf'
+                'example' => '048213'
+            ],
+            'emailOrUsername' => [
+                'in' => 'body',
+                'description' => 'the email address or username the token was requested with',
+                'type' => ValidationMiddleware::TYPE_STRING,
+                'required' => true,
+                'example' => 'max.mustermann@twentyreasons.com'
             ],
             'newPassword' => [
                 'in' => 'body',
-                'description' => '',
+                'description' => 'the new password, has to meet the password guideline of the system',
                 'type' => ValidationMiddleware::TYPE_STRING,
                 'required' => true,
                 'example' => 'newP@$$word1!!'
@@ -39,13 +46,13 @@ $routes = [
         'route' => '/authentication/passwordtoken/email/{emailAddress}',
         'class' => AuthenticateController::class,
         'function' => 'authSendTokenToUser',
-        'description' => '',
+        'description' => 'sends a six digit token to set a new password by email or SMS, the response is the same whether the account exists or not',
         'options' => ['noAuth' => true, 'adminOnly' => false],
         'parameters' => [
             'emailAddress' => [
                 'in' => 'path',
-                'description' => '',
-                'type' => ValidationMiddleware::TYPE_EMAIL,
+                'description' => 'the email address or username of the user',
+                'type' => ValidationMiddleware::TYPE_STRING,
                 'required' => true,
                 'example' => 'max.mustermann@twentyreasons.com'
             ],

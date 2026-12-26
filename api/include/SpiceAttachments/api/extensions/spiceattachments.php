@@ -86,7 +86,7 @@ $routes = [
         'route'       => '/common/spiceattachments/count/module/{beanName}',
         'class'       => SpiceAttachmentsController::class,
         'function'    => 'getAttachmentsCountPerBean',
-        'description' => 'get spice attachments count for the bean ids given as input',
+        'description' => 'returns the attachments of each of the given records, keyed by the record id; the list is empty for a record the user may not view',
         'options'     => ['noAuth' => false, 'adminOnly' => false, 'validate' => false],
         'parameters'  => [
             'beanName' => [
@@ -604,7 +604,7 @@ $routes = [
         'function'    => 'cloneAttachments',
         'scope'       => 'edit',
         'mcpToolName' => 'attach_files_to_record',
-        'description' => 'attaches files that are already attached to one record (the source, e.g. an Email or a Document) to another record (the target, e.g. an Account or a Case) by copying their attachment entries; the file content itself is shared, not duplicated. Requires view access to the source record. Without selectedFileIds, selectedFiles or categoryId all attachments of the source record (the 100 most recent) are copied. To copy only some files, pass the ids of the chosen attachment entries of the source record in selectedFileIds - if none of them belongs to the source record nothing is copied. Returns the array of the newly created attachment entries on the target record (each with its new id, filename, filesize, file_mime_type, display_name, category_ids).',
+        'description' => 'attaches files that are already attached to one record (the source, e.g. an Email or a Document) to another record (the target, e.g. an Account or a Case) by copying their attachment entries; the file content itself is shared, not duplicated. Requires view access to the source record and edit access to the target record. Without selectedFileIds, selectedFiles or categoryId all attachments of the source record (the 100 most recent) are copied. To copy only some files, pass the ids of the chosen attachment entries of the source record in selectedFileIds - if none of them belongs to the source record nothing is copied. Returns the array of the newly created attachment entries on the target record (each with its new id, filename, filesize, file_mime_type, display_name, category_ids).',
         'options'     => ['noAuth' => false, 'adminOnly' => false, 'validate' => true],
         'parameters'  => [
             'beanName' => [
@@ -652,7 +652,7 @@ $routes = [
             'selectedFiles' => [
                 'in' => 'body',
                 'type'        => ValidationMiddleware::TYPE_ARRAY,
-                'description' => 'legacy: complete attachment entries (as returned by the attachment list) to copy, used by the email client; prefer selectedFileIds',
+                'description' => 'legacy: attachment entries (as returned by the attachment list) to copy, used by the email client; only their id and display_name are evaluated, prefer selectedFileIds',
                 'required' => false
             ],
             'excludedFileIds' => [

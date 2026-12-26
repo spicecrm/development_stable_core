@@ -8,7 +8,7 @@ import {ngModelProvider, SystemInputGeneric} from "./systeminputgeneric";
 import {
     SystemJsonObjectPropertyI,
     SystemJsonObjectPropertyKindT,
-    SystemJsonObjectPropertyOptionI, SystemJsonRelateValueI, SystemJsonForeignKeyI, SystemJsonObjectMessageI} from "../interfaces/systemcomponents.interfaces";
+    SystemJsonObjectPropertyOptionI, SystemJsonRelateValueI, SystemJsonForeignKeyI, SystemJsonObjectMessageI, SystemJsonObjectSchemaI, SystemJsonSchemaAccessT} from "../interfaces/systemcomponents.interfaces";
 import {language} from "../../services/language.service";
 import {metadata} from "../../services/metadata.service";
 import {userpreferences} from "../../services/userpreferences.service";
@@ -40,7 +40,12 @@ export class SystemJsonObject extends SystemInputGeneric<{[property: string]: un
     /**
      * json schema of the object, the inputs are rendered from schema.properties
      */
-    public schema = input<{properties?: {[property: string]: {[keyword: string]: unknown}}, required?: string[]}>({});
+    public schema = input<SystemJsonObjectSchemaI>({});
+
+    /**
+     * the role the object is edited with, its access decides which properties are edited, displayed or hidden; without a role all are edited
+     */
+    public role = input<string>('');
 
     /**
      * when true the required properties that are empty are marked as errors, set by the field after a failed validation
@@ -53,12 +58,17 @@ export class SystemJsonObject extends SystemInputGeneric<{[property: string]: un
     public useRawValue = input<boolean>(false);
 
     /**
-     * the properties of the schema to render, recomputed when the schema changes
+     * the schema as the role sees it
+     */
+    private readonly visibleSchema = computed<SystemJsonObjectSchemaI>(() => SystemJsonObject.filterByRole(this.schema(), this.role()));
+
+    /**
+     * the properties of the schema to render, recomputed when the schema or the role changes
      */
     public readonly properties = computed<SystemJsonObjectPropertyI[]>(() => {
-        const required = this.schema()?.required ?? [];
+        const required = this.visibleSchema()?.required ?? [];
 
-        return Object.entries(this.schema()?.properties ?? {}).map(([name, definition]) => {
+        return Object.entries(this.visibleSchema()?.properties ?? {}).map(([name, definition]) => {
             const type = (definition.type as string) || 'string';
             const items = definition.items as {[keyword: string]: unknown} | undefined;
             const isMultiselect = type === 'array' && !!items && items.type !== 'object';
@@ -77,7 +87,8 @@ export class SystemJsonObject extends SystemInputGeneric<{[property: string]: un
                 defaultModule: definition['x-default-module'] as string,
                 foreignKey: definition['x-foreignkey'] as SystemJsonForeignKeyI,
                 isHalfWidth: !['array', 'object', 'textarea', 'html', 'multiselect', 'address'].includes(kind),
-                isRequired: required.includes(name)
+                isRequired: required.includes(name),
+                isReadOnly: kind !== 'object' && definition.readOnly === true
             };
         });
     });
@@ -86,7 +97,7 @@ export class SystemJsonObject extends SystemInputGeneric<{[property: string]: un
      * the names of the required properties that are empty, only while showRequiredErrors is set
      */
     public readonly missingProperties = computed<Set<string>>(() =>
-        new Set(this.showRequiredErrors() ? SystemJsonObject.findMissingRequired(this.schema(), this.value()).filter(path => !path.includes('.')) : [])
+        new Set(this.showRequiredErrors() ? SystemJsonObject.findMissingRequired(this.visibleSchema(), this.value()).filter(path => !path.includes('.')) : [])
     );
 
     /**
@@ -202,6 +213,87 @@ export class SystemJsonObject extends SystemInputGeneric<{[property: string]: un
             SystemJsonObject.loadForeignKeyRows(table, this.backend, this.configurationService).subscribe(rows => this.foreignKeyRows.update(loaded => ({...loaded, [table]: rows})));
         }
     });
+
+    /**
+     * the object schema as a role sees it: hidden properties are left out, displayed ones are marked readOnly and never required; the schema itself without a role or when it defines none
+     * @param schema
+     * @param role a role the schema does not define sees nothing
+     */
+    public static filterByRole<T extends SystemJsonObjectSchemaI>(schema: T | undefined, role: string | undefined): T | undefined {
+        const roles = schema?.['x-roles'];
+        if (!role || !Array.isArray(roles) || !roles.length) return schema;
+
+        const access = roles.find(candidate => candidate.name == role)?.access ?? {};
+        return SystemJsonObject.reduceObject(schema, access, access['*'] ?? 'none');
+    }
+
+    /**
+     * the object schema with its properties reduced to the access of a role, only editable ones stay required
+     * @param schema
+     * @param access the access of the role per scope
+     * @param inherited the access of the properties without a scope of their own
+     */
+    private static reduceObject<T extends SystemJsonObjectSchemaI>(schema: T, access: {[scope: string]: SystemJsonSchemaAccessT}, inherited: SystemJsonSchemaAccessT): T {
+        const properties: {[property: string]: {[keyword: string]: unknown}} = {};
+        for (const [name, definition] of Object.entries(schema.properties ?? {})) {
+            const visible = SystemJsonObject.reduceProperty(definition, access, inherited);
+            if (visible) properties[name] = visible;
+        }
+
+        return {...schema, properties, required: (schema.required ?? []).filter(name => properties[name] && SystemJsonObject.isEditable(properties[name]))};
+    }
+
+    /**
+     * a property reduced to the access of a role, undefined when it is hidden: a section or table is shown while one of its fields is, the rows of a table the role may not edit itself are fixed
+     * @param definition
+     * @param access
+     * @param inherited
+     */
+    private static reduceProperty(definition: {[keyword: string]: unknown}, access: {[scope: string]: SystemJsonSchemaAccessT}, inherited: SystemJsonSchemaAccessT): {[keyword: string]: unknown} | undefined {
+        const scopes = Array.isArray(definition['x-scope']) ? definition['x-scope'] as string[] : [];
+        const granted = scopes.map(scope => access[scope]);
+        const ownAccess = !scopes.length ? inherited : granted.includes('edit') ? 'edit' : granted.includes('display') ? 'display' : 'none';
+
+        // a role that cannot add entries cannot be asked for a number of them
+        const {minItems, ...unlimited} = definition;
+
+        if (SystemJsonObject.isSection(definition)) {
+            const section = SystemJsonObject.reduceObject(definition, access, ownAccess);
+            return Object.keys(section.properties).length ? section : undefined;
+        }
+
+        if (definition.type == 'array' && (definition.items as {type?: string})?.type == 'object') {
+            const items: SystemJsonObjectSchemaI = SystemJsonObject.reduceObject(definition.items, access, ownAccess);
+            const columns = Object.values(items.properties);
+            if (!columns.length) return undefined;
+
+            const hasEditableColumn = columns.some(column => SystemJsonObject.isEditable(column));
+            if (hasEditableColumn && ownAccess == 'edit') return {...definition, items};
+
+            return {...unlimited, items, [hasEditableColumn ? 'x-fixed-rows' : 'readOnly']: true};
+        }
+
+        if (ownAccess == 'none') return undefined;
+        return ownAccess == 'edit' ? definition : {...unlimited, readOnly: true};
+    }
+
+    /**
+     * whether a property is a section, an object with fields of its own rather than an address or a relate value
+     * @param definition
+     */
+    private static isSection(definition: {[keyword: string]: unknown}): boolean {
+        return definition.type == 'object' && definition.format != 'relate' && definition.format != 'address';
+    }
+
+    /**
+     * whether a property can be edited, a section when one of its fields can
+     * @param definition
+     */
+    private static isEditable(definition: {[keyword: string]: unknown}): boolean {
+        if (!SystemJsonObject.isSection(definition)) return definition.readOnly !== true;
+
+        return Object.values((definition as SystemJsonObjectSchemaI).properties ?? {}).some(property => SystemJsonObject.isEditable(property));
+    }
 
     /**
      * the paths (e.g. contract.start_date) of the required properties of the schema that are empty in the value and of the incomplete tables, nested objects included

@@ -57,6 +57,9 @@
         <li class="slds-tabs_scoped__item" [class.slds-is-active]="pane() == 'details'" role="presentation">
           <a class="slds-tabs_scoped__link" role="tab" href="javascript:void(0);" [attr.aria-selected]="pane() == 'details'" (click)="pane.set('details')"><system-label label="LBL_DETAILS"/></a>
         </li>
+        <li class="slds-tabs_scoped__item" [class.slds-is-active]="pane() == 'scopes'" role="presentation">
+          <a class="slds-tabs_scoped__link" role="tab" href="javascript:void(0);" [attr.aria-selected]="pane() == 'scopes'" (click)="pane.set('scopes')"><system-label label="LBL_SCOPES_AND_ROLES"/></a>
+        </li>
       </ul>
       <div class="slds-tabs_scoped__content slds-grow slds-grid slds-grid_vertical" style="min-height: 0" role="tabpanel">
         @if (pane() == 'preview') {
@@ -64,11 +67,21 @@
           <system-checkbox-toggle class="slds-p-right_medium" label="LBL_EDIT_MODE" [ngModel]="isPreviewEditMode()" (ngModelChange)="isPreviewEditMode.set($event)"/>
           <system-checkbox-toggle class="slds-p-right_medium" label="LBL_VALIDATION" [ngModel]="isPreviewValidated()" (ngModelChange)="isPreviewValidated.set($event)"/>
           <system-checkbox-toggle label="LBL_JSON" [ngModel]="isPreviewJsonShown()" (ngModelChange)="isPreviewJsonShown.set($event)"/>
+          @if (roleDisplays().length) {
+          <div class="slds-col_bump-left slds-size_1-of-1 slds-medium-size_1-of-3 slds-grid slds-grid_vertical-align-center">
+            <span class="slds-p-right_x-small"><system-label label="LBL_ROLE"/></span>
+            <system-select class="slds-grow" [idOnly]="true" [ngModel]="previewRole()" (ngModelChange)="pickedPreviewRole.set($event || '')">
+              @for (role of roleDisplays(); track role.value + role.display) {
+              <system-select-option [value]="role.value" [display]="role.display"/>
+              }
+            </system-select>
+          </div>
+          }
         </div>
         <div class="slds-scrollable_y slds-grow slds-p-horizontal_xx-small" style="min-height: 0; margin: 0 -1rem -1rem -1rem">
           <div class="slds-grid slds-wrap">
             <div class="slds-size_1-of-1" [class.slds-large-size_2-of-3]="isPreviewJsonShown()">
-              <system-json-object [schema]="schema()" [disabled]="!isPreviewEditMode()" [showRequiredErrors]="isPreviewValidated()" [ngModel]="previewValues()" (ngModelChange)="previewValues.set($event)"/>
+              <system-json-object [schema]="schema()" [role]="previewRole()" [disabled]="!isPreviewEditMode()" [showRequiredErrors]="isPreviewValidated()" [ngModel]="previewValues()" (ngModelChange)="previewValues.set($event)"/>
             </div>
             @if (isPreviewJsonShown()) {
             <div class="slds-size_1-of-1 slds-large-size_1-of-3 slds-p-around_xx-small">
@@ -84,6 +97,102 @@
             <label class="slds-form-element__label"><system-label label="LBL_DESCRIPTION"/></label>
             <system-input-textarea [rows]="6" [disabled]="disabled()" [ngModel]="description()" (ngModelChange)="setDescription($event)"/>
           </div>
+        </div>
+        } @else if (pane() == 'scopes') {
+        <div class="slds-scrollable_y slds-grow">
+          <div class="slds-grid slds-grid_vertical-align-center">
+            <h3 class="slds-form-element__label slds-grow"><system-label label="LBL_SCOPES"/></h3>
+            <button class="slds-button slds-button_icon slds-button_icon-border-filled" system-title="LBL_ADD_SCOPE" [disabled]="disabled()" (click)="addAccessEntry('x-scopes')">
+              <system-button-icon icon="add"/>
+            </button>
+          </div>
+          <table class="slds-table slds-table_bordered slds-m-top_xx-small">
+            <thead>
+              <tr class="slds-line-height_reset">
+                <th scope="col"><system-label label="LBL_KEY"/></th>
+                <th scope="col"><system-label label="LBL_LABEL"/></th>
+                <th scope="col"><system-label label="LBL_FIELDS"/></th>
+                <th scope="col" class="slds-cell-shrink"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (scope of scopes(); track $index; let index = $index) {
+              <tr>
+                <td><system-input-text [disabled]="disabled()" [ngModel]="scope.name" (ngModelChange)="renameScope(index, $event)"/></td>
+                <td><system-input-label [disabled]="disabled()" [ngModel]="scope.title" (ngModelChange)="setAccessEntryTitle('x-scopes', index, $event)"/></td>
+                <td class="slds-cell-wrap">{{scopeUsages()[scope.name]}}</td>
+                <td class="slds-cell-shrink">
+                  <button class="slds-button slds-button_icon" system-title="LBL_DELETE" [disabled]="disabled() || !!scopeUsages()[scope.name]" (click)="removeScope(index)">
+                    <system-button-icon icon="delete"/>
+                  </button>
+                </td>
+              </tr>
+              } @empty {
+              <tr><td colspan="4" class="slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></td></tr>
+              }
+            </tbody>
+          </table>
+          <div class="slds-grid slds-grid_vertical-align-center slds-m-top_medium">
+            <h3 class="slds-form-element__label slds-grow"><system-label label="LBL_ROLES"/></h3>
+            <button class="slds-button slds-button_icon slds-button_icon-border-filled" system-title="LBL_ADD_ROLE" [disabled]="disabled()" (click)="addAccessEntry('x-roles')">
+              <system-button-icon icon="add"/>
+            </button>
+          </div>
+          <table class="slds-table slds-table_bordered slds-m-top_xx-small">
+            <thead>
+              <tr class="slds-line-height_reset">
+                <th scope="col"><system-label label="LBL_KEY"/></th>
+                <th scope="col"><system-label label="LBL_LABEL"/></th>
+                <th scope="col" class="slds-cell-shrink"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (role of roles(); track $index; let index = $index) {
+              <tr>
+                <td><system-input-text [disabled]="disabled()" [ngModel]="role.name" (ngModelChange)="renameRole(index, $event)"/></td>
+                <td><system-input-label [disabled]="disabled()" [ngModel]="role.title" (ngModelChange)="setAccessEntryTitle('x-roles', index, $event)"/></td>
+                <td class="slds-cell-shrink">
+                  <button class="slds-button slds-button_icon" system-title="LBL_DELETE" [disabled]="disabled()" (click)="removeRole(index)">
+                    <system-button-icon icon="delete"/>
+                  </button>
+                </td>
+              </tr>
+              } @empty {
+              <tr><td colspan="3" class="slds-text-color_weak"><system-label label="MSG_NO_RECORDS_FOUND"/></td></tr>
+              }
+            </tbody>
+          </table>
+          @if (roles().length) {
+          <h3 class="slds-form-element__label slds-m-top_medium"><system-label label="LBL_ACCESS"/></h3>
+          <div class="slds-scrollable_x">
+            <table class="slds-table slds-table_bordered slds-table_col-bordered">
+              <thead>
+                <tr class="slds-line-height_reset">
+                  <th scope="col"><system-label label="LBL_SCOPES"/></th>
+                  @for (role of roleDisplays(); track role.value) {
+                  <th scope="col">{{role.display}}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of accessRows(); track row.scope) {
+                <tr>
+                  <th scope="row">{{row.display}}</th>
+                  @for (cell of row.cells; track cell.role) {
+                  <td>
+                    <select class="slds-select" [disabled]="disabled()" [ngModel]="cell.access" (ngModelChange)="setAccess(cell.role, row.scope, $event)">
+                      @for (option of accessOptions; track option.value) {
+                      <option [value]="option.value">{{option.display}}</option>
+                      }
+                    </select>
+                  </td>
+                  }
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          }
         </div>
         } @else if (pane() == 'source') {
         <system-source-editor language="json" [canOpenInModal]="false" [ngModel]="value()" (ngModelChange)="setSource($event)" class="slds-grow" style="min-height: 0"/>
@@ -295,6 +404,16 @@
         </table>
       </div>
       }
+      }
+      @if (scopeDisplays().length) {
+      <fieldset class="slds-form-element slds-p-vertical_x-small">
+        <legend class="slds-form-element__legend slds-form-element__label"><system-label label="LBL_SCOPES"/></legend>
+        <div class="slds-form-element__control slds-grid slds-wrap">
+          @for (scope of scopeDisplays(); track scope.value) {
+          <system-checkbox class="slds-p-right_medium" [disabled]="disabled()" [ngModel]="selectedScopes().has(scope.value)" (ngModelChange)="setSelectedScope(scope.value, $event)">{{scope.display}}</system-checkbox>
+          }
+        </div>
+      </fieldset>
       }
     </div>
     } @else {

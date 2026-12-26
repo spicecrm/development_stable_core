@@ -116,7 +116,7 @@ class UsersController
 
         # gateway mailbox does not require email template. The template must be defined on the gateway server
         if ($configs->mailboxId != 'gateway') {
-            $template = SpiceCRMPasswordUtils::getChannelTemplateByType($user, 'sendUsername', $configs->channel);
+            $template = SpiceCRMPasswordUtils::getSelectedTemplate($user, 'passwordsetting.send_username_template_id', 'sendUsername', $configs->channel);
         }
 
         $user->sendCredentialToUser($template, 'username', ['username' => $user->user_name, 'source_frontend_url' => (new System())->frontend_url()]);

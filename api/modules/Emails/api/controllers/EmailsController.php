@@ -332,10 +332,13 @@ class EmailsController
      * @param $res
      * @param $args
      * @return mixed
+     * @throws ForbiddenException when the user may not view the record of the attachment
+     * @throws NotFoundException when the attachment does not exist
      * @throws Exception
      */
     public function previewMsgFromAttachment(Request $req, Response $res, array $args): Response {
         $attachmentId = filter_var($args['attachmentId'], FILTER_SANITIZE_STRING);
+        SpiceAttachments::getAccessibleAttachment($attachmentId);
         $attachment   = json_decode(SpiceAttachments::getAttachment($attachmentId));
         $email = BeanFactory::getBean('Emails');
         $email->convertMsgToEmail($attachment->filemd5);

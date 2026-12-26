@@ -25,14 +25,34 @@ use SpiceCRM\modules\SpiceACL\SpiceACL;
 class OutputTemplatesController
 {
     /**
+     * stops the output of a record the current user may not view; a record that is not saved yet has nothing to protect
+     * @param string|null $module
+     * @param string|null $recordId
+     * @return void
+     * @throws ForbiddenException when the user may not view the record
+     */
+    private function checkViewAccess(?string $module, ?string $recordId): void
+    {
+        if (empty($module) || empty($recordId)) return;
+
+        $record = BeanFactory::getBean($module, $recordId);
+        if ($record && !$record->ACLAccess('view')) {
+            throw (new ForbiddenException('not allowed to view this record'))->setErrorCode('noModuleView');
+        }
+    }
+
+    /**
      * live compile html content
      * @param Request $req
      * @param Response $res
      * @param array $args
      * @return Response
+     * @throws ForbiddenException when the user may not view the record
      */
     public function liveCompileHtml(Request $req, Response $res, array $args): Response
     {
+        $this->checkViewAccess($args['parentmodule'], $args['parentid']);
+
         $params = $req->getParsedBody();
         /** @var OutputTemplate $outputTemplate */
         $outputTemplate = BeanFactory::getBean("OutputTemplates", $args['id']);
@@ -43,9 +63,19 @@ class OutputTemplatesController
         return $res->withJson(['html' => $outputTemplate->parse($bean, $field)]);
     }
 
+    /**
+     * the html of a record filled into an output template
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws ForbiddenException when the user may not view the record
+     * @throws Exception when the output cannot be created
+     */
     public function compile(Request $req, Response $res, array $args): Response {
         $bean = BeanFactory::getBean('OutputTemplates', $args['id']);
         $bean->bean_id = $args['bean_id'];
+        $this->checkViewAccess($bean->module_name, $bean->bean_id);
         return $res->withJson(['content' => $bean->translateBody(), 'filename' => $bean->getFileName()]);
 
     }
@@ -105,6 +135,7 @@ class OutputTemplatesController
      * @param string $module
      * @param array $ids
      * @return string
+     * @throws ForbiddenException when the user may not view one of the records
      * @throws Exception
      */
     public function generateBulkPDFForIds(string $templateId, string $module, array $ids): string
@@ -113,6 +144,8 @@ class OutputTemplatesController
         $outputTemplate = BeanFactory::getBean('OutputTemplates', $templateId, ['forceRetrieve' => true]);
 
         $html = "";
+
+        foreach ($ids as $id) $this->checkViewAccess($module, $id);
 
         foreach ($ids as $id) {
 
@@ -128,6 +161,15 @@ class OutputTemplatesController
         return base64_encode($outputTemplate->getPdfContent());
     }
 
+    /**
+     * the pdf of a record filled into the template content sent by the client
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws ForbiddenException when the user may not view the record
+     * @throws Exception when the output cannot be created
+     */
     public function previewpdf(Request $req, Response $res, array $args): Response {
         $body = $req->getParsedBody();
         $bean = BeanFactory::getBean('OutputTemplates');
@@ -147,6 +189,7 @@ class OutputTemplatesController
         $bean->language = $body['language'];
         $bean->module_name = $body['parentype'];
         $bean->bean_id = $body['parentid'];
+        $this->checkViewAccess($bean->module_name, $bean->bean_id);
         $file = $bean->getPdfContent();
 
         $response = [ 'content' => base64_encode( $file ), 'filename' => $bean->getFileName() ];
@@ -154,6 +197,15 @@ class OutputTemplatesController
         return $res->withJson( $response );
     }
 
+    /**
+     * the html of a record filled into the template content sent by the client
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws ForbiddenException when the user may not view the record
+     * @throws Exception when the output cannot be created
+     */
     public function previewhtml(Request $req, Response $res, array $args): Response {
         $body = $req->getParsedBody();
         /** @var OutputTemplate $bean */
@@ -166,18 +218,38 @@ class OutputTemplatesController
         $bean->stylesheet_id = $body['stylesheet_id'];
         $bean->module_name = $body['parentype'];
         $bean->bean_id = $body['parentid'];
+        $this->checkViewAccess($bean->module_name, $bean->bean_id);
         return $res->withJson(['content' => $bean->translateBody(), 'filename' => $bean->getFileName()]);
 
     }
 
+    /**
+     * the pdf of a record as a file
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws ForbiddenException when the user may not view the record
+     * @throws Exception when the output cannot be created
+     */
     public function convertToFormat(Request $req, Response $res, array $args): Response {
         $bean = BeanFactory::getBean('OutputTemplates', $args['id']);
         $bean->bean_id = $args['bean_id'];
+        $this->checkViewAccess($bean->module_name, $bean->bean_id);
         $file = $bean->getPdfContent();
         $res->getBody()->write($file);
         return $res->withHeader('Content-Type', 'application/pdf');
     }
 
+    /**
+     * the pdf of a record as base64, with bean_data filled with values that are not saved
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws ForbiddenException when the user may not view the record
+     * @throws Exception when the output cannot be created
+     */
     public function convertToBase64(Request $req, Response $res, array $args): Response {
 
         $params = $req->getParsedBody();
@@ -185,6 +257,7 @@ class OutputTemplatesController
         /** @var OutputTemplate $outputTemplate */
         $outputTemplate = BeanFactory::getBean('OutputTemplates', $args['id']);
         $outputTemplate->bean_id = $args['bean_id'];
+        $this->checkViewAccess($outputTemplate->module_name, $outputTemplate->bean_id);
 
         if (is_array($params['bean_data']) && count($params['bean_data']) > 0) {
 
@@ -262,9 +335,13 @@ class OutputTemplatesController
      * @param Response $res
      * @param array $args
      * @return Response
+     * @throws ForbiddenException when the user may not view the parent record
+     * @throws NotFoundException when the parent record does not exist
      */
     public function liveCompileEmailBody(Request $req, Response $res, array $args): Response
     {
+        $this->checkViewAccess($args['parentmodule'], $args['parentid']);
+
         $params = $req->getParsedBody();
 
         $templateBean = BeanFactory::getBean($args['module'], $args['id']);

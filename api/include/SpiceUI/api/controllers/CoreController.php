@@ -5,6 +5,7 @@ namespace SpiceCRM\includes\SpiceUI\api\controllers;
 
 use Exception;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use SpiceCRM\includes\authentication\SpiceCRMAuthenticate\SpiceCRMPasswordUtils;
 use SpiceCRM\includes\authentication\AuthenticationController;
 use SpiceCRM\includes\ErrorHandlers\BadRequestException;
 use SpiceCRM\includes\ErrorHandlers\ServiceUnavailableException;
@@ -60,7 +61,7 @@ class CoreController
             'LBL_SAVE', 'LBL_SELECT_2FA_METHOD', 'LBL_CODE', 'LBL_TOTP_AUTHENTICATION', 'MSG_AUTHENTICATOR_INSTRUCTIONS', 'MSG_OLD_PWD_NOT_AS_NEW',
             'LBL_REMEMBER_DEVICE', 'LBL_CONFIRM', 'LBL_SMS', 'LBL_EMAIL', 'MSG_TOTP_GENERATING_CODE', 'LBL_SENDING', 'LBL_SENT', 'ERR_FAILED_TO_EXECUTE',
             'ERR_RECOVERY_MODE_ENABLED', 'ERR_MAINTENANCE_MODE_ENABLED', 'LBL_FORGOT_PASSWORD', 'LBL_EMAIL_ADDRESS_OR_USER_NAME', 'LBL_SEND',
-            'MSG_TOKEN_WAS_SENT_VIA_EMAIL', 'LBL_ENTER_NEW_PASSWORD', 'LBL_REPEAT_NEW_PASSWORD', 'LBL_RESET_PASSWORD',
+            'MSG_TOKEN_WAS_SENT_VIA_EMAIL', 'MSG_TOKEN_WAS_SENT_VIA_SMS', 'LBL_ENTER_NEW_PASSWORD', 'LBL_REPEAT_NEW_PASSWORD', 'LBL_RESET_PASSWORD',
             'LBL_LOGIN_WITH_PASSKEY', 'LBL_TO', 'MSG_RESEND_CODE_VIA_EMAIL', 'MSG_RESEND_CODE_VIA_SMS', 'LBL_PROCESSING'
         ]);
 
@@ -76,7 +77,7 @@ class CoreController
             'languages' => $languages,
             'loginSidebarUrl' => isset ($config['uiLoginSidebarUrl'][0]) ? $config['uiLoginSidebarUrl'] : false,
             'displayloginsidebar' => $config['uiDisplayLoginSidebar'] ?: false,
-            'allowForgotPass' => (bool)( $config['uiAllowForgotPass'] ),
+            'allowForgotPass' => SpiceCRMPasswordUtils::isPasswordResetEnabled(),
             'assets' => $uiRestHandler->getAssets(),
             'publicRoutes' => SpiceUIRoutesController::getPublicRoutes()
         ];

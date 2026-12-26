@@ -4,6 +4,8 @@
 import {Component, computed, DestroyRef, inject, Injector, model, signal, WritableSignal} from '@angular/core';
 import {ngModelProvider, SystemInputGeneric} from "./systeminputgeneric";
 import {
+    SystemJsonSchemaAccessRowI,
+    SystemJsonSchemaAccessT,
     SystemJsonSchemaDefinitionI,
     SystemJsonSchemaEditorNodeI,
     SystemJsonSchemaEditorPaneT,
@@ -11,6 +13,8 @@ import {
     SystemJsonSchemaFieldTypeT,
     SystemJsonSchemaOptionI,
     SystemJsonSchemaOptionSourceT,
+    SystemJsonSchemaRoleI,
+    SystemJsonSchemaScopeI,
     SystemJsonForeignKeyI
 } from "../interfaces/systemcomponents.interfaces";
 import {language} from "../../services/language.service";
@@ -81,6 +85,11 @@ export class SystemJsonSchemaEditor extends SystemInputGeneric<string> {
     public readonly domainValidationNames: string[];
 
     /**
+     * the access a role can have to a scope, with its translated name
+     */
+    public readonly accessOptions: {value: SystemJsonSchemaAccessT, display: string}[];
+
+    /**
      * the schema being edited
      */
     public schema: WritableSignal<SystemJsonSchemaDefinitionI> = signal<SystemJsonSchemaDefinitionI>({type: 'object', properties: {}});
@@ -112,6 +121,11 @@ export class SystemJsonSchemaEditor extends SystemInputGeneric<string> {
     public isPreviewJsonShown: WritableSignal<boolean> = signal<boolean>(false);
 
     /**
+     * the role picked in the preview, empty to edit all fields
+     */
+    public pickedPreviewRole: WritableSignal<string> = signal<string>('');
+
+    /**
      * the values entered in the preview as formatted json
      */
     public readonly previewJson = computed<string>(() => JSON.stringify(this.previewValues() ?? {}, null, 2));
@@ -120,6 +134,63 @@ export class SystemJsonSchemaEditor extends SystemInputGeneric<string> {
      * the description of the schema, what it captures and why
      */
     public readonly description = computed<string>(() => (this.schema().description as string) ?? '');
+
+    /**
+     * the scopes the fields of the schema can be assigned to
+     */
+    public readonly scopes = computed<SystemJsonSchemaScopeI[]>(() => Array.isArray(this.schema()['x-scopes']) ? this.schema()['x-scopes'] : []);
+
+    /**
+     * the labels, or the keys without one, of the fields assigned to each scope as one text, keyed by scope name; a scope listed here cannot be removed
+     */
+    public readonly scopeUsages = computed<{[scope: string]: string}>(() => {
+        const usages: {[scope: string]: string[]} = {};
+        for (const {scope, name, title} of SystemJsonSchemaEditor.findScopeAssignments(this.schema())) {
+            (usages[scope] ??= []).push(title ? this.language.getLabel(title) : name);
+        }
+
+        return Object.fromEntries(Object.entries(usages).map(([scope, fields]) => [scope, fields.join(', ')]));
+    });
+
+    /**
+     * the scopes with their translated names, for the assignment of the fields
+     */
+    public readonly scopeDisplays = computed<{value: string, display: string}[]>(() =>
+        this.scopes().map(scope => ({value: scope.name, display: this.translateEntry(scope)}))
+    );
+
+    /**
+     * the roles of the schema
+     */
+    public readonly roles = computed<SystemJsonSchemaRoleI[]>(() => Array.isArray(this.schema()['x-roles']) ? this.schema()['x-roles'] : []);
+
+    /**
+     * the roles with their translated names, for the role list of the preview and the columns of the access matrix
+     */
+    public readonly roleDisplays = computed<{value: string, display: string}[]>(() =>
+        this.roles().map(role => ({value: role.name, display: this.translateEntry(role)}))
+    );
+
+    /**
+     * the access matrix: a row for the fields without a scope and one per scope, with the access of every role
+     */
+    public readonly accessRows = computed<SystemJsonSchemaAccessRowI[]>(() =>
+        [{value: '*', display: this.language.getLabel('LBL_FIELDS_WITHOUT_SCOPE')}, ...this.scopeDisplays()].map(scope => ({
+            scope: scope.value,
+            display: scope.display,
+            cells: this.roles().map(role => ({role: role.name, access: role.access?.[scope.value] ?? 'none'}))
+        }))
+    );
+
+    /**
+     * the role the preview is rendered with, empty when the picked one was renamed or removed
+     */
+    public readonly previewRole = computed<string>(() => this.roles().some(role => role.name == this.pickedPreviewRole()) ? this.pickedPreviewRole() : '');
+
+    /**
+     * the names of the scopes the selected entry is assigned to
+     */
+    public readonly selectedScopes = computed<Set<string>>(() => new Set(this.readAssignedScopes(this.selectedDefinition())));
 
     /**
      * the entries of the structure tree in display order
@@ -218,7 +289,23 @@ export class SystemJsonSchemaEditor extends SystemInputGeneric<string> {
     constructor() {
         super();
         this.fieldTypes = JSON_SCHEMA_FIELD_TYPES.map(fieldType => ({...fieldType, display: this.language.getLabel(fieldType.label)})).sort((a, b) => a.display.localeCompare(b.display));
+        this.accessOptions = [
+            {value: 'none', display: this.language.getLabel('LBL_NO_ACCESS')},
+            {value: 'display', display: this.language.getLabel('LBL_READONLY')},
+            {value: 'edit', display: this.language.getLabel('LBL_EDITABLE')}
+        ];
         this.domainValidationNames = this.metadata.getDomainValidationNames();
+    }
+
+    /**
+     * every assignment of a field to a scope in the schema, sections and table rows included
+     * @param definition
+     */
+    public static findScopeAssignments(definition: SystemJsonSchemaDefinitionI | undefined): {scope: string, name: string, title?: string}[] {
+        return Object.entries(definition?.properties ?? definition?.items?.properties ?? {}).flatMap(([name, child]) => [
+            ...(Array.isArray(child?.['x-scope']) ? child['x-scope'] : []).map(scope => ({scope, name, title: child.title})),
+            ...SystemJsonSchemaEditor.findScopeAssignments(child)
+        ]);
     }
 
     /**
@@ -229,6 +316,7 @@ export class SystemJsonSchemaEditor extends SystemInputGeneric<string> {
         this.schema.set(this.parseSchema(val) ?? {type: 'object', properties: {}});
         this.selectedPath.set([]);
         this.previewValues.set({});
+        this.pickedPreviewRole.set('');
         this.value.set(val);
     }
 
@@ -365,7 +453,7 @@ export class SystemJsonSchemaEditor extends SystemInputGeneric<string> {
      */
     public renameSelected(newName: string): void {
         const path = this.selectedPath();
-        const name = (newName ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '_');
+        const name = this.toKey(newName);
         if (!path.length || !name || name == path.at(-1)) return;
 
         let isRenamed = false;
@@ -406,6 +494,113 @@ export class SystemJsonSchemaEditor extends SystemInputGeneric<string> {
             } else {
                 delete definition['x-sensitive'];
             }
+        });
+    }
+
+    /**
+     * adds a scope or a role to the schema with a key that is not taken yet
+     * @param keyword
+     */
+    public addAccessEntry(keyword: 'x-scopes' | 'x-roles'): void {
+        const entries = keyword == 'x-scopes' ? this.scopes() : this.roles();
+        const prefix = keyword == 'x-scopes' ? 'scope' : 'role';
+        let index = entries.length + 1;
+        while (entries.some(entry => entry.name == `${prefix}_${index}`)) index++;
+
+        this.updateSchema(schema => {
+            schema[keyword] = [...entries, {name: `${prefix}_${index}`}];
+        });
+    }
+
+    /**
+     * sets the label key of a scope or a role
+     * @param keyword
+     * @param index
+     * @param title
+     */
+    public setAccessEntryTitle(keyword: 'x-scopes' | 'x-roles', index: number, title: string): void {
+        this.updateSchema(schema => {
+            if (title) {
+                schema[keyword][index].title = title;
+            } else {
+                delete schema[keyword][index].title;
+            }
+        });
+    }
+
+    /**
+     * renames a scope, the assignments of the fields to it and the access of the roles to it; a key that is empty or taken is ignored
+     * @param index
+     * @param newName
+     */
+    public renameScope(index: number, newName: string): void {
+        const previousName = this.scopes()[index].name;
+        const name = this.toKey(newName);
+        if (!name || this.scopes().some(scope => scope.name == name)) return;
+
+        this.updateSchema(schema => {
+            schema['x-scopes'][index].name = name;
+            this.replaceAssignedScope(schema, previousName, name);
+            this.roles().forEach((role, roleIndex) => this.writeAccess(schema['x-roles'][roleIndex], name, role.access?.[previousName] ?? 'none'));
+            this.dropAccess(schema, previousName);
+        });
+    }
+
+    /**
+     * removes a scope from the schema and from the access of the roles; a scope a field is assigned to is kept
+     * @param index
+     */
+    public removeScope(index: number): void {
+        const name = this.scopes()[index].name;
+        if (this.scopeUsages()[name]) return;
+
+        this.updateSchema(schema => {
+            this.removeAccessEntry(schema, 'x-scopes', index);
+            this.dropAccess(schema, name);
+        });
+    }
+
+    /**
+     * renames a role; a key that is empty or taken is ignored
+     * @param index
+     * @param newName
+     */
+    public renameRole(index: number, newName: string): void {
+        const name = this.toKey(newName);
+        if (!name || this.roles().some(role => role.name == name)) return;
+
+        this.updateSchema(schema => {
+            schema['x-roles'][index].name = name;
+        });
+    }
+
+    /**
+     * removes a role with its access from the schema
+     * @param index
+     */
+    public removeRole(index: number): void {
+        this.updateSchema(schema => this.removeAccessEntry(schema, 'x-roles', index));
+    }
+
+    /**
+     * sets what a role may do with the fields of a scope
+     * @param roleName
+     * @param scopeName * for the fields without a scope
+     * @param access
+     */
+    public setAccess(roleName: string, scopeName: string, access: SystemJsonSchemaAccessT): void {
+        this.updateSchema(schema => this.writeAccess(schema['x-roles'].find(role => role.name == roleName), scopeName, access));
+    }
+
+    /**
+     * assigns the selected entry to a scope or takes it out of it
+     * @param name
+     * @param isAssigned
+     */
+    public setSelectedScope(name: string, isAssigned: boolean): void {
+        this.updateSelected(definition => {
+            const assigned = this.readAssignedScopes(definition).filter(scope => scope != name);
+            this.writeAssignedScopes(definition, isAssigned ? [...assigned, name] : assigned);
         });
     }
 
@@ -453,6 +648,7 @@ export class SystemJsonSchemaEditor extends SystemInputGeneric<string> {
             if (children && changedChildren) Object.assign(changedChildren, children);
             if (definition.title) changed.title = definition.title;
             if (definition['x-sensitive'] && fieldType != 'section' && fieldType != 'table') changed['x-sensitive'] = true;
+            if (definition['x-scope']) changed['x-scope'] = definition['x-scope'];
 
             Object.keys(definition).forEach(keyword => delete definition[keyword]);
             Object.assign(definition, changed);
@@ -795,6 +991,88 @@ export class SystemJsonSchemaEditor extends SystemInputGeneric<string> {
         } else {
             delete container.required;
         }
+    }
+
+    /**
+     * the translated label of a scope or a role, its key without one
+     * @param entry
+     */
+    private translateEntry(entry: SystemJsonSchemaScopeI | SystemJsonSchemaRoleI): string {
+        return entry.title ? this.language.getLabel(entry.title) : entry.name;
+    }
+
+    /**
+     * the entered text as key of lower case letters, digits and underscores
+     * @param text
+     */
+    private toKey(text: string): string {
+        return (text ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '_');
+    }
+
+    /**
+     * removes a scope or a role, dropping the keyword with the last one
+     * @param schema
+     * @param keyword
+     * @param index
+     */
+    private removeAccessEntry(schema: SystemJsonSchemaDefinitionI, keyword: 'x-scopes' | 'x-roles', index: number): void {
+        schema[keyword].splice(index, 1);
+        if (!schema[keyword].length) delete schema[keyword];
+    }
+
+    /**
+     * writes the access of a role to a scope, no access is not listed
+     * @param role
+     * @param scopeName
+     * @param access
+     */
+    private writeAccess(role: SystemJsonSchemaRoleI, scopeName: string, access: SystemJsonSchemaAccessT): void {
+        const {[scopeName]: previous, ...others} = role.access ?? {};
+        role.access = access == 'none' ? others : {...others, [scopeName]: access};
+    }
+
+    /**
+     * removes a scope from the access of all roles
+     * @param schema
+     * @param scopeName
+     */
+    private dropAccess(schema: SystemJsonSchemaDefinitionI, scopeName: string): void {
+        this.roles().forEach((role, index) => this.writeAccess(schema['x-roles'][index], scopeName, 'none'));
+    }
+
+    /**
+     * the names of the scopes a field is assigned to
+     * @param definition
+     */
+    private readAssignedScopes(definition: SystemJsonSchemaDefinitionI | undefined): string[] {
+        return Array.isArray(definition?.['x-scope']) ? definition['x-scope'] : [];
+    }
+
+    /**
+     * assigns a field to the scopes, dropping the keyword when there is none
+     * @param definition
+     * @param names
+     */
+    private writeAssignedScopes(definition: SystemJsonSchemaDefinitionI, names: string[]): void {
+        if (names.length) {
+            definition['x-scope'] = names;
+        } else {
+            delete definition['x-scope'];
+        }
+    }
+
+    /**
+     * replaces a scope in the assignments of all fields below the given schema
+     * @param definition
+     * @param name
+     * @param newName
+     */
+    private replaceAssignedScope(definition: SystemJsonSchemaDefinitionI, name: string, newName: string): void {
+        Object.values(this.getChildren(definition) ?? {}).forEach(child => {
+            const assigned = this.readAssignedScopes(child);
+            if (assigned.includes(name)) this.writeAssignedScopes(child, assigned.map(scope => scope == name ? newName : scope));
+            this.replaceAssignedScope(child, name, newName);
+        });
     }
 
     /**

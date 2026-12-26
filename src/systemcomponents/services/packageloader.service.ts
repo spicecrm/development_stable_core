@@ -15,7 +15,9 @@ import {
     PackageLoaderPackageViewI,
     PackageLoaderRepositoryI,
     PackageLoaderRequirementI,
-    PackageLoaderStateT
+    PackageLoaderStateT,
+    PackageLoaderTemplateI,
+    PackageLoaderTemplateResultI
 } from '../interfaces/systemcomponents.interfaces';
 
 /**
@@ -218,6 +220,22 @@ export class PackageLoaderService {
      */
     public loadPackage(key: string): Observable<unknown> {
         return this.backend.getRequest('configuration/packages/package/' + key + this.repositoryAddUrl());
+    }
+
+    /**
+     * retrieves the templates and stylesheets of the current repository with their state on this system
+     */
+    public getTemplates(): Observable<PackageLoaderTemplateI[]> {
+        return this.backend.getRequest('configuration/packages/templates' + this.repositoryAddUrl());
+    }
+
+    /**
+     * loads the given templates and stylesheets from the current repository, overwriting the ones that exist
+     * @param templates
+     */
+    public loadTemplates(templates: PackageLoaderTemplateI[]): Observable<PackageLoaderTemplateResultI> {
+        const selection = templates.map(template => ({type: template.type, id: template.id}));
+        return this.backend.postRequest('configuration/packages/templates' + this.repositoryAddUrl(), {}, {templates: selection});
     }
 
     /**

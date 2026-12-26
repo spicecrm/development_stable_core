@@ -77,7 +77,7 @@ class SpiceACLUsers{
     static function generateCurrentUserWhereClause($table_name = '', $bean){
         $current_user = AuthenticationController::getInstance()->getCurrentUser();
 
-        $substituteIds = $current_user->getSubstituteUserIds();
+        $substituteIds = $current_user?->getSubstituteUserIds() ?? [];
         $userIDs = array_merge([$current_user->id], $substituteIds);
         $userIDs = "'". join("','", $userIDs) . "'";
 
@@ -119,7 +119,7 @@ class SpiceACLUsers{
     static function generateCreatedByWhereClause($table_name = '', $bean){
         $current_user = AuthenticationController::getInstance()->getCurrentUser();
 
-        $substituteIds = $current_user->getSubstituteUserIds();
+        $substituteIds = $current_user?->getSubstituteUserIds() ?? [];
         $userIDs = array_merge([$current_user->id], $substituteIds);
         $userIDs = "'". join("','", $userIDs) . "'";
 
@@ -142,7 +142,7 @@ class SpiceACLUsers{
         /** @var User $current_user */
         $current_user = AuthenticationController::getInstance()->getCurrentUser();
 
-        $substituteOrgunits = $current_user->getSubstituteOrgUnitIds();
+        $substituteOrgunits = $current_user?->getSubstituteOrgUnitIds() ?? [];
         $userOrgUnits = $current_user->getOrgUnits(true);
         $orgunitIDs = $current_user->orgunit_id ?  array_merge([$current_user->orgunit_id], $userOrgUnits, $substituteOrgunits) : $substituteOrgunits;
         if(count($orgunitIDs) == 0) return false;
@@ -169,7 +169,7 @@ class SpiceACLUsers{
         if($bean->assigned_user_id == $current_user->id) return true;
 
         // check absence substitutes
-        $substituteIds = $current_user->getSubstituteUserIds();
+        $substituteIds = $current_user?->getSubstituteUserIds() ?? [];
         if(array_search($bean->assigned_user_id, $substituteIds) !== false) return true;
 
         // check if we have  user hash
@@ -216,7 +216,7 @@ class SpiceACLUsers{
         if($bean->created_by == $current_user->id) return true;
 
         // check absence substitutes
-        $substituteIds = $current_user->getSubstituteUserIds();
+        $substituteIds = $current_user?->getSubstituteUserIds() ?? [];
         if(array_search($bean->created_by, $substituteIds) !== false) return true;
 
         return false;
@@ -235,7 +235,7 @@ class SpiceACLUsers{
         if($bean->assigned_orgunit_id == $current_user->orgunit_id) return true;
 
         // check absence substitutes
-        $substituteOrgUnits = $current_user->getSubstituteOrgUnitIds();
+        $substituteOrgUnits = $current_user?->getSubstituteOrgUnitIds() ?? [];
 
         // check orgunits allocated to the User
         $userOrgUnits = $current_user->getOrgUnits(true);

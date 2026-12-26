@@ -5,12 +5,14 @@
     <li class="slds-tabs_default__item" [class.slds-is-active]="scope() == tab.scope" role="presentation">
       <a class="slds-tabs_default__link" href="javascript:void(0);" role="tab" [attr.aria-selected]="scope() == tab.scope" (click)="scope.set(tab.scope)">
         <system-label [label]="tab.label"/>
+        @if (tab.scope != 'templates') {
         <span class="slds-text-body_small slds-text-color_weak slds-p-left_xx-small">
           @if (tab.isLoadTracked) {
           <span>{{packageLoader.tabCounts()[tab.scope]?.loaded ?? 0}}/</span>
           }
           <span>{{packageLoader.tabCounts()[tab.scope]?.total ?? 0}}</span>
         </span>
+        }
       </a>
     </li>
     }
@@ -18,9 +20,9 @@
 </div>
 }
 @if (!packageLoader.isLoading() && packageLoader.repository()) {
-<div class="slds-theme_default" [class.slds-p-horizontal_medium]="!isCompact()" [class.slds-grid]="isCompact()" [class.slds-grid_vertical]="isCompact()" [class.slds-grow]="isCompact()" [style.min-height]="isCompact() ? 0 : null">
+<div class="slds-theme_default" [class.slds-p-horizontal_medium]="!isCompact() && scope() != 'templates'" [class.slds-grid]="isCompact()" [class.slds-grid_vertical]="isCompact()" [class.slds-grow]="isCompact()" [style.min-height]="isCompact() ? 0 : null">
   @if (packageLoader.errorPackages().length > 0 && (isCompact() || packageLoader.isErrorNoticeOpen())) {
-  <div class="slds-m-top_small slds-scoped-notification slds-theme_error" role="status">
+  <div class="slds-m-top_small slds-scoped-notification slds-theme_error" [class.slds-m-horizontal_medium]="!isCompact() && scope() == 'templates'" role="status">
     <div class="slds-media">
       <div class="slds-media__figure">
         <system-utility-icon icon="error" size="small" colorclass="slds-icon-text-default"/>
@@ -47,7 +49,7 @@
     </div>
   </div>
   } @if (packageLoader.hasOpenChangeRequests()) {
-  <div class="slds-m-top_small slds-scoped-notification slds-theme_warning" role="status">
+  <div class="slds-m-top_small slds-scoped-notification slds-theme_warning" [class.slds-m-horizontal_medium]="!isCompact() && scope() == 'templates'" role="status">
     <div class="slds-media">
       <div class="slds-media__figure">
         <system-utility-icon icon="warning" size="small" colorclass="slds-icon-text-default"/>
@@ -62,6 +64,9 @@
   @switch (scope()) {
   @case ('languages') {
   <package-loader-languages [isCompact]="isCompact()" [class.slds-grow]="isCompact()" [style.min-height]="isCompact() ? 0 : null"/>
+  }
+  @case ('templates') {
+  <package-loader-templates [isCompact]="isCompact()" [class.slds-grow]="isCompact()" [style.min-height]="isCompact() ? 0 : null"/>
   }
   @default {
   <package-loader-packages [scope]="scope()" [isCompact]="isCompact()" [class.slds-grow]="isCompact()" [style.min-height]="isCompact() ? 0 : null"/>

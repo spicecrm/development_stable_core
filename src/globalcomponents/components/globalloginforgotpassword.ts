@@ -1,16 +1,16 @@
 /**
  * @module GlobalComponents
  */
-import {Component, EventEmitter, Output, ChangeDetectionStrategy} from '@angular/core';
+import {Component, EventEmitter, Output, signal, viewChild} from '@angular/core';
 import {configurationService} from '../../services/configuration.service';
 import {toast} from '../../services/toast.service';
 import {HttpClient} from "@angular/common/http";
+import {System2FAInput} from '../../systemcomponents/components/system2fainput';
 
 
 @Component({
     selector: 'global-login-forgot-password',
     templateUrl: '../templates/globalloginforgotpassword.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class GlobalLoginForgotPassword {
@@ -53,25 +53,26 @@ export class GlobalLoginForgotPassword {
    public pwdGuideline: string;
 
     /**
-     * defines the legth of the toekn that is either the minimum password length
-     * defaults to 6 if not set
-     *
-     * @private
+     * the number of digits of the token
      */
-   public tokenLength: number = 6;
+    public readonly tokenLength: number = 6;
+
+    /**
+     * the label that tells through which channel the token was sent if the account exists
+     */
+    public tokenSentLabel: string = 'MSG_TOKEN_WAS_SENT_VIA_EMAIL';
 
     /**
      * indicates that we are sending and thus closes the various inputs and disables the buttons
      *
      * @private
      */
-   public sending: boolean = false;
+    public sending = signal<boolean>(false);
 
     /**
-     * set to display the
-     * @private
+     * the screen that is shown, the request of the token or the entry of the token and the new password
      */
-   public display: 'email'|'token' = 'email';
+    public display = signal<'email' | 'token'>('email');
 
 
     /**
@@ -88,6 +89,11 @@ export class GlobalLoginForgotPassword {
      */
    public activeToast: string;
 
+    /**
+     * the input of the token
+     */
+    private tokenInput = viewChild(System2FAInput);
+
     constructor(
        public http: HttpClient,
        public configuration: configurationService,
@@ -103,6 +109,8 @@ export class GlobalLoginForgotPassword {
         let extConf = this.configuration.getCapabilityConfig('userpassword');
         this.pwdCheck = new RegExp(extConf.regex);
 
+        if (extConf.sendPasswordChannel == 'sms') this.tokenSentLabel = 'MSG_TOKEN_WAS_SENT_VIA_SMS';
+
         let requArray = [];
 
         if (extConf.onelower) requArray.push('one lower case');
@@ -111,7 +119,6 @@ export class GlobalLoginForgotPassword {
         if (extConf.onespecial) requArray.push('one special');
         if (extConf.minpwdlength) {
             requArray.push('minimum length ' + extConf.minpwdlength);
-            this.tokenLength = parseInt(extConf.minpwdlength, 10);
         }
 
         this.pwdGuideline = requArray.join(', ');
@@ -142,7 +149,7 @@ export class GlobalLoginForgotPassword {
     }
 
     /**
-     * request the token via email
+     * request the token, it is sent through the channel the system is set up for
      *
      * @private
      */
@@ -154,16 +161,17 @@ export class GlobalLoginForgotPassword {
             }
 
             // set to sending and send the request
-            this.sending = true;
-            this.http.get(this.configuration.getBackendUrl() + `/authentication/passwordtoken/email/${this.emailOrUsername}`).subscribe(
+            this.sending.set(true);
+            this.http.get(this.configuration.getBackendUrl() + `/authentication/passwordtoken/email/${encodeURIComponent(this.emailOrUsername)}`).subscribe(
                 (res: any) => {
-                    this.display = 'token';
-                    this.toast.sendToast('Successfully sent, check your inbox to get the token code', 'success');
-                    this.sending = false;
+                    this.display.set('token');
+                    this.sending.set(false);
+                    // the input is rendered and enabled with the next change detection
+                    setTimeout(() => this.tokenInput()?.focus());
                 },
                 (err: any) => {
-                    this.activeToast = this.toast.sendToast('There was an error sending the token.', 'error', 'Please verify that the mail address or user name is correct - or contact a system administrator.');
-                    this.sending = false;
+                    this.activeToast = this.toast.sendToast('There was an error sending the token.', 'error', 'please contact a system administrator');
+                    this.sending.set(false);
                 }
             );
         }
@@ -173,7 +181,7 @@ export class GlobalLoginForgotPassword {
      * checks if we have a valid token and a valid password
      */
     get canSendToken() {
-        return this.token.length == this.tokenLength && this.password && !this.pwderror && !this.pwdreperror;
+        return this.token?.length == this.tokenLength && this.password && !this.pwderror && !this.pwdreperror;
     }
 
     /**
@@ -189,20 +197,21 @@ export class GlobalLoginForgotPassword {
             }
 
             // submit the request
-            this.sending = true;
+            this.sending.set(true);
             this.http.post(
                 this.configuration.getBackendUrl() + `/authentication/passwordtoken/token/${this.token}`,
                 {
+                    emailOrUsername: this.emailOrUsername,
                     newPassword: this.password
                 }
             ).subscribe(
                 (res: any) => {
                     this.close.emit(true);
-                    this.sending = false;
+                    this.sending.set(false);
                 },
                 (err: any) => {
                     this.activeToast = this.toast.sendToast('there was an error resetting your password', 'error', 'please contact a system administrator');
-                    this.sending = false;
+                    this.sending.set(false);
                 }
             );
         }

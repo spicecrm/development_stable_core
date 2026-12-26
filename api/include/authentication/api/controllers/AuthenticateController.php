@@ -15,6 +15,7 @@ use SpiceCRM\includes\ErrorHandlers\ForbiddenException;
 use SpiceCRM\includes\ErrorHandlers\NotFoundException;
 use SpiceCRM\includes\ErrorHandlers\SessionExpiredException;
 use SpiceCRM\includes\ErrorHandlers\UnauthorizedException;
+use SpiceCRM\includes\Logger\LoggerManager;
 use SpiceCRM\includes\SpiceBeans\BeanFactory;
 use SpiceCRM\includes\SpiceDictionary\database\DBManagerFactory;
 use SpiceCRM\includes\SpiceSlim\SpiceResponse as Response;
@@ -39,29 +40,27 @@ class AuthenticateController
     {
         $parsedBody = $req->getParsedBody();
         $userAuthenticationController = new SpiceCRMPasswordUtils();
-        $userAuthenticationController->resetPasswordByToken($args['token'], $parsedBody['newPassword']);
+        $userAuthenticationController->resetPasswordByToken($parsedBody['emailOrUsername'], $args['token'], $parsedBody['newPassword']);
         return $res->withJson($res);
 
     }
 
     /**
-     * send password token to user
+     * send password token to user, the response is the same whether the account exists and the token was sent or not
      * @param Request $req
      * @param Response $res
      * @param array $args
      * @return Response
-     * @throws Exception
      */
     public function authSendTokenToUser(Request $req, Response $res, array $args): Response
     {
-        $sugarAuthenticationObj = new SpiceCRMPasswordUtils();
         try {
-            $sugarAuthenticationObj->sendTokenToUser($args['emailAddress']);
-        } catch (Exception $exception) {
-            throw new Exception();
-            //catch error of sending token in order to hide success of action
+            (new SpiceCRMPasswordUtils())->sendTokenToUser($args['emailAddress']);
+        } catch (\Throwable $exception) {
+            # only logged, an error in the response would tell whether the account exists
+            LoggerManager::getLogger()->error('login', 'Password token was not sent: ' . $exception->getMessage());
         }
-        return $res->withJson($res);
+        return $res->withStatus(204);
     }
 
     /**

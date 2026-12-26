@@ -2,10 +2,12 @@
 namespace SpiceCRM\includes\SpiceUI\api\controllers;
 
 use Psr\Http\Message\ServerRequestInterface as Request;
+use SpiceCRM\includes\ErrorHandlers\BadRequestException;
 use SpiceCRM\includes\ErrorHandlers\Exception;
 use SpiceCRM\includes\SpiceDictionary\database\DBManagerFactory;
 use SpiceCRM\includes\SpiceSlim\SpiceResponse as Response;
 use SpiceCRM\includes\SpiceUI\SpiceUIPackageValidator;
+use SpiceCRM\includes\SpiceUI\SpiceUITemplateCatalog;
 
 class ConfServerController
 {
@@ -279,4 +281,32 @@ class ConfServerController
         return $res->withJson($packageValidator->validate());
     }
 
+    /**
+     * lists the active templates and stylesheets of this system with a hash of their content
+     *
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws \Exception when a table cannot be read
+     */
+    public function getTemplates(Request $req, Response $res, array $args): Response
+    {
+        return $res->withJson((new SpiceUITemplateCatalog())->getEntries());
+    }
+
+    /**
+     * retrieves the complete templates or stylesheets with the given ids
+     *
+     * @param Request $req
+     * @param Response $res
+     * @param array{type: string, ids: string} $args
+     * @return Response
+     * @throws BadRequestException when the type is unknown
+     * @throws \Exception when a table cannot be read
+     */
+    public function getTemplateRecords(Request $req, Response $res, array $args): Response
+    {
+        return $res->withJson((new SpiceUITemplateCatalog())->getRecords($args['type'], explode(',', $args['ids'])));
+    }
 }

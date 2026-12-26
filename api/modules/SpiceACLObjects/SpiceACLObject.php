@@ -245,7 +245,7 @@ class SpiceACLObject extends SpiceBean
 
             try {
 
-                $substituteIds = $current_user->getSubstituteUserIds();
+                $substituteIds = $current_user?->getSubstituteUserIds() ?? [];
                 $userIDs = array_merge([$current_user->id], $substituteIds);
                 $userIDs = "'" . join("','", $userIDs) . "'";
 
@@ -288,7 +288,7 @@ class SpiceACLObject extends SpiceBean
 
 
                 // get subsitute IDs and see if the current user has an orgunit id
-                $substituteOrgunitIds = $current_user->getSubstituteOrgUnitIds();
+                $substituteOrgunitIds = $current_user?->getSubstituteOrgUnitIds() ?? [];
 
                 // get orgunits allocated to the user if we have a user
                 $userOrgUnits = $current_user ? $current_user->getOrgUnits(true) : [];
@@ -736,7 +736,7 @@ class SpiceACLObject extends SpiceBean
         $ownermatches = [];
         if ($criteria['spiceaclowner'] || $criteria['spiceaclcreator']) {
             // check absence substitutes
-            $substituteIds = $current_user->getSubstituteUserIds();
+            $substituteIds = $current_user?->getSubstituteUserIds() ?? [];
 
             $userIds = array_merge([$current_user->id], $substituteIds);
 
@@ -781,7 +781,7 @@ class SpiceACLObject extends SpiceBean
 
         // get the orgunits of the user and all he is substituting for
         if ($criteria['spiceaclorgunit']) {
-            $substituteOrgUnitIds = $current_user->getSubstituteOrgUnitIds();
+            $substituteOrgUnitIds = $current_user?->getSubstituteOrgUnitIds() ?? [];
             $userOrgUnits = $current_user->getOrgUnits(true);
             $orgunitIds =  $current_user->orgunit_id ? array_merge([$current_user->orgunit_id], $substituteOrgUnitIds, $userOrgUnits) : $substituteOrgUnitIds;
             if(count($orgunitIds) > 0){

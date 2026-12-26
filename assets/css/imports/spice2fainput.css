@@ -1,0 +1,5 @@
+/* one box of the system-2fa-input, keeps its size independent of the space around it */
+.slds-input.spice-2fa-input-digit {
+    width: 2rem;
+    height: 2.5rem;
+}

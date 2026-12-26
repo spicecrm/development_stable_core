@@ -21,6 +21,7 @@ use SpiceCRM\includes\UploadFile;
 use SpiceCRM\includes\utils\SpiceFileUtils;
 use SpiceCRM\includes\utils\SpiceUtils;
 use SpiceCRM\modules\Emails\Email;
+use SpiceCRM\modules\SpiceACL\SpiceACL;
 
 class SpiceAttachments
 {
@@ -862,6 +863,54 @@ class SpiceAttachments
         ];
 
         return $json_encode ? json_encode($attachment) : $attachment;
+    }
+
+    /**
+     * the row of an attachment the current user may view or change, decided by the record it is really attached to; as long as that record is not saved only the uploader has access
+     * @param string $attachmentId
+     * @param bool $forChange true to change or delete the attachment, false to read it
+     * @return array the row of spiceattachments
+     * @throws NotFoundException when the attachment does not exist
+     * @throws ForbiddenException when the user has no access to the record of the attachment
+     * @throws Exception when the query fails
+     */
+    public static function getAccessibleAttachment(string $attachmentId, bool $forChange = false): array
+    {
+        $db = DBManagerFactory::getInstance();
+        $attachment = $db->fetchOne("SELECT * FROM spiceattachments WHERE id = {$db->quoted($attachmentId)}");
+        if (!$attachment) {
+            throw (new NotFoundException('Attachment not found.'))->setLookedFor(['id' => $attachmentId])->setErrorCode('notFound');
+        }
+
+        $currentUser = AuthenticationController::getInstance()->getCurrentUser();
+        $isUploader = $attachment['user_id'] === $currentUser->id;
+        # a deleted record still decides about its attachments
+        $record = BeanFactory::getBean($attachment['bean_type'], $attachment['bean_id'], ['deleted' => false]);
+
+        if (!$record) {
+            $isAllowed = $isUploader || $currentUser->isAdmin();
+        } else {
+            $isAllowed = $forChange ? self::isChangeAllowed($record, $isUploader) : $record->ACLAccess('view');
+        }
+
+        if (!$isAllowed) {
+            throw (new ForbiddenException('not allowed to access this attachment'))->setErrorCode($forChange ? 'noModuleEdit' : 'noModuleView');
+        }
+
+        return $attachment;
+    }
+
+    /**
+     * true when the current user may change an attachment of the record: with the right to edit it or to manage its attachments, and on a record they may only view for their own uploads or with the right to manage all attachments
+     * @param SpiceBean $record
+     * @param bool $isUploader
+     * @return bool
+     */
+    private static function isChangeAllowed(SpiceBean $record, bool $isUploader): bool
+    {
+        if ($record->ACLAccess('edit') || $record->ACLAccess('manageattachments')) return true;
+
+        return $record->ACLAccess('view') && ($isUploader || SpiceACL::getInstance()->checkAccess('Application', 'manageattachments'));
     }
 
     /**

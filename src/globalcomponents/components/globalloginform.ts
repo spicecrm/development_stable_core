@@ -1,13 +1,14 @@
 /**
  * @module GlobalComponents
  */
-import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, OnInit, output, signal, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, input, OnInit, output, signal, viewChild} from '@angular/core';
 import {firstValueFrom} from "rxjs";
 import {configurationService} from '../../services/configuration.service';
 import {modal} from "../../services/modal.service";
 import {language} from "../../services/language.service";
 import {backend} from "../../services/backend.service";
 import {toast} from '../../services/toast.service';
+import {System2FAInput} from '../../systemcomponents/components/system2fainput';
 import {
     Config2FAI,
     LoginCredentialsI,
@@ -61,6 +62,11 @@ export class GlobalLoginForm implements OnInit {
      * show the keep me logged in checkbox
      */
     public showKeepMeLoggedIn = input<boolean>(false);
+
+    /**
+     * offer the remember device checkbox with the 2FA code if the 2FA config allows it, a re-authentication never remembers the device
+     */
+    public showRememberDevice = input<boolean>(true);
 
     /**
      * show the startup mode (recovery/maintenance) banners
@@ -148,9 +154,9 @@ export class GlobalLoginForm implements OnInit {
     public showOAuth2 = computed(() => !this.issuer() || (!PASSWORD_ISSUERS.includes(this.issuer()) && this.issuer() != PASSKEY_ISSUER));
 
     /**
-     * the 2FA code input element
+     * the input of the 2FA code
      */
-    private twoFactorInput = viewChild<ElementRef<HTMLInputElement>>('twofactorinput');
+    private twoFactorInput = viewChild<System2FAInput>('twofactorinput');
 
     /**
      * true when the browser supports passkeys
@@ -200,7 +206,7 @@ export class GlobalLoginForm implements OnInit {
     public requireTwoFactorCode(optional2FAMethods?: Optional2FAMethodsI): void {
         this.twoFactorAuthCodeRequired.set(true);
         this.optional2FAMethods.set(optional2FAMethods ?? {});
-        setTimeout(() => this.twoFactorInput()?.nativeElement.focus());
+        setTimeout(() => this.twoFactorInput()?.focus());
     }
 
     /**

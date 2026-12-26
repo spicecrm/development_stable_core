@@ -3,7 +3,9 @@ namespace SpiceCRM\modules\Administration\api\controllers;
 
 use Exception;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use SpiceCRM\includes\ErrorHandlers\BadRequestException;
 use SpiceCRM\includes\ErrorHandlers\ForbiddenException;
+use SpiceCRM\includes\ErrorHandlers\NotFoundException;
 use SpiceCRM\includes\SpiceBeans\SpiceModules;
 use SpiceCRM\includes\SpiceCache\SpiceCache;
 use SpiceCRM\includes\SpiceCurlWrapper\SpiceCurlRequest;
@@ -13,6 +15,7 @@ use SpiceCRM\includes\SpiceInstaller\SpiceInstaller;
 use SpiceCRM\includes\SpiceLanguages\SpiceLanguageLoader;
 use SpiceCRM\includes\SpiceSlim\SpiceResponse as Response;
 use SpiceCRM\includes\SpiceUI\SpiceUIConfLoader;
+use SpiceCRM\includes\SpiceUI\SpiceUITemplateLoader;
 use SpiceCRM\includes\SugarObjects\SpiceConfig;
 use SpiceCRM\modules\Administration\AdministrationAccess;
 use SpiceCRM\modules\SystemDeploymentPackages\SystemDeploymentPackageSource;
@@ -190,5 +193,42 @@ class PackageController {
     {
         SpiceInstaller::reloadSystemPackageFromFile();
         return $res->withJson(['success' => true]);
+    }
+
+    /**
+     * list the templates and stylesheets of the specified repository with their status on this system
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws ForbiddenException when the user has no administration privileges
+     * @throws NotFoundException when the repository does not provide templates
+     * @throws Exception when the repository cannot be read
+     */
+    public function getTemplates(Request $req, Response $res, array $args): Response
+    {
+        AdministrationAccess::checkAdministrator($req);
+
+        return $res->withJson((new SpiceUITemplateLoader($this->getRepoUrl($args['repository'] ?? null)))->getEntries());
+    }
+
+    /**
+     * load the selected templates and stylesheets from the specified repository
+     * @param Request $req
+     * @param Response $res
+     * @param array $args
+     * @return Response
+     * @throws ForbiddenException when the user has no administration privileges
+     * @throws BadRequestException when the selection is empty or holds an unknown type
+     * @throws NotFoundException when the repository does not provide the selected templates
+     * @throws Exception when the repository cannot be read or a row cannot be written
+     */
+    public function loadTemplates(Request $req, Response $res, array $args): Response
+    {
+        AdministrationAccess::checkAdministrator($req);
+
+        $templateLoader = new SpiceUITemplateLoader($this->getRepoUrl($args['repository'] ?? null));
+
+        return $res->withJson($templateLoader->load($req->getParsedBody()['templates']));
     }
 }

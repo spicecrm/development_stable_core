@@ -15,7 +15,7 @@ import {fieldGeneric} from "./fieldgeneric";
 const EMPTY_OBJECT_VALUE: {[property: string]: unknown} = Object.freeze({});
 
 /**
- * renders a json field as formatted json, or with system-json-object as inputs per property of the object json schema configured in fieldconfig.schema_id
+ * renders a json field as formatted json, or with system-json-object as inputs per property of the object json schema configured in fieldconfig.schema_id, as the role set in fieldconfig.role may edit or see them when there is one
  */
 @Component({
     selector: 'field-json',

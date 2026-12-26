@@ -38,7 +38,8 @@ export class PackageLoaderContent {
         {scope: 'essentials', label: 'LBL_ESSENTIALS', isLoadTracked: true},
         {scope: 'config', label: 'LBL_PACKAGES', isLoadTracked: true},
         {scope: 'languages', label: 'LBL_LANGUAGES', isLoadTracked: true},
-        {scope: 'content', label: 'LBL_CONTENT', isLoadTracked: false}
+        {scope: 'content', label: 'LBL_CONTENT', isLoadTracked: false},
+        {scope: 'templates', label: 'LBL_TEMPLATES', isLoadTracked: false}
     ];
 
     /**

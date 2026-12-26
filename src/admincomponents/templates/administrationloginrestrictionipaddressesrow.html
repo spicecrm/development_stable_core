@@ -8,19 +8,19 @@
   @if (!isEditing) {
   <div class="slds-grid">
     <div class="slds-truncate slds-col_bump-right">{{ipAddress.description}}</div>
-    <button (click)="editDescription()" system-title="LBL_RELOAD" class="slds-button slds-button_icon slds-m-left_xx-small" [disabled]="otherEditing">
+    <button (click)="editDescription()" system-title="LBL_EDIT" class="slds-button slds-button_icon slds-m-left_xx-small" [disabled]="otherEditing">
       <system-button-icon icon="edit"></system-button-icon>
     </button>
   </div>
   } @if (isEditing) {
   <div class="slds-grid">
-    <div style="width: 100%">
+    <div class="slds-size_1-of-1">
       <input class="slds-input" [(ngModel)]="ipAddress.description" [placeholder]="language.getLabel('LBL_DESCRIPTION')" />
     </div>
     <button class="slds-button slds-button_icon-border slds-m-left_xx-small" (click)="cancel()">
       <system-button-icon [icon]="'close'" size="small"></system-button-icon>
     </button>
-    <button class="slds-button slds-button_icon-border slds-button_brand" (click)="save()">
+    <button class="slds-button slds-button_icon-border" (click)="save()">
       <system-button-icon [icon]="'check'" size="small"></system-button-icon>
     </button>
   </div>
@@ -31,6 +31,6 @@
     <system-display-datetime [date]="ipAddress.date_entered"></system-display-datetime>
   </div>
 </td>
-<td class="slds-p-right_x-small" style="width: 100%">
+<td class="slds-p-right_x-small">
   <div class="slds-truncate">{{ipAddress.created_by_name}}</div>
 </td>

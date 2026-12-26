@@ -86,17 +86,20 @@ export class SystemJsonArray extends SystemInputGeneric {
     });
 
     /**
-     * in edit mode fills the table up with empty rows to the minItems of the schema and hands them on
+     * true when rows can be added, removed and moved, not while the table is only displayed or the schema fixes its rows with x-fixed-rows
+     */
+    public readonly canEditRows = computed<boolean>(() => !this.disabled() && !this.schema()?.['x-fixed-rows']);
+
+    /**
+     * in edit mode shows empty rows up to the minItems of the schema, handed on with the first edit of a row
      */
     private fillMinItems = effect(() => {
         const minItems = this.schema()?.minItems;
         const rowCount = (this.value() ?? []).length;
         if (this.disabled() || typeof minItems != 'number' || rowCount >= minItems) return;
 
-        untracked(() => {
-            this.value.update(items => [...(items ?? []), ...Array.from({length: minItems - rowCount}, () => this.createEmptyRow())]);
-            this.emit();
-        });
+        // not emitted: the table is still empty while the form loads, the empty rows would overwrite the stored ones
+        untracked(() => this.value.update(items => [...(items ?? []), ...Array.from({length: minItems - rowCount}, () => this.createEmptyRow())]));
     });
 
     /**
@@ -106,7 +109,7 @@ export class SystemJsonArray extends SystemInputGeneric {
     /**
      * column definitions derived from the schema — recomputed automatically when schema changes
      */
-    public readonly fields = computed<{name: string; type: string; enum?: any[]; properties?: any; isRequired: boolean; kind?: SystemJsonArrayCellKindT; options?: SystemJsonObjectPropertyOptionI[]}[]>(() => {
+    public readonly fields = computed<{name: string; type: string; enum?: any[]; properties?: any; isRequired: boolean; isReadOnly: boolean; kind?: SystemJsonArrayCellKindT; options?: SystemJsonObjectPropertyOptionI[]}[]>(() => {
         const props = this.schema()?.properties ?? this.schema()?.items?.properties ?? {};
         const required: string[] = this.schema()?.required ?? this.schema()?.items?.required ?? [];
         return Object.keys(props).map(key => ({
@@ -115,6 +118,7 @@ export class SystemJsonArray extends SystemInputGeneric {
             enum: props[key].enum,
             properties: props[key].properties,
             isRequired: required.includes(key),
+            isReadOnly: props[key].readOnly === true,
             kind: this.readCellKind(props[key]),
             options: props[key].enum ? undefined : this.readFieldOptions(props[key]),
         }));
@@ -234,7 +238,7 @@ export class SystemJsonArray extends SystemInputGeneric {
      * @private
      */
     private focusNewRow(): void {
-        const fieldsPerRow = this.isPrimitiveItems() ? 1 : this.fields().length;
+        const fieldsPerRow = this.isPrimitiveItems() ? 1 : this.fields().filter(field => !field.isReadOnly).length;
         const targetIndex = (this.value().length - 1) * fieldsPerRow;
         afterNextRender(() => this.inputElements()[targetIndex]?.focus?.(), {injector: this.injector});
     }

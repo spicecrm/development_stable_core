@@ -62,6 +62,7 @@ import {SystemImagePreview} from "./components/systemimagepreview";
 import {SystemInputText} from "./components/systeminputtext";
 import {SystemInputTextArea} from "./components/systeminputtextarea";
 import {SystemInputGeneric} from "./components/systeminputgeneric";
+import {System2FAInput} from "./components/system2fainput";
 import {SystemInputSignature} from './components/systeminputsignature';
 import {SystemSignatureModal} from './components/systemsignaturemodal';
 import {SystemInputEnum} from "./components/systeminputenum";
@@ -158,6 +159,7 @@ import {PackageLoaderContent} from "./components/packageloadercontent";
 import {PackageLoaderModal} from "./components/packageloadermodal";
 import {PackageLoaderLanguages} from "./components/packageloaderlanguages";
 import {PackageLoaderLanguage} from "./components/packageloaderlanguage";
+import {PackageLoaderTemplates} from "./components/packageloadertemplates";
 
 import {SystemFilterBuilder} from "./components/systemfilterbuilder";
 import {SystemFilterBuilderFilterExpressionFields} from "./components/systemfilterbuilderfilterexpressionfields";
@@ -272,6 +274,7 @@ import {SystemInnerDropListGroupDirective} from "./directives/systeminnerdroplis
         PackageLoaderLanguages,
         PackageLoaderPackage,
         PackageLoaderPackages,
+        PackageLoaderTemplates,
         PaginationControlsComponent,
         PaginationPipe,
         SpeechRecognition,
@@ -318,6 +321,7 @@ import {SystemInnerDropListGroupDirective} from "./directives/systeminnerdroplis
         SystemInputText,
         SystemInputTextArea,
         SystemInputGeneric,
+        System2FAInput,
         SystemInputSignature,
         SystemSignatureModal,
         SystemInputInteger,
@@ -542,6 +546,7 @@ import {SystemInnerDropListGroupDirective} from "./directives/systeminnerdroplis
         SystemInputText,
         SystemInputTextArea,
         SystemInputGeneric,
+        System2FAInput,
         SystemInputSignature,
         SystemSignatureModal,
         SystemInputInteger,

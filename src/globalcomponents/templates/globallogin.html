@@ -13,7 +13,7 @@
         <global-login-image></global-login-image>
       </div>
       @if (!loginService.session.authData.sessionId && promptUser) {
-      <div class="slds-box_border slds-theme_shade" [system-overlay-loading-spinner]="loggingIn">
+      <div class="slds-box_border slds-theme_shade" [system-overlay-loading-spinner]="loggingIn || isForgotPasswordSending()">
         <div class="slds-p-around_medium" [system-overlay-loading-spinner]="configuration.reloading">
           @if (!showForgotPass) {
           <global-login-form [disabled]="loggingIn" [showKeepMeLoggedIn]="true" [passkeyAutoPromptUsername]="passkeyAutoPromptUsername" (credentials$)="login($event)"/>

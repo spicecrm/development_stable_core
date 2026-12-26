@@ -30,6 +30,7 @@ namespace SpiceCRM\includes\SpiceTemplateCompiler;
 /**
  * @method frontend_url
  * @method public_url
+ * @method system_name
  */
 class System
 {

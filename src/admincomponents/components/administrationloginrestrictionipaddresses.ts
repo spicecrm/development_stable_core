@@ -1,7 +1,7 @@
 /**
  * @module AdminComponentsModule
  */
-import { Component, OnInit, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, viewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { backend } from '../../services/backend.service';
 import { modal } from '../../services/modal.service';
 import { toast } from '../../services/toast.service';
@@ -25,7 +25,10 @@ export class AdministrationLoginRestrictionIpAddresses implements OnInit {
     @Input() public color: string;
     @Input() public siblingComponent: AdministrationLoginRestrictionIpAddresses;
 
-    @ViewChild('table', {static: true}) public table: ElementRef;
+    /**
+     * the scroll area around the table
+     */
+    public scrollContainer = viewChild.required<ElementRef<HTMLElement>>('scrollContainer');
 
     public altColor: string;
     public ipAddresses = [];
@@ -234,7 +237,7 @@ export class AdministrationLoginRestrictionIpAddresses implements OnInit {
     public startAdding() {
         this.isAdding = true;
         this.addressError = '';
-        this.table.nativeElement.scrollTop = 0;
+        this.scrollContainer().nativeElement.scrollTop = 0;
     }
 
     public cancelNewAddress() {

@@ -64,7 +64,7 @@ export class userpreferences {
         distance_unit_system: 'METRIC',
         export_delimiter: ',',
         help_icon: 'visible',
-        home_assistant: 'visible',
+        home_assistant: 'hidden',
         num_grp_sep: ',',
         reminder_time: -1,
         timef: 'H:i',

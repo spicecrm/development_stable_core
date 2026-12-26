@@ -8,6 +8,8 @@ export interface AdminConfig2FAI {
     trustDeviceDays: string;
     smsMailboxId: string;
     emailMailboxId: string;
+    smsTemplateId: string;
+    emailTemplateId: string;
     requireOn: 'always' | 'device_change' | '';
 }
 
@@ -482,4 +484,22 @@ export interface SessionViewerSessionI {
     lastActivity?: string;
     /** when the session expires */
     expiration?: string;
+}
+
+/**
+ * a tab of the login management screen
+ */
+export interface LoginManagementTabI {
+    id: 'password' | 'twofactor' | 'restrictions' | 'whitelist' | 'blacklist' | 'blockedusers';
+    label: string;
+}
+
+/**
+ * an email or text message template that can be selected for sending a password, a username, the token of the password reset or a login code
+ */
+export interface CredentialTemplateI {
+    id: string;
+    name: string;
+    type: string;
+    is_inactive?: boolean | string | number;
 }

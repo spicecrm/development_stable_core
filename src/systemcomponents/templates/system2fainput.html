@@ -1,0 +1,7 @@
+<div class="slds-grid" [class.slds-grid_align-center]="align() == 'center'" [class.slds-grid_align-end]="align() == 'right'" role="group">
+  @for (digit of digits(); track $index) {
+  <div class="slds-no-flex" [class.slds-m-left_xx-small]="!$first">
+    <input #input class="slds-input spice-2fa-input-digit slds-text-align_center slds-text-heading_small slds-p-around_xx-small" type="text" inputmode="numeric" [attr.autocomplete]="$first ? 'one-time-code' : 'off'" [attr.aria-label]="$index + 1" [value]="digit" [disabled]="disabled()" (input)="enterDigits($index, $event)" (paste)="pasteDigits($index, $event)" (keydown)="handleKey($index, $event)" (focus)="selectDigit($index, $event)" (blur)="onTouched()" />
+  </div>
+  }
+</div>

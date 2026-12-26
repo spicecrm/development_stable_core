@@ -4,7 +4,7 @@
     @if (!isPrimitiveItems()) {
     <thead>
       <tr class="slds-text-title_caps">
-        @if (!disabled()) {
+        @if (canEditRows()) {
         <th scope="col" style="width: 2rem; border-top: 0"></th>
         } @for (field of fields(); track field.name) {
         <th scope="col" style="border-top: 0" [style.width]="field.type == 'radio' ? '5rem' : null" [class.slds-text-align_center]="field.type == 'radio'">
@@ -15,16 +15,16 @@
             {{field.name}}
           </div>
         </th>
-        } @if (!disabled()) {
+        } @if (canEditRows()) {
         <th scope="col" style="width: 2.5rem; border-top: 0"></th>
         }
       </tr>
     </thead>
     }
-    <tbody cdkDropList [cdkDropListData]="value()" [cdkDropListDisabled]="disabled()" (cdkDropListDropped)="dropRow($event)" class="spice-json-array-rows">
+    <tbody cdkDropList [cdkDropListData]="value()" [cdkDropListDisabled]="!canEditRows()" (cdkDropListDropped)="dropRow($event)" class="spice-json-array-rows">
       @for (item of value(); track $index; let i = $index) {
-      <tr cdkDrag cdkDragLockAxis="y" cdkDragBoundary=".spice-json-array-rows" [cdkDragDisabled]="disabled()">
-        @if (!disabled()) {
+      <tr cdkDrag cdkDragLockAxis="y" cdkDragBoundary=".spice-json-array-rows" [cdkDragDisabled]="!canEditRows()">
+        @if (canEditRows()) {
         <td [style.border-top]="$first && isPrimitiveItems() ? 0 : undefined" class="slds-cell-shrink slds-text-align_center">
           <system-utility-icon cdkDragHandle icon="drag_and_drop" size="x-small" style="cursor: move" system-title="LBL_MOVE" />
         </td>
@@ -52,7 +52,7 @@
         </td>
         } @else { @for (field of fields(); track field.name) {
         <td [class.slds-text-align_center]="field.type == 'radio'" [class.slds-has-error]="isMissingCell(field.isRequired, item[field.name])">
-          @if (disabled()) {
+          @if (disabled() || field.isReadOnly) {
           <div class="slds-size_1-of-1 slds-grid slds-grid_vertical-align-center slds-grid_align-spread" style="min-height: 19px">
             <div class="slds-grow slds-truncate">
               @if (field.kind || field.options) {
@@ -129,7 +129,7 @@
           <system-input-text #input [(ngModel)]="item[field.name]" (ngModelChange)="onCellChange()" />
           } } } }
         </td>
-        } } @if (!disabled()) {
+        } } @if (canEditRows()) {
         <td [style.border-top]="$first && isPrimitiveItems() ? 0 : undefined" class="slds-cell-shrink">
           <button class="slds-button slds-button_icon" [disabled]="isAtMinItems()" (click)="removeRow(i)">
             <system-button-icon icon="delete" size="small" />
@@ -140,7 +140,7 @@
       }
     </tbody>
   </table>
-  } @if (!disabled()) {
+  } @if (canEditRows()) {
   <div class="slds-m-top_x-small slds-grid slds-grid_align-center slds-p-bottom_x-small">
     <button class="slds-button slds-button_icon-border" [disabled]="isAtMaxItems()" (click)="addRow()">
       <system-button-icon icon="add" />
